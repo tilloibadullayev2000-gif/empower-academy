@@ -193,13 +193,38 @@
       padding: 14px;
       color: #fff;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      position: relative;
     }
     .kpi.b { background: linear-gradient(135deg, #2563eb, #3b82f6); }
     .kpi.g { background: linear-gradient(135deg, #059669, #10b981); }
     .kpi.p { background: linear-gradient(135deg, #6d28d9, #8b5cf6); }
     .kpi.a { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .kpi.clickable-kpi {
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .kpi.clickable-kpi:active {
+      transform: scale(0.97);
+    }
+    .kpi-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
     .kpi-lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; opacity: 0.92; }
-    .kpi-val { font-size: 20px; font-weight: 900; margin-top: 4px; }
+    .kpi-hint {
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 2px 7px;
+      border-radius: 999px;
+      display: none;
+    }
+    .kpi.clickable-kpi .kpi-hint {
+      display: inline-block;
+    }
+    .kpi-val { font-size: 20px; font-weight: 900; margin-top: 6px; }
 
     .m-card {
       background: var(--card);
@@ -286,6 +311,22 @@
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
+    }
+    .modal-summary-box {
+      background: var(--card-2);
+      border: 1px solid rgba(250, 204, 21, 0.22);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .modal-summary-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: #fde047;
     }
 
     .skills-mini-grid {
@@ -431,6 +472,10 @@
       align-items: center;
       gap: 10px;
     }
+    .list-item.me-highlight {
+      border-color: rgba(250, 204, 21, 0.55);
+      background: rgba(250, 204, 21, 0.08);
+    }
     .block-item {
       background: var(--card-2);
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -552,20 +597,32 @@
       <!-- 1. ASOSIY (HOME) -->
       <section id="mTabHome" class="m-section active">
         <div class="kpi-grid" id="mKpiGrid">
-          <div class="kpi b">
-            <div class="kpi-lbl" id="mKpi1Lbl">O‘quvchilar</div>
+          <div class="kpi b" id="mKpiCard1" onclick="handleStudentKpiClick('balance')">
+            <div class="kpi-top-row">
+              <div class="kpi-lbl" id="mKpi1Lbl">O‘quvchilar</div>
+              <span class="kpi-hint">Ichiga ›</span>
+            </div>
             <div class="kpi-val" id="mKpi1">0</div>
           </div>
-          <div class="kpi g">
-            <div class="kpi-lbl" id="mKpi2Lbl">Kassa kirim</div>
+          <div class="kpi g" id="mKpiCard2" onclick="handleStudentKpiClick('attendance')">
+            <div class="kpi-top-row">
+              <div class="kpi-lbl" id="mKpi2Lbl">Kassa kirim</div>
+              <span class="kpi-hint">Ichiga ›</span>
+            </div>
             <div class="kpi-val" id="mKpi2">0</div>
           </div>
-          <div class="kpi p">
-            <div class="kpi-lbl" id="mKpi3Lbl">O‘rtacha ball</div>
+          <div class="kpi p" id="mKpiCard3" onclick="handleStudentKpiClick('scores')">
+            <div class="kpi-top-row">
+              <div class="kpi-lbl" id="mKpi3Lbl">O‘rtacha ball</div>
+              <span class="kpi-hint">Ichiga ›</span>
+            </div>
             <div class="kpi-val" id="mKpi3">0%</div>
           </div>
-          <div class="kpi a">
-            <div class="kpi-lbl" id="mKpi4Lbl">Kam balans</div>
+          <div class="kpi a" id="mKpiCard4" onclick="handleStudentKpiClick('ranking')">
+            <div class="kpi-top-row">
+              <div class="kpi-lbl" id="mKpi4Lbl">Kam balans</div>
+              <span class="kpi-hint">Ichiga ›</span>
+            </div>
             <div class="kpi-val" id="mKpi4">0</div>
           </div>
         </div>
@@ -759,7 +816,7 @@
       </section>
     </main>
 
-    <!-- ICHKI BO'LIM OYNASI (Dars jadvali / Davomat tarixim / To'lovlar tarixim) -->
+    <!-- ICHKI BO'LIM OYNASI (KPI kartalar & Dars jadvali / Davomat tarixim / To'lovlar tarixim) -->
     <div id="mSubModal" class="sub-modal-backdrop" onclick="if(event.target===this) closeStudentSubModal()">
       <div class="sub-modal-card">
         <div class="sub-modal-top">
@@ -867,6 +924,96 @@
 
     function buildStudentSubHtml(type, dash) {
       const d = dash || {};
+      const st = d.student || {};
+
+      if (type === 'balance') {
+        const rows = Array.isArray(d.transactions) ? d.transactions : [];
+        const balNum = Number(st.balance || 0);
+        const feeNum = Number(st.monthly_fee || 0);
+        const txHtml = rows.length ? rows.map(t => {
+          const isDep = t.type === 'deposit';
+          return `
+            <div class="list-item">
+              <div>
+                <div class="item-title">${esc(t.description || (isDep ? 'To‘lov' : 'Yechim'))}</div>
+                <div class="item-sub">${esc(t.created_at || '')}</div>
+              </div>
+              <span class="pill ${isDep ? 'pill-ok' : 'pill-low'}">${isDep ? '+' : '-'}${Number(t.amount || 0).toLocaleString()}</span>
+            </div>
+          `;
+        }).join('') : '<div class="item-sub">To‘lovlar tarixi topilmadi.</div>';
+
+        return `
+          <div class="modal-summary-box">
+            <div>
+              <div class="item-sub">Joriy balans</div>
+              <div class="modal-summary-val">${balNum.toLocaleString()} so‘m</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="item-sub">Oylik to‘lov</div>
+              <div class="item-title">${feeNum ? feeNum.toLocaleString() + ' so‘m' : '-'}</div>
+            </div>
+          </div>
+          ${txHtml}
+        `;
+      }
+
+      if (type === 'scores') {
+        const skillItems = [
+          ['Grammar', Number(st.grammar) || 0],
+          ['Listening', Number(st.listening) || 0],
+          ['Reading', Number(st.reading) || 0],
+          ['Vocabulary', Number(st.vocabulary) || 0],
+          ['Writing', Number(st.writing) || 0],
+          ['Speaking', Number(st.speaking) || 0]
+        ];
+        const avg = d.avgScore ?? Math.round(skillItems.reduce((a, b) => a + b[1], 0) / skillItems.length);
+        return `
+          <div class="modal-summary-box">
+            <div>
+              <div class="item-sub">Umumiy o‘rtacha ball</div>
+              <div class="modal-summary-val">${avg}%</div>
+            </div>
+            <span class="pill pill-info">${esc(st.level || '-')} • ${esc(st.group_name || '-')}</span>
+          </div>
+          <div class="skills-mini-grid">
+            ${skillItems.map(([label, val]) => `
+              <div class="skill-mini-box">
+                <div class="skill-mini-top"><span>${label}</span><span>${val}%</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width:${Math.max(0, Math.min(100, val))}%;"></div></div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      if (type === 'ranking') {
+        const list = Array.isArray(d.rankingList) ? d.rankingList : [];
+        const rankHtml = list.length ? list.map((s, i) => {
+          const isMe = s.id === st.id || s.full_name === st.full_name;
+          return `
+            <div class="list-item ${isMe ? 'me-highlight' : ''}">
+              <div>
+                <div class="item-title">#${i + 1} ${esc(s.full_name)} ${isMe ? '★ (Siz)' : ''}</div>
+                <div class="item-sub">${esc(s.level || '-')} • ${esc(s.group_name || '-')}</div>
+              </div>
+              <span class="pill pill-ok">${s.avg_score || 0}%</span>
+            </div>
+          `;
+        }).join('') : '<div class="item-sub">Reyting ro‘yxati topilmadi.</div>';
+
+        return `
+          <div class="modal-summary-box">
+            <div>
+              <div class="item-sub">Sizning o‘rningiz</div>
+              <div class="modal-summary-val">#${esc(d.myRank || '-')}</div>
+            </div>
+            <span class="pill pill-ok">${esc(d.avgScore ?? 0)}%</span>
+          </div>
+          ${rankHtml}
+        `;
+      }
+
       if (type === 'schedule') {
         const rows = Array.isArray(d.schedules) ? d.schedules : [];
         return rows.length ? rows.map(s => `
@@ -883,7 +1030,8 @@
 
       if (type === 'attendance') {
         const rows = Array.isArray(d.attendance) ? d.attendance : [];
-        return rows.length ? rows.map(a => {
+        const pct = d.attendanceSummary?.percent ?? 0;
+        const attRowsHtml = rows.length ? rows.map(a => {
           const isPresent = String(a.status || '').toLowerCase() === 'present';
           return `
             <div class="list-item">
@@ -895,6 +1043,17 @@
             </div>
           `;
         }).join('') : '<div class="item-sub">Davomat tarixi topilmadi.</div>';
+
+        return `
+          <div class="modal-summary-box">
+            <div>
+              <div class="item-sub">Davomat ko‘rsatkichi</div>
+              <div class="modal-summary-val">${pct}%</div>
+            </div>
+            <span class="pill pill-ok">${rows.length} ta yozuv</span>
+          </div>
+          ${attRowsHtml}
+        `;
       }
 
       if (type === 'finance') {
@@ -919,6 +1078,9 @@
     function openStudentSubModal(type) {
       activeStudentModalType = type;
       const titles = {
+        balance: '💳 Balansim va to‘lovlar',
+        scores: '📈 O‘rtacha ball va ko‘nikmalar',
+        ranking: '🏆 Reyting jadvali',
         schedule: '📅 Dars jadvali',
         attendance: '📋 Davomat tarixim',
         finance: '💳 To‘lovlar tarixim'
@@ -926,6 +1088,11 @@
       document.getElementById('mSubModalTitle').textContent = titles[type] || 'Ma’lumotlar';
       document.getElementById('mSubModalBody').innerHTML = buildStudentSubHtml(type, lastStudentDash);
       document.getElementById('mSubModal').classList.add('open');
+    }
+
+    function handleStudentKpiClick(type) {
+      if (currentRole !== 'student') return;
+      openStudentSubModal(type);
     }
 
     function closeStudentSubModal() {
@@ -960,6 +1127,10 @@
     function configureRoleUI() {
       const isStudent = currentRole === 'student';
       const isAdmin = currentRole === 'admin';
+
+      document.querySelectorAll('#mKpiGrid .kpi').forEach(card => {
+        card.classList.toggle('clickable-kpi', isStudent);
+      });
 
       document.getElementById('mStudentSkillsCard').style.display = isStudent ? 'block' : 'none';
 
@@ -1312,7 +1483,7 @@
           document.getElementById('mTopList').innerHTML = (dash.rankingList || []).slice(0, 5).map((s, i) => {
             const isMe = s.id === st.id || s.full_name === st.full_name;
             return `
-              <div class="list-item">
+              <div class="list-item ${isMe ? 'me-highlight' : ''}">
                 <div>
                   <div class="item-title">#${i + 1} ${esc(s.full_name)} ${isMe ? '★' : ''}</div>
                   <div class="item-sub">${esc(s.level || '-')} • ${esc(s.group_name || '-')}</div>
