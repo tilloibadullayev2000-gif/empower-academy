@@ -474,48 +474,30 @@
       font-size: 12px;
       cursor: pointer;
     }
-    .icon-bell-btn {
-      position: relative;
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: rgba(30, 41, 59, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #fff;
+    .profile-logo-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      padding: 0;
+      background: #ffffff;
+      border: 2px solid rgba(255, 215, 0, 0.8);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
     }
-    .bell-dot {
-      position: absolute;
-      top: -4px;
-      right: -4px;
-      background: #ef4444;
-      color: #fff;
-      font-size: 9.5px;
-      font-weight: 800;
-      min-width: 16px;
-      height: 16px;
-      border-radius: 99px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 4px;
+    .profile-logo-btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 0 14px rgba(255, 215, 0, 0.65);
     }
-    .profile-circle {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      color: #fff;
-      font-weight: 800;
-      font-size: 13px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border: 2px solid rgba(255,255,255,0.45);
+    .profile-logo-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .app-shell {
@@ -1410,10 +1392,9 @@
       <button type="button" class="auto-refresh-btn" id="cycleRefreshBtn" title="Avto-yangilanish vaqtini almashtirish (15s - 240s)">⏱️ Auto: 20s</button>
       <button type="button" class="santa-trigger-btn" id="triggerSantaBtn" title="Qorbobo va kiyiklarni uchirish">🦌🎅 Oyga uchirish</button>
       <button class="logout-btn" id="logoutBtn" data-i18n="logout">Chiqish</button>
-      <button type="button" class="icon-bell-btn" title="Eslatmalar" onclick="activateSection('extraTab')">
-        🔔<span class="bell-dot" id="topBellCount">3</span>
+      <button type="button" class="profile-logo-btn" title="Empower Academy" onclick="activateSection('extraTab')">
+        <img src="/logo.jpg" alt="Empower Academy" onerror="this.style.display='none'" />
       </button>
-      <span class="profile-circle" title="Admin">A</span>
     </div>
   </header>
 
