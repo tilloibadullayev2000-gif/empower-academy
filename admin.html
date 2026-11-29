@@ -435,6 +435,24 @@
 
     .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
+    .auto-refresh-btn {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      border: 1px solid rgba(255, 215, 0, 0.55);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.32);
+      white-space: nowrap;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .auto-refresh-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.45);
+    }
+
     .santa-trigger-btn {
       background: linear-gradient(135deg, #e11d48, #be123c);
       color: #fff;
@@ -591,6 +609,12 @@
       font-size: 12.5px;
       font-weight: 700;
     }
+    .ny-banner-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .ny-banner-pill {
       background: rgba(245, 158, 11, 0.22);
       color: #fde047;
@@ -599,6 +623,16 @@
       border-radius: 99px;
       font-size: 11.5px;
       font-weight: 800;
+    }
+    .refresh-status-pill {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
     }
 
     .kpi-grid {
@@ -834,7 +868,6 @@
       50% { transform: translateY(-5px) scale(1.15); opacity: 1; }
     }
 
-    /* TELEFONLARDA (<= 768px) QOTISHNI OLDINI OLISH UCHUN YENGIL REJIM */
     @media (max-width: 768px) {
       .topbar, .sidebar, .tabs, .ny-banner, .card, .modal-box {
         backdrop-filter: none !important;
@@ -1374,6 +1407,7 @@
     </div>
 
     <div class="top-actions">
+      <button type="button" class="auto-refresh-btn" id="cycleRefreshBtn" title="Avto-yangilanish vaqtini almashtirish (15s - 240s)">⏱️ Auto: 20s</button>
       <button type="button" class="santa-trigger-btn" id="triggerSantaBtn" title="Qorbobo va kiyiklarni uchirish">🦌🎅 Oyga uchirish</button>
       <button class="logout-btn" id="logoutBtn" data-i18n="logout">Chiqish</button>
       <button type="button" class="icon-bell-btn" title="Eslatmalar" onclick="activateSection('extraTab')">
@@ -1417,7 +1451,10 @@
           <span>🎆</span>
           <span>Yangi Yil bayram muhiti faol — salyutlar, o‘zgaruvchan fon (oboi) va yaltilovchi qor parchalari!</span>
         </div>
-        <div class="ny-banner-pill" id="wallpaperModePill">▶ Avto-oboi (14s)</div>
+        <div class="ny-banner-right">
+          <div class="refresh-status-pill" id="refreshCountdownBadge">⏳ 20s • Auto: 20s</div>
+          <div class="ny-banner-pill" id="wallpaperModePill">▶ Avto-oboi (14s)</div>
+        </div>
       </div>
 
       <div class="kpi-grid">
@@ -2754,6 +2791,54 @@
     let topStudentsChartInstance = null;
     let monthlyChartInstance = null;
     let yearlyChartInstance = null;
+
+    const REFRESH_INTERVALS = [15, 20, 30, 40, 50, 60, 120, 240];
+    const savedInterval = Number(localStorage.getItem('adminRefreshInterval'));
+    let currentRefreshSec = REFRESH_INTERVALS.includes(savedInterval) ? savedInterval : 20;
+    let remainingRefreshSec = currentRefreshSec;
+    let isAutoRefreshing = false;
+
+    function syncRefreshUi() {
+      const btn = document.getElementById('cycleRefreshBtn');
+      const badge = document.getElementById('refreshCountdownBadge');
+      if (btn) btn.textContent = `⏱️ Auto: ${currentRefreshSec}s`;
+      if (badge) badge.textContent = `⏳ ${remainingRefreshSec}s • Auto: ${currentRefreshSec}s`;
+    }
+
+    function cycleRefreshInterval() {
+      const idx = REFRESH_INTERVALS.indexOf(currentRefreshSec);
+      const nextIdx = (idx + 1) % REFRESH_INTERVALS.length;
+      currentRefreshSec = REFRESH_INTERVALS[nextIdx];
+      remainingRefreshSec = currentRefreshSec;
+      localStorage.setItem('adminRefreshInterval', String(currentRefreshSec));
+      syncRefreshUi();
+      showToast(`Avto-yangilanish: ${currentRefreshSec} soniya`);
+    }
+
+    document.getElementById('cycleRefreshBtn')?.addEventListener('click', cycleRefreshInterval);
+    syncRefreshUi();
+
+    setInterval(async () => {
+      if (document.hidden || isAutoRefreshing) return;
+
+      const activeModal = document.querySelector('.modal-backdrop.open');
+      const activeTag = document.activeElement ? document.activeElement.tagName : '';
+      if (activeModal || activeTag === 'INPUT' || activeTag === 'TEXTAREA') {
+        return;
+      }
+
+      remainingRefreshSec -= 1;
+      if (remainingRefreshSec <= 0) {
+        remainingRefreshSec = currentRefreshSec;
+        isAutoRefreshing = true;
+        try {
+          await loadAllAdminData();
+        } finally {
+          isAutoRefreshing = false;
+        }
+      }
+      syncRefreshUi();
+    }, 1000);
 
     const i18n = {
       uz: {
