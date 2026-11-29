@@ -965,7 +965,7 @@
 
     const nowInit = new Date();
     const defaultMonthKey = `${nowInit.getFullYear()}-${String(nowInit.getMonth() + 1).padStart(2, '0')}`;
-    let selectedParentMonth = localStorage.getItem('mParentSelectedMonth') || defaultMonthKey;
+    let selectedParentMonth = localStorage.getItem('mParentSelectedMonth_v3') || defaultMonthKey;
 
     const AUTO_MODES = [5000, 10000, 0];
     let autoModeIndex = Number(localStorage.getItem('mAutoModeIdx') || '0');
@@ -973,7 +973,7 @@
 
     function getParentStorageKey() {
       const userKey = (localStorage.getItem('full_name') || 'student').replace(/[^a-zA-Z0-9_-]/g, '_');
-      return `parent_monthly_archive_v2_${userKey}`;
+      return `parent_monthly_archive_v3_${userKey}`;
     }
 
     function readParentArchiveStore() {
@@ -1000,29 +1000,129 @@
     }
 
     function matchStudentReport(rep, st, myName) {
-      if (!rep) return false;
+      if (!rep || typeof rep !== 'object') return false;
       if (st && st.id !== undefined && st.id !== null && rep.student_id !== undefined && rep.student_id !== null) {
         if (Number(rep.student_id) === Number(st.id)) return true;
       }
       const targetName = String((st && st.full_name) || myName || '').trim().toLowerCase();
-      const repName = String(rep.full_name || '').trim().toLowerCase();
-      return Boolean(targetName && repName && targetName === repName);
+      const repName = String(rep.full_name || rep.student_name || '').trim().toLowerCase();
+      if (targetName && repName && targetName === repName) return true;
+      return Boolean(extractMonthKey(rep.month_key || rep.month || '') && !rep.student_id && !rep.full_name);
     }
 
-    function saveMonthlyParentSnapshot(dash, closedMonthsList = [], allStudentReports = []) {
+    // Boshqa yo'l: dashboard obyektidagi har qanday massiv/obyektdan oylik ma'lumotlarni avtomatik topish
+    function deepCollectMonthlyData(dash, st, myName) {
+      const foundClosings = [];
+      const foundReports = [];
+      const foundAttendance = [];
+      const foundLessons = [];
+      const foundAssignments = [];
+      const foundSubmissions = [];
+      const foundTransactions = [];
+      const visited = new Set();
+
+      function walk(node, hintKey = '') {
+        if (!node || typeof node !== 'object') return;
+        if (visited.has(node)) return;
+        visited.add(node);
+
+        if (Array.isArray(node)) {
+          node.forEach(item => {
+            if (!item || typeof item !== 'object') return;
+            const mk = extractMonthKey(
+              item.month_key || item.month || item.lesson_date || item.due_date || item.submitted_at || item.created_at || item.date || ''
+            );
+
+            // Oylik yakun (closing)
+            if (mk && (item.students_count !== undefined || item.total_debt !== undefined || item.closed_at !== undefined || item.avg_attendance !== undefined)) {
+              foundClosings.push({ ...item, month_key: item.month_key || item.month || mk });
+            }
+
+            // O'quvchi oylik hisoboti (student_report)
+            if (mk && (
+              item.attendance_percent !== undefined ||
+              item.balance_after !== undefined ||
+              item.debt_amount !== undefined ||
+              item.homework_avg !== undefined ||
+              item.homework_total_count !== undefined ||
+              item.present_count !== undefined
+            )) {
+              if (matchStudentReport(item, st, myName)) {
+                foundReports.push({ ...item, month_key: item.month_key || item.month || mk });
+              }
+            }
+
+            // Davomat
+            if (item.status !== undefined && (item.lesson_date || item.date || hintKey.toLowerCase().includes('att'))) {
+              foundAttendance.push({ ...item, lesson_date: item.lesson_date || item.date || mk });
+            }
+
+            // Darslik
+            if ((item.title || item.file_url || item.material_url) && (item.level !== undefined || hintKey.toLowerCase().includes('lesson'))) {
+              foundLessons.push(item);
+            }
+
+            // Uy vazifasi
+            if (item.due_date !== undefined || hintKey.toLowerCase().includes('assign')) {
+              foundAssignments.push(item);
+            }
+
+            // Javob / Baho
+            if (item.assignment_id !== undefined || item.answer_text !== undefined || item.grade !== undefined || hintKey.toLowerCase().includes('submis')) {
+              foundSubmissions.push(item);
+            }
+
+            // Tranzaksiya / To'lov
+            if (item.amount !== undefined && (item.type === 'deposit' || item.type === 'charge' || hintKey.toLowerCase().includes('trans') || hintKey.toLowerCase().includes('tx'))) {
+              foundTransactions.push(item);
+            }
+
+            walk(item, hintKey);
+          });
+          return;
+        }
+
+        Object.keys(node).forEach(k => {
+          walk(node[k], k);
+        });
+      }
+
+      walk(dash, 'dashboard');
+
+      return {
+        closings: foundClosings,
+        reports: foundReports,
+        attendance: foundAttendance,
+        lessons: foundLessons,
+        assignments: foundAssignments,
+        submissions: foundSubmissions,
+        transactions: foundTransactions
+      };
+    }
+
+    function saveMonthlyParentSnapshot(dash, extraClosings = [], extraReports = []) {
       if (!dash) return;
       const store = readParentArchiveStore();
       const st = dash.student || {};
       const myName = localStorage.getItem('full_name') || '';
 
-      const myReports = (Array.isArray(allStudentReports) ? allStudentReports : [])
-        .filter(r => matchStudentReport(r, st, myName));
+      const collected = deepCollectMonthlyData(dash, st, myName);
 
-      const attAll = Array.isArray(dash.attendance) ? dash.attendance : [];
-      const lessonsAll = Array.isArray(dash.lessons) ? dash.lessons : [];
-      const assignmentsAll = Array.isArray(dash.assignments) ? dash.assignments : [];
-      const submissionsAll = Array.isArray(dash.submissions) ? dash.submissions : [];
-      const closingsArr = Array.isArray(closedMonthsList) ? closedMonthsList : [];
+      const closingsArr = [
+        ...(Array.isArray(extraClosings) ? extraClosings : []),
+        ...collected.closings
+      ];
+
+      const myReports = [
+        ...(Array.isArray(extraReports) ? extraReports : []).filter(r => matchStudentReport(r, st, myName)),
+        ...collected.reports
+      ];
+
+      const attAll = (Array.isArray(dash.attendance) && dash.attendance.length) ? dash.attendance : collected.attendance;
+      const lessonsAll = (Array.isArray(dash.lessons) && dash.lessons.length) ? dash.lessons : collected.lessons;
+      const assignmentsAll = (Array.isArray(dash.assignments) && dash.assignments.length) ? dash.assignments : collected.assignments;
+      const submissionsAll = (Array.isArray(dash.submissions) && dash.submissions.length) ? dash.submissions : collected.submissions;
+      const txAll = (Array.isArray(dash.transactions) && dash.transactions.length) ? dash.transactions : collected.transactions;
 
       const monthsSet = new Set([defaultMonthKey, selectedParentMonth]);
       closingsArr.forEach(c => {
@@ -1030,11 +1130,11 @@
         if (mk) monthsSet.add(mk);
       });
       myReports.forEach(r => {
-        const mk = extractMonthKey(r.month_key || '');
+        const mk = extractMonthKey(r.month_key || r.month || '');
         if (mk) monthsSet.add(mk);
       });
       attAll.forEach(a => {
-        const mk = extractMonthKey(a.month_key || a.lesson_date || a.created_at || '');
+        const mk = extractMonthKey(a.month_key || a.lesson_date || a.date || a.created_at || '');
         if (mk) monthsSet.add(mk);
       });
       lessonsAll.forEach(l => {
@@ -1049,11 +1149,19 @@
         const mk = extractMonthKey(s.month_key || s.submitted_at || s.created_at || '');
         if (mk) monthsSet.add(mk);
       });
+      txAll.forEach(t => {
+        const mk = extractMonthKey(t.month_key || t.created_at || '');
+        if (mk) monthsSet.add(mk);
+      });
 
-      // Agar bazada yopilgan oy bo'lsa va tanlangan oy hali unda bo'lmasa, eng so'nggi yopilgan oyni ham ko'rish oson bo'lsin
-      if (!store[selectedParentMonth] && myReports.length > 0) {
-        const latestRepMonth = [...myReports].map(r => extractMonthKey(r.month_key)).filter(Boolean).sort().pop();
-        if (latestRepMonth && !attAll.length && !submissionsAll.length) {
+      // Agar bazada yopilgan oy bor bo'lsa va joriy oyda ma'lumot bo'lmasa, eng so'nggi yopilgan oyni ko'rsatish
+      if (myReports.length > 0 && !attAll.length && !submissionsAll.length) {
+        const latestRepMonth = [...myReports]
+          .map(r => extractMonthKey(r.month_key || r.month || ''))
+          .filter(Boolean)
+          .sort()
+          .pop();
+        if (latestRepMonth && (!store[selectedParentMonth] || !store[selectedParentMonth].official_report)) {
           selectedParentMonth = latestRepMonth;
           monthsSet.add(latestRepMonth);
         }
@@ -1062,13 +1170,14 @@
       monthsSet.forEach(mk => {
         if (!mk) return;
         const closingRecord = closingsArr.find(c => extractMonthKey(c.month_key || c.month || '') === mk) || null;
-        const officialReport = myReports.find(r => extractMonthKey(r.month_key || '') === mk) || null;
+        const officialReport = myReports.find(r => extractMonthKey(r.month_key || r.month || '') === mk) || null;
 
-        const monthAtt = attAll.filter(a => extractMonthKey(a.month_key || a.lesson_date || a.created_at || '') === mk);
+        const monthAtt = attAll.filter(a => extractMonthKey(a.month_key || a.lesson_date || a.date || a.created_at || '') === mk);
         const monthLessonsDated = lessonsAll.filter(l => extractMonthKey(l.month_key || l.created_at || '') === mk);
         const monthLessons = monthLessonsDated.length ? monthLessonsDated : lessonsAll;
         const monthAssignments = assignmentsAll.filter(a => extractMonthKey(a.month_key || a.due_date || a.created_at || '') === mk);
         const monthSubmissions = submissionsAll.filter(s => extractMonthKey(s.month_key || s.submitted_at || s.created_at || '') === mk);
+        const monthTx = txAll.filter(t => extractMonthKey(t.month_key || t.created_at || '') === mk);
 
         const attPool = monthAtt.length ? monthAtt : (mk === defaultMonthKey ? attAll : []);
         const presentCount = officialReport && officialReport.present_count !== undefined
@@ -1087,7 +1196,7 @@
 
         store[mk] = {
           month_key: mk,
-          student_name: (officialReport && officialReport.full_name) || st.full_name || myName || 'O‘quvchi',
+          student_name: (officialReport && (officialReport.full_name || officialReport.student_name)) || st.full_name || myName || 'O‘quvchi',
           level: (officialReport && officialReport.level) || st.level || '-',
           group_name: (officialReport && officialReport.group_name) || st.group_name || '-',
           is_closed: Boolean(closingRecord || officialReport),
@@ -1099,6 +1208,7 @@
           lessons: monthLessons,
           assignments: monthAssignments,
           submissions: monthSubmissions,
+          transactions: monthTx,
           updated_at: new Date().toISOString()
         };
       });
@@ -1110,7 +1220,7 @@
     function renderParentArchiveSection(monthKey) {
       const targetMonth = monthKey || selectedParentMonth || defaultMonthKey;
       selectedParentMonth = targetMonth;
-      localStorage.setItem('mParentSelectedMonth', targetMonth);
+      localStorage.setItem('mParentSelectedMonth_v3', targetMonth);
 
       const monthInput = document.getElementById('mParentMonthInput');
       if (monthInput && monthInput.value !== targetMonth) {
@@ -1162,7 +1272,7 @@
         return `
           <div class="list-item">
             <div>
-              <div class="item-title">${esc(a.lesson_date || '-')}</div>
+              <div class="item-title">${esc(a.lesson_date || a.date || '-')}</div>
               ${a.note ? `<div class="item-sub">${esc(a.note)}</div>` : ''}
             </div>
             <span class="pill ${isPresent ? 'pill-ok' : 'pill-low'}">${esc(a.status || '-')}</span>
@@ -1237,11 +1347,11 @@
         hwHtml = '<div class="item-sub">Ushbu oy uchun uy vazifalari yozuvi yo‘q.</div>';
       }
 
+      const txList = Array.isArray(record.transactions) ? record.transactions : [];
       let financeHtml = '';
-      if (off) {
-        const debtVal = Number(off.debt_amount || 0);
-        financeHtml = `
-          <div class="archive-sub-title">💳 Pul / Balans hisoboti (${esc(record.month_key)})</div>
+      if (off || txList.length) {
+        const debtVal = Number((off && off.debt_amount) || 0);
+        const summaryCard = off ? `
           <div class="block-item">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
               <div class="item-title">Oylik to‘lov: ${Number(off.monthly_fee || 0).toLocaleString()} so‘m</div>
@@ -1249,6 +1359,25 @@
             </div>
             <div class="item-sub">Oldingi balans: <b>${Number(off.balance_before || 0).toLocaleString()} so‘m</b> → Keyingi balans: <b>${Number(off.balance_after || 0).toLocaleString()} so‘m</b></div>
           </div>
+        ` : '';
+
+        const txRows = txList.map(t => {
+          const isDep = t.type === 'deposit';
+          return `
+            <div class="list-item">
+              <div>
+                <div class="item-title">${esc(t.description || (isDep ? 'To‘lov' : 'Yechim'))}</div>
+                <div class="item-sub">${esc(t.created_at || '')}</div>
+              </div>
+              <span class="pill ${isDep ? 'pill-ok' : 'pill-low'}">${isDep ? '+' : '-'}${Number(t.amount || 0).toLocaleString()}</span>
+            </div>
+          `;
+        }).join('');
+
+        financeHtml = `
+          <div class="archive-sub-title">💳 Pul / Balans hisoboti (${esc(record.month_key)})</div>
+          ${summaryCard}
+          ${txRows}
         `;
       }
 
