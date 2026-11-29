@@ -558,7 +558,7 @@
       margin-bottom: 10px;
     }
     .item-title { font-size: 13.5px; font-weight: 800; color: var(--heading); }
-    .item-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .item-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
     .pill {
       padding: 4px 9px;
       border-radius: 99px;
@@ -701,7 +701,6 @@
           </div>
         </div>
 
-        <!-- Faqat O'quvchi uchun ko'nikmalar kartasi -->
         <div class="m-card" id="mStudentSkillsCard" style="display:none;">
           <h2>📈 Ko‘nikmalarim</h2>
           <div class="skills-mini-grid" id="mStudentSkillsGrid"></div>
@@ -859,6 +858,17 @@
             <h2>📊 Yopilgan oylar arxivi</h2>
             <div id="mClosingsList"></div>
           </div>
+
+          <div class="m-card">
+            <h2>👥 O‘quvchilar oylik hisoboti (Arxiv)</h2>
+            <div class="form-group">
+              <label>Oy bo‘yicha filtrlash</label>
+              <select id="mAdminReportMonthSelect">
+                <option value="">Barcha oylar</option>
+              </select>
+            </div>
+            <div id="mAdminStudentReportsList"></div>
+          </div>
         </div>
 
         <!-- O'QUVCHI: OTA-ONA NAZORATI • OYMA-OY ARXIV + TEZKOR KARTOCHKALAR -->
@@ -867,7 +877,7 @@
             <div class="parent-banner">
               <div class="parent-banner-title">👨‍👩‍👧 Ota-ona nazorati • Oyma-oy arxiv</div>
               <div class="parent-banner-sub">
-                Yopilgan oy (zakrit mesyats) hisoboti bo‘yicha o‘quvchining davomati, o‘qishi (darsliklari) va uy vazifalari oyma-oy saqlanib boriladi.
+                Yopilgan oy (zakrit mesyats) hisoboti bo‘yicha o‘quvchining davomati, o‘qishi (darsliklari), uy vazifasi va pul/balansi oyma-oy saqlanib boriladi.
               </div>
             </div>
 
@@ -908,7 +918,7 @@
       </section>
     </main>
 
-    <!-- ICHKI BO'LIM OYNASI (KPI kartalar & Dars jadvali / Davomat tarixim / To'lovlar tarixim) -->
+    <!-- ICHKI BO'LIM OYNASI -->
     <div id="mSubModal" class="sub-modal-backdrop" onclick="if(event.target===this) closeStudentSubModal()">
       <div class="sub-modal-card">
         <div class="sub-modal-top">
@@ -946,6 +956,7 @@
     let lessonsCache = [];
     let lastStudentDash = null;
     let activeStudentModalType = null;
+    let adminStudentReportsCache = [];
     const openedLessonIds = new Set();
     let currentRole = localStorage.getItem('role') || '';
     let currentToken = localStorage.getItem('token') || '';
@@ -956,14 +967,13 @@
     const defaultMonthKey = `${nowInit.getFullYear()}-${String(nowInit.getMonth() + 1).padStart(2, '0')}`;
     let selectedParentMonth = localStorage.getItem('mParentSelectedMonth') || defaultMonthKey;
 
-    // Interval variantlari (ms): 5s -> 10s -> 0 (o'chiq)
     const AUTO_MODES = [5000, 10000, 0];
     let autoModeIndex = Number(localStorage.getItem('mAutoModeIdx') || '0');
     if (autoModeIndex < 0 || autoModeIndex >= AUTO_MODES.length) autoModeIndex = 0;
 
     function getParentStorageKey() {
       const userKey = (localStorage.getItem('full_name') || 'student').replace(/[^a-zA-Z0-9_-]/g, '_');
-      return `parent_monthly_archive_v1_${userKey}`;
+      return `parent_monthly_archive_v2_${userKey}`;
     }
 
     function readParentArchiveStore() {
@@ -989,10 +999,25 @@
       return m ? m[1] : '';
     }
 
-    function saveMonthlyParentSnapshot(dash, closedMonthsList = []) {
+    function matchStudentReport(rep, st, myName) {
+      if (!rep) return false;
+      if (st && st.id !== undefined && st.id !== null && rep.student_id !== undefined && rep.student_id !== null) {
+        if (Number(rep.student_id) === Number(st.id)) return true;
+      }
+      const targetName = String((st && st.full_name) || myName || '').trim().toLowerCase();
+      const repName = String(rep.full_name || '').trim().toLowerCase();
+      return Boolean(targetName && repName && targetName === repName);
+    }
+
+    function saveMonthlyParentSnapshot(dash, closedMonthsList = [], allStudentReports = []) {
       if (!dash) return;
       const store = readParentArchiveStore();
       const st = dash.student || {};
+      const myName = localStorage.getItem('full_name') || '';
+
+      const myReports = (Array.isArray(allStudentReports) ? allStudentReports : [])
+        .filter(r => matchStudentReport(r, st, myName));
+
       const attAll = Array.isArray(dash.attendance) ? dash.attendance : [];
       const lessonsAll = Array.isArray(dash.lessons) ? dash.lessons : [];
       const assignmentsAll = Array.isArray(dash.assignments) ? dash.assignments : [];
@@ -1002,6 +1027,10 @@
       const monthsSet = new Set([defaultMonthKey, selectedParentMonth]);
       closingsArr.forEach(c => {
         const mk = extractMonthKey(c.month_key || c.month || '');
+        if (mk) monthsSet.add(mk);
+      });
+      myReports.forEach(r => {
+        const mk = extractMonthKey(r.month_key || '');
         if (mk) monthsSet.add(mk);
       });
       attAll.forEach(a => {
@@ -1021,34 +1050,49 @@
         if (mk) monthsSet.add(mk);
       });
 
+      // Agar bazada yopilgan oy bo'lsa va tanlangan oy hali unda bo'lmasa, eng so'nggi yopilgan oyni ham ko'rish oson bo'lsin
+      if (!store[selectedParentMonth] && myReports.length > 0) {
+        const latestRepMonth = [...myReports].map(r => extractMonthKey(r.month_key)).filter(Boolean).sort().pop();
+        if (latestRepMonth && !attAll.length && !submissionsAll.length) {
+          selectedParentMonth = latestRepMonth;
+          monthsSet.add(latestRepMonth);
+        }
+      }
+
       monthsSet.forEach(mk => {
         if (!mk) return;
         const closingRecord = closingsArr.find(c => extractMonthKey(c.month_key || c.month || '') === mk) || null;
-        const monthAtt = attAll.filter(a => extractMonthKey(a.month_key || a.lesson_date || a.created_at || '') === mk);
+        const officialReport = myReports.find(r => extractMonthKey(r.month_key || '') === mk) || null;
 
+        const monthAtt = attAll.filter(a => extractMonthKey(a.month_key || a.lesson_date || a.created_at || '') === mk);
         const monthLessonsDated = lessonsAll.filter(l => extractMonthKey(l.month_key || l.created_at || '') === mk);
         const monthLessons = monthLessonsDated.length ? monthLessonsDated : lessonsAll;
-
         const monthAssignments = assignmentsAll.filter(a => extractMonthKey(a.month_key || a.due_date || a.created_at || '') === mk);
         const monthSubmissions = submissionsAll.filter(s => extractMonthKey(s.month_key || s.submitted_at || s.created_at || '') === mk);
 
         const attPool = monthAtt.length ? monthAtt : (mk === defaultMonthKey ? attAll : []);
-        const presentCount = attPool.filter(x => String(x.status || '').toLowerCase() === 'present').length;
-        const attPercent = closingRecord && closingRecord.avg_attendance !== undefined
-          ? closingRecord.avg_attendance
-          : (attPool.length ? Math.round((presentCount / attPool.length) * 100) : (mk === defaultMonthKey ? (dash.attendanceSummary?.percent ?? 0) : 0));
+        const presentCount = officialReport && officialReport.present_count !== undefined
+          ? Number(officialReport.present_count)
+          : attPool.filter(x => String(x.status || '').toLowerCase() === 'present').length;
 
-        const avgScore = closingRecord && closingRecord.avg_score !== undefined
-          ? closingRecord.avg_score
+        const attPercent = officialReport && officialReport.attendance_percent !== undefined
+          ? officialReport.attendance_percent
+          : (closingRecord && closingRecord.avg_attendance !== undefined && !attPool.length
+            ? closingRecord.avg_attendance
+            : (attPool.length ? Math.round((presentCount / attPool.length) * 100) : (mk === defaultMonthKey ? (dash.attendanceSummary?.percent ?? 0) : 0)));
+
+        const avgScore = officialReport && officialReport.avg_score !== undefined
+          ? officialReport.avg_score
           : (dash.avgScore ?? 0);
 
         store[mk] = {
           month_key: mk,
-          student_name: st.full_name || localStorage.getItem('full_name') || 'O‘quvchi',
-          level: st.level || '-',
-          group_name: st.group_name || '-',
-          is_closed: Boolean(closingRecord),
+          student_name: (officialReport && officialReport.full_name) || st.full_name || myName || 'O‘quvchi',
+          level: (officialReport && officialReport.level) || st.level || '-',
+          group_name: (officialReport && officialReport.group_name) || st.group_name || '-',
+          is_closed: Boolean(closingRecord || officialReport),
           closing_info: closingRecord,
+          official_report: officialReport,
           avg_score: avgScore,
           attendance_percent: attPercent,
           attendance: monthAtt,
@@ -1103,11 +1147,16 @@
         return;
       }
 
+      const off = record.official_report || null;
       const statusBadge = record.is_closed
         ? `<span class="pill pill-ok">🔒 Yopilgan oy (Zakrit mesyats)</span>`
         : `<span class="pill pill-info">🟢 Joriy / Saqlangan oy</span>`;
 
       const attList = Array.isArray(record.attendance) ? record.attendance : [];
+      const attDetailLine = off
+        ? `Keldi: ${off.present_count ?? 0} • Kelmadi: ${off.absent_count ?? 0} • Sababli: ${off.excused_count ?? 0} (Jami: ${off.total_count ?? 0})`
+        : `${attList.length} ta dars yozuvi`;
+
       const attHtml = attList.length ? attList.map(a => {
         const isPresent = String(a.status || '').toLowerCase() === 'present';
         return `
@@ -1119,7 +1168,7 @@
             <span class="pill ${isPresent ? 'pill-ok' : 'pill-low'}">${esc(a.status || '-')}</span>
           </div>
         `;
-      }).join('') : '<div class="item-sub">Ushbu oy uchun davomat yozuvlari yo‘q.</div>';
+      }).join('') : `<div class="item-sub">${esc(attDetailLine)}</div>`;
 
       const lessonsList = Array.isArray(record.lessons) ? record.lessons : [];
       const lessonsHtml = lessonsList.length ? lessonsList.map(l => `
@@ -1138,8 +1187,24 @@
       const subList = Array.isArray(record.submissions) ? record.submissions : [];
 
       let hwHtml = '';
+      if (off) {
+        const hwAvgStr = off.homework_avg !== null && off.homework_avg !== undefined
+          ? `O‘rtacha: <b>${esc(off.homework_avg)}%</b> (${esc(off.homework_graded_count ?? 0)}/${esc(off.homework_total_count ?? 0)} ta baholangan)`
+          : `Yuborilgan vazifalar: <b>${esc(off.homework_total_count ?? 0)} ta</b> (baholanmagan)`;
+        const hwItemsStr = Array.isArray(off.homework_items) && off.homework_items.length
+          ? off.homework_items.map(h => `${esc(h.title)}: <b>${esc(h.grade)}%</b>`).join(', ')
+          : 'Baholangan vazifa ro‘yxati bo‘sh';
+
+        hwHtml += `
+          <div class="block-item">
+            <div class="item-title">Yopilgan oy uy vazifa hisoboti</div>
+            <div class="item-sub">${hwAvgStr}<br/>${hwItemsStr}</div>
+          </div>
+        `;
+      }
+
       if (assignList.length) {
-        hwHtml = assignList.map(a => {
+        hwHtml += assignList.map(a => {
           const sub = subMap.get(Number(a.id));
           const gradeText = sub && sub.grade !== null && sub.grade !== undefined
             ? `${sub.grade}/100`
@@ -1159,7 +1224,7 @@
           `;
         }).join('');
       } else if (subList.length) {
-        hwHtml = subList.map(s => `
+        hwHtml += subList.map(s => `
           <div class="list-item">
             <div>
               <div class="item-title">${esc(s.assignment_title || 'Uy vazifasi')}</div>
@@ -1168,9 +1233,28 @@
             <span class="pill ${s.grade !== null && s.grade !== undefined ? 'pill-ok' : 'pill-info'}">${s.grade !== null && s.grade !== undefined ? s.grade + '/100' : 'Kutilmoqda'}</span>
           </div>
         `).join('');
-      } else {
+      } else if (!off) {
         hwHtml = '<div class="item-sub">Ushbu oy uchun uy vazifalari yozuvi yo‘q.</div>';
       }
+
+      let financeHtml = '';
+      if (off) {
+        const debtVal = Number(off.debt_amount || 0);
+        financeHtml = `
+          <div class="archive-sub-title">💳 Pul / Balans hisoboti (${esc(record.month_key)})</div>
+          <div class="block-item">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div class="item-title">Oylik to‘lov: ${Number(off.monthly_fee || 0).toLocaleString()} so‘m</div>
+              <span class="pill ${debtVal > 0 ? 'pill-low' : 'pill-ok'}">${debtVal > 0 ? 'Qarz: ' + debtVal.toLocaleString() + ' so‘m' : 'Qarz yo‘q'}</span>
+            </div>
+            <div class="item-sub">Oldingi balans: <b>${Number(off.balance_before || 0).toLocaleString()} so‘m</b> → Keyingi balans: <b>${Number(off.balance_after || 0).toLocaleString()} so‘m</b></div>
+          </div>
+        `;
+      }
+
+      const hwCountStat = off
+        ? (off.homework_total_count ?? (assignList.length || subList.length))
+        : (assignList.length || subList.length);
 
       bodyEl.innerHTML = `
         <div class="modal-summary-box">
@@ -1192,9 +1276,11 @@
           </div>
           <div class="archive-stat-box">
             <div class="archive-stat-lbl">Vazifalar</div>
-            <div class="archive-stat-val">${assignList.length || subList.length}</div>
+            <div class="archive-stat-val">${esc(hwCountStat)}</div>
           </div>
         </div>
+
+        ${financeHtml}
 
         <div class="archive-sub-title">📋 Davomat tarixi (${esc(record.month_key)})</div>
         ${attHtml}
@@ -1210,6 +1296,27 @@
     function selectParentArchiveMonth(mk) {
       if (!mk) return;
       renderParentArchiveSection(mk);
+    }
+
+    function renderAdminStudentReports() {
+      const container = document.getElementById('mAdminStudentReportsList');
+      if (!container) return;
+      const monthFilter = document.getElementById('mAdminReportMonthSelect')?.value || '';
+      const filtered = (adminStudentReportsCache || []).filter(r => !monthFilter || r.month_key === monthFilter);
+
+      container.innerHTML = filtered.map(r => {
+        const debtNum = Number(r.debt_amount || 0);
+        return `
+          <div class="block-item">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div class="item-title">${esc(r.full_name)} <span class="pill pill-info">${esc(r.month_key)}</span></div>
+              <span class="pill pill-ok">${esc(r.avg_score || 0)}%</span>
+            </div>
+            <div class="item-sub">Davomat: <b>${esc(r.attendance_percent || 0)}%</b> (${esc(r.present_count || 0)}/${esc(r.total_count || 0)}) • Vazifa: <b>${r.homework_avg !== null && r.homework_avg !== undefined ? esc(r.homework_avg) + '%' : (esc(r.homework_total_count || 0) + ' ta')}</b></div>
+            <div class="item-sub">Balans: ${Number(r.balance_before || 0).toLocaleString()} → <b>${Number(r.balance_after || 0).toLocaleString()} so‘m</b> ${debtNum > 0 ? '• <span style="color:#fca5a5;">Qarz: ' + debtNum.toLocaleString() + ' so‘m</span>' : ''}</div>
+          </div>
+        `;
+      }).join('') || '<div class="item-sub">Oylik hisobot yozuvlari yo‘q</div>';
     }
 
     function updateAutoButtonLabel() {
@@ -1536,6 +1643,8 @@
       }
     });
 
+    document.getElementById('mAdminReportMonthSelect').addEventListener('change', renderAdminStudentReports);
+
     document.getElementById('mLoginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const errBox = document.getElementById('mLoginError');
@@ -1771,9 +1880,21 @@
             </div>
           `).join('') || '<div class="item-sub">Tranzaksiyalar yo‘q</div>';
 
-          document.getElementById('mClosingsList').innerHTML = (closingsRes.closings || []).map(c => `
+          const closingsArr = closingsRes.closings || [];
+          adminStudentReportsCache = Array.isArray(closingsRes.student_reports) ? closingsRes.student_reports : [];
+
+          const monthSel = document.getElementById('mAdminReportMonthSelect');
+          if (monthSel) {
+            const prevM = monthSel.value;
+            monthSel.innerHTML = `<option value="">Barcha oylar</option>` +
+              closingsArr.map(c => `<option value="${esc(c.month_key)}">${esc(c.month_key)}</option>`).join('');
+            if (prevM) monthSel.value = prevM;
+          }
+          renderAdminStudentReports();
+
+          document.getElementById('mClosingsList').innerHTML = closingsArr.map(c => `
             <div class="list-item">
-              <div><div class="item-title">${esc(c.month_key)}</div><div class="item-sub">${c.students_count} o‘quvchi • Davomat: ${c.avg_attendance}%</div></div>
+              <div><div class="item-title">${esc(c.month_key)}</div><div class="item-sub">${c.students_count} o‘quvchi • Davomat: ${c.avg_attendance}% • Qarz: ${Number(c.total_debt || 0).toLocaleString()} so‘m</div></div>
               <span class="pill pill-info">${c.avg_score}%</span>
             </div>
           `).join('') || '<div class="item-sub">Yopilgan oylar yo‘q</div>';
@@ -1812,10 +1933,13 @@
         } else {
           const dash = await api('/api/student/dashboard');
           let closedMonths = Array.isArray(dash.monthlyClosings) ? dash.monthlyClosings : (Array.isArray(dash.closings) ? dash.closings : []);
-          if (!closedMonths.length) {
+          let studentReports = Array.isArray(dash.student_reports) ? dash.student_reports : [];
+
+          if (!closedMonths.length || !studentReports.length) {
             try {
               const cRes = await api('/api/admin/monthly-closings');
-              closedMonths = Array.isArray(cRes.closings) ? cRes.closings : [];
+              if (!closedMonths.length && Array.isArray(cRes.closings)) closedMonths = cRes.closings;
+              if (!studentReports.length && Array.isArray(cRes.student_reports)) studentReports = cRes.student_reports;
             } catch (_) {}
           }
 
@@ -1923,7 +2047,7 @@
             </div>
           `).join('') || '<div class="item-sub">To‘lovlar yo‘q</div>';
 
-          saveMonthlyParentSnapshot(dash, closedMonths);
+          saveMonthlyParentSnapshot(dash, closedMonths, studentReports);
 
           if (activeStudentModalType) {
             document.getElementById('mSubModalBody').innerHTML = buildStudentSubHtml(activeStudentModalType, dash);
