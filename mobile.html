@@ -965,7 +965,7 @@
 
     const nowInit = new Date();
     const defaultMonthKey = `${nowInit.getFullYear()}-${String(nowInit.getMonth() + 1).padStart(2, '0')}`;
-    let selectedParentMonth = localStorage.getItem('mParentSelectedMonth_v3') || defaultMonthKey;
+    let selectedParentMonth = localStorage.getItem('mParentSelectedMonth_v4') || defaultMonthKey;
 
     const AUTO_MODES = [5000, 10000, 0];
     let autoModeIndex = Number(localStorage.getItem('mAutoModeIdx') || '0');
@@ -973,7 +973,7 @@
 
     function getParentStorageKey() {
       const userKey = (localStorage.getItem('full_name') || 'student').replace(/[^a-zA-Z0-9_-]/g, '_');
-      return `parent_monthly_archive_v3_${userKey}`;
+      return `parent_monthly_archive_v4_${userKey}`;
     }
 
     function readParentArchiveStore() {
@@ -999,6 +999,17 @@
       return m ? m[1] : '';
     }
 
+    function pickNum(obj, keys, fallback = 0) {
+      if (!obj || typeof obj !== 'object') return fallback;
+      for (const k of keys) {
+        if (obj[k] !== undefined && obj[k] !== null && obj[k] !== '') {
+          const n = Number(obj[k]);
+          if (!Number.isNaN(n)) return n;
+        }
+      }
+      return fallback;
+    }
+
     function matchStudentReport(rep, st, myName) {
       if (!rep || typeof rep !== 'object') return false;
       if (st && st.id !== undefined && st.id !== null && rep.student_id !== undefined && rep.student_id !== null) {
@@ -1010,7 +1021,6 @@
       return Boolean(extractMonthKey(rep.month_key || rep.month || '') && !rep.student_id && !rep.full_name);
     }
 
-    // Boshqa yo'l: dashboard obyektidagi har qanday massiv/obyektdan oylik ma'lumotlarni avtomatik topish
     function deepCollectMonthlyData(dash, st, myName) {
       const foundClosings = [];
       const foundReports = [];
@@ -1033,46 +1043,43 @@
               item.month_key || item.month || item.lesson_date || item.due_date || item.submitted_at || item.created_at || item.date || ''
             );
 
-            // Oylik yakun (closing)
             if (mk && (item.students_count !== undefined || item.total_debt !== undefined || item.closed_at !== undefined || item.avg_attendance !== undefined)) {
               foundClosings.push({ ...item, month_key: item.month_key || item.month || mk });
             }
 
-            // O'quvchi oylik hisoboti (student_report)
             if (mk && (
               item.attendance_percent !== undefined ||
               item.balance_after !== undefined ||
+              item.new_balance !== undefined ||
               item.debt_amount !== undefined ||
+              item.debt !== undefined ||
               item.homework_avg !== undefined ||
               item.homework_total_count !== undefined ||
-              item.present_count !== undefined
+              item.homework_count !== undefined ||
+              item.present_count !== undefined ||
+              item.present !== undefined
             )) {
               if (matchStudentReport(item, st, myName)) {
                 foundReports.push({ ...item, month_key: item.month_key || item.month || mk });
               }
             }
 
-            // Davomat
             if (item.status !== undefined && (item.lesson_date || item.date || hintKey.toLowerCase().includes('att'))) {
               foundAttendance.push({ ...item, lesson_date: item.lesson_date || item.date || mk });
             }
 
-            // Darslik
             if ((item.title || item.file_url || item.material_url) && (item.level !== undefined || hintKey.toLowerCase().includes('lesson'))) {
               foundLessons.push(item);
             }
 
-            // Uy vazifasi
             if (item.due_date !== undefined || hintKey.toLowerCase().includes('assign')) {
               foundAssignments.push(item);
             }
 
-            // Javob / Baho
             if (item.assignment_id !== undefined || item.answer_text !== undefined || item.grade !== undefined || hintKey.toLowerCase().includes('submis')) {
               foundSubmissions.push(item);
             }
 
-            // Tranzaksiya / To'lov
             if (item.amount !== undefined && (item.type === 'deposit' || item.type === 'charge' || hintKey.toLowerCase().includes('trans') || hintKey.toLowerCase().includes('tx'))) {
               foundTransactions.push(item);
             }
@@ -1154,7 +1161,6 @@
         if (mk) monthsSet.add(mk);
       });
 
-      // Agar bazada yopilgan oy bor bo'lsa va joriy oyda ma'lumot bo'lmasa, eng so'nggi yopilgan oyni ko'rsatish
       if (myReports.length > 0 && !attAll.length && !submissionsAll.length) {
         const latestRepMonth = [...myReports]
           .map(r => extractMonthKey(r.month_key || r.month || ''))
@@ -1180,8 +1186,8 @@
         const monthTx = txAll.filter(t => extractMonthKey(t.month_key || t.created_at || '') === mk);
 
         const attPool = monthAtt.length ? monthAtt : (mk === defaultMonthKey ? attAll : []);
-        const presentCount = officialReport && officialReport.present_count !== undefined
-          ? Number(officialReport.present_count)
+        const presentCount = officialReport
+          ? pickNum(officialReport, ['present_count', 'present', 'attended_count'], 0)
           : attPool.filter(x => String(x.status || '').toLowerCase() === 'present').length;
 
         const attPercent = officialReport && officialReport.attendance_percent !== undefined
@@ -1220,7 +1226,7 @@
     function renderParentArchiveSection(monthKey) {
       const targetMonth = monthKey || selectedParentMonth || defaultMonthKey;
       selectedParentMonth = targetMonth;
-      localStorage.setItem('mParentSelectedMonth_v3', targetMonth);
+      localStorage.setItem('mParentSelectedMonth_v4', targetMonth);
 
       const monthInput = document.getElementById('mParentMonthInput');
       if (monthInput && monthInput.value !== targetMonth) {
@@ -1263,9 +1269,12 @@
         : `<span class="pill pill-info">🟢 Joriy / Saqlangan oy</span>`;
 
       const attList = Array.isArray(record.attendance) ? record.attendance : [];
-      const attDetailLine = off
-        ? `Keldi: ${off.present_count ?? 0} • Kelmadi: ${off.absent_count ?? 0} • Sababli: ${off.excused_count ?? 0} (Jami: ${off.total_count ?? 0})`
-        : `${attList.length} ta dars yozuvi`;
+      const presVal = off ? pickNum(off, ['present_count', 'present', 'attended_count'], 0) : attList.filter(x => String(x.status || '').toLowerCase() === 'present').length;
+      const absVal = off ? pickNum(off, ['absent_count', 'absent'], 0) : attList.filter(x => String(x.status || '').toLowerCase() === 'absent').length;
+      const excVal = off ? pickNum(off, ['excused_count', 'excused'], 0) : attList.filter(x => String(x.status || '').toLowerCase() === 'excused').length;
+      const totVal = off ? pickNum(off, ['total_count', 'total', 'lessons_count'], presVal + absVal + excVal) : attList.length;
+
+      const attDetailLine = `Keldi: ${presVal} • Kelmadi: ${absVal} • Sababli: ${excVal} (Jami: ${totVal})`;
 
       const attHtml = attList.length ? attList.map(a => {
         const isPresent = String(a.status || '').toLowerCase() === 'present';
@@ -1298,12 +1307,15 @@
 
       let hwHtml = '';
       if (off) {
-        const hwAvgStr = off.homework_avg !== null && off.homework_avg !== undefined
-          ? `O‘rtacha: <b>${esc(off.homework_avg)}%</b> (${esc(off.homework_graded_count ?? 0)}/${esc(off.homework_total_count ?? 0)} ta baholangan)`
-          : `Yuborilgan vazifalar: <b>${esc(off.homework_total_count ?? 0)} ta</b> (baholanmagan)`;
+        const hwTotal = pickNum(off, ['homework_total_count', 'homework_count', 'submitted_count'], assignList.length || subList.length);
+        const hwGraded = pickNum(off, ['homework_graded_count', 'graded_count'], 0);
+        const hwAvgRaw = off.homework_avg ?? off.avg_homework ?? null;
+        const hwAvgStr = hwAvgRaw !== null && hwAvgRaw !== undefined && hwAvgRaw !== ''
+          ? `O‘rtacha: <b>${esc(hwAvgRaw)}%</b> (${esc(hwGraded)}/${esc(hwTotal)} ta baholangan)`
+          : `Baholanmagan (${esc(hwTotal)} ta yuborilgan)`;
         const hwItemsStr = Array.isArray(off.homework_items) && off.homework_items.length
           ? off.homework_items.map(h => `${esc(h.title)}: <b>${esc(h.grade)}%</b>`).join(', ')
-          : 'Baholangan vazifa ro‘yxati bo‘sh';
+          : 'Baholangan vazifa yo‘q';
 
         hwHtml += `
           <div class="block-item">
@@ -1350,14 +1362,18 @@
       const txList = Array.isArray(record.transactions) ? record.transactions : [];
       let financeHtml = '';
       if (off || txList.length) {
-        const debtVal = Number((off && off.debt_amount) || 0);
+        const feeVal = pickNum(off, ['monthly_fee', 'fee', 'charged_amount'], 0);
+        const balBefore = pickNum(off, ['balance_before', 'prev_balance', 'old_balance'], 0);
+        const balAfter = pickNum(off, ['balance_after', 'new_balance', 'after_balance'], 0);
+        const debtVal = pickNum(off, ['debt_amount', 'debt'], 0);
+
         const summaryCard = off ? `
           <div class="block-item">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <div class="item-title">Oylik to‘lov: ${Number(off.monthly_fee || 0).toLocaleString()} so‘m</div>
+              <div class="item-title">To‘lov: ${feeVal.toLocaleString()} so‘m</div>
               <span class="pill ${debtVal > 0 ? 'pill-low' : 'pill-ok'}">${debtVal > 0 ? 'Qarz: ' + debtVal.toLocaleString() + ' so‘m' : 'Qarz yo‘q'}</span>
             </div>
-            <div class="item-sub">Oldingi balans: <b>${Number(off.balance_before || 0).toLocaleString()} so‘m</b> → Keyingi balans: <b>${Number(off.balance_after || 0).toLocaleString()} so‘m</b></div>
+            <div class="item-sub">Oldin: <b>${balBefore.toLocaleString()} so‘m</b> → Keyin: <b>${balAfter.toLocaleString()} so‘m</b></div>
           </div>
         ` : '';
 
@@ -1382,7 +1398,7 @@
       }
 
       const hwCountStat = off
-        ? (off.homework_total_count ?? (assignList.length || subList.length))
+        ? pickNum(off, ['homework_total_count', 'homework_count', 'submitted_count'], assignList.length || subList.length)
         : (assignList.length || subList.length);
 
       bodyEl.innerHTML = `
@@ -1434,15 +1450,18 @@
       const filtered = (adminStudentReportsCache || []).filter(r => !monthFilter || r.month_key === monthFilter);
 
       container.innerHTML = filtered.map(r => {
-        const debtNum = Number(r.debt_amount || 0);
+        const debtNum = pickNum(r, ['debt_amount', 'debt'], 0);
+        const pres = pickNum(r, ['present_count', 'present'], 0);
+        const tot = pickNum(r, ['total_count', 'total'], 0);
+        const hwTotal = pickNum(r, ['homework_total_count', 'homework_count'], 0);
         return `
           <div class="block-item">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
               <div class="item-title">${esc(r.full_name)} <span class="pill pill-info">${esc(r.month_key)}</span></div>
               <span class="pill pill-ok">${esc(r.avg_score || 0)}%</span>
             </div>
-            <div class="item-sub">Davomat: <b>${esc(r.attendance_percent || 0)}%</b> (${esc(r.present_count || 0)}/${esc(r.total_count || 0)}) • Vazifa: <b>${r.homework_avg !== null && r.homework_avg !== undefined ? esc(r.homework_avg) + '%' : (esc(r.homework_total_count || 0) + ' ta')}</b></div>
-            <div class="item-sub">Balans: ${Number(r.balance_before || 0).toLocaleString()} → <b>${Number(r.balance_after || 0).toLocaleString()} so‘m</b> ${debtNum > 0 ? '• <span style="color:#fca5a5;">Qarz: ' + debtNum.toLocaleString() + ' so‘m</span>' : ''}</div>
+            <div class="item-sub">Davomat: <b>${esc(r.attendance_percent || 0)}%</b> (${pres}/${tot}) • Vazifa: <b>${r.homework_avg !== null && r.homework_avg !== undefined ? esc(r.homework_avg) + '%' : (hwTotal + ' ta')}</b></div>
+            <div class="item-sub">Balans: ${pickNum(r, ['balance_before', 'prev_balance'], 0).toLocaleString()} → <b>${pickNum(r, ['balance_after', 'new_balance'], 0).toLocaleString()} so‘m</b> ${debtNum > 0 ? '• <span style="color:#fca5a5;">Qarz: ' + debtNum.toLocaleString() + ' so‘m</span>' : ''}</div>
           </div>
         `;
       }).join('') || '<div class="item-sub">Oylik hisobot yozuvlari yo‘q</div>';
