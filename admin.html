@@ -1735,6 +1735,111 @@
             <tbody id="teachersTableBody"></tbody>
           </table>
         </div>
+
+        <!-- O'QITUVCHIGA DARS O'TISH JADVALI TUZISH -->
+        <div class="card">
+          <div class="form-hero-header">
+            <div>
+              <div class="ny-section-ribbon">🗓️ Ustoz dars o‘tish jadvali</div>
+              <h2>O‘qituvchiga dars o‘tish jadvali tuzish</h2>
+              <div class="form-hero-sub">Ustozga biriktirilgan guruh, dars kunlari, vaqti va xonasini belgilash</div>
+            </div>
+            <div class="calligraphy-note" aria-hidden="true">Aniq reja — sifatli dars... ✦</div>
+          </div>
+
+          <form id="teacherScheduleForm">
+            <div class="grid-3">
+              <div class="form-group">
+                <label for="tschTeacherSelect">O‘qituvchini tanlang</label>
+                <div class="input-with-ico">
+                  <span class="field-ico">👨‍🏫</span>
+                  <select id="tschTeacherSelect" required>
+                    <option value="">O‘qituvchini tanlang...</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="tschGroup">Guruh nomi</label>
+                <div class="input-with-ico">
+                  <span class="field-ico">👥</span>
+                  <input type="text" id="tschGroup" placeholder="IELTS Foundation" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="tschLevel">Daraja</label>
+                <div class="input-with-ico">
+                  <span class="field-ico">🎓</span>
+                  <select id="tschLevel">
+                    <option value="A1">A1</option>
+                    <option value="A2">A2</option>
+                    <option value="B1" selected>B1</option>
+                    <option value="B2">B2</option>
+                    <option value="C1">C1</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="tschDays">Dars kunlari</label>
+                <div class="input-with-ico">
+                  <span class="field-ico">📅</span>
+                  <input type="text" id="tschDays" placeholder="Dush / Chor / Jum" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="tschTime">Dars vaqti</label>
+                <div class="input-with-ico">
+                  <span class="field-ico">⏰</span>
+                  <input type="text" id="tschTime" placeholder="14:00 - 15:30" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="tschRoom">Xona</label>
+                <div class="input-with-ico">
+                  <span class="field-ico">🚪</span>
+                  <input type="text" id="tschRoom" placeholder="203-xona" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="tschNote">Izoh (ixtiyoriy)</label>
+              <input type="text" id="tschNote" placeholder="Masalan: Speaking va Grammar darsi" />
+            </div>
+
+            <div class="form-submit-row">
+              <button type="submit" class="btn-save-gradient">
+                <span>➤</span>
+                <span>Dars jadvalini saqlash</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="ny-section-ribbon">📋 Tuzilgan ustoz jadvallari</div>
+          <div class="card-header-flex">
+            <h2>O‘qituvchilar dars o‘tish jadvallari ro‘yxati</h2>
+            <div class="filter-bar">
+              <select id="filterTeacherScheduleSelect">
+                <option value="">Barcha o‘qituvchilar</option>
+              </select>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>O‘qituvchi</th>
+                <th>Guruh</th>
+                <th>Kunlari</th>
+                <th>Vaqti</th>
+                <th>Xona / Izoh</th>
+                <th>Amal</th>
+              </tr>
+            </thead>
+            <tbody id="teacherSchedulesBody"></tbody>
+          </table>
+        </div>
       </div>
 
       <!-- 3. BALANS & BUXGALTERIYA -->
@@ -2762,6 +2867,8 @@
     let pendingCloseMonthData = null;
     let clearLogsCache = [];
     let studentsCache = [];
+    let teachersCache = [];
+    let teacherSchedulesCache = [];
     let txCache = [];
     let attCache = [];
     let skillEvalsCache = [];
@@ -3293,12 +3400,113 @@
       }
     }
 
+    function populateTeacherScheduleSelects() {
+      const formSel = document.getElementById('tschTeacherSelect');
+      const filterSel = document.getElementById('filterTeacherScheduleSelect');
+
+      if (formSel) {
+        const prev = formSel.value;
+        formSel.innerHTML = `<option value="">O‘qituvchini tanlang...</option>` +
+          (teachersCache || []).map(t => `<option value="${t.id}">${escapeHtml(t.full_name)}</option>`).join('');
+        if (prev && (teachersCache || []).some(t => String(t.id) === String(prev))) {
+          formSel.value = prev;
+        }
+      }
+
+      if (filterSel) {
+        const prevFilter = filterSel.value;
+        filterSel.innerHTML = `<option value="">Barcha o‘qituvchilar</option>` +
+          (teachersCache || []).map(t => `<option value="${t.id}">${escapeHtml(t.full_name)}</option>`).join('');
+        if (prevFilter && (teachersCache || []).some(t => String(t.id) === String(prevFilter))) {
+          filterSel.value = prevFilter;
+        }
+      }
+    }
+
+    function renderTeacherSchedulesTable() {
+      const tbody = document.getElementById('teacherSchedulesBody');
+      if (!tbody) return;
+      const selectedTeacherId = document.getElementById('filterTeacherScheduleSelect')?.value || '';
+
+      const filtered = (teacherSchedulesCache || []).filter(sc => {
+        if (!selectedTeacherId) return true;
+        return String(sc.teacher_id) === String(selectedTeacherId);
+      });
+
+      tbody.innerHTML = filtered.map((sc, idx) => {
+        const extraInfo = [sc.room_name, sc.note].filter(Boolean).join(' • ') || '-';
+        return `
+          <tr>
+            <td>#${sc.id ?? (idx + 1)}</td>
+            <td><b>${escapeHtml(sc.teacher_name || 'O‘qituvchi')}</b></td>
+            <td><b>${escapeHtml(sc.group_name)}</b> <small style="color:var(--muted);">(${escapeHtml(sc.level || '-')})</small></td>
+            <td>${escapeHtml(sc.days_of_week)}</td>
+            <td><b>${escapeHtml(sc.lesson_time)}</b></td>
+            <td>${escapeHtml(extraInfo)}</td>
+            <td><button type="button" class="btn-del" onclick="deleteTeacherSchedule(${sc.id})">O‘chirish</button></td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="7">Hali ustozga dars jadvali tuzilmagan</td></tr>';
+    }
+
+    async function loadTeacherSchedules() {
+      try {
+        teacherSchedulesCache = await api('/api/admin/teacher-schedules');
+        renderTeacherSchedulesTable();
+      } catch (err) {
+        console.error('Teacher schedules load error:', err);
+      }
+    }
+
+    async function deleteTeacherSchedule(id) {
+      if (!confirm('Ushbu dars o‘tish jadvali o‘chirilsinmi?')) return;
+      try {
+        await api(`/api/admin/teacher-schedules/${id}`, 'DELETE');
+        showToast('Dars jadvali o‘chirildi!');
+        loadTeacherSchedules();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    document.getElementById('filterTeacherScheduleSelect')?.addEventListener('change', renderTeacherSchedulesTable);
+
+    document.getElementById('teacherScheduleForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const teacher_id = document.getElementById('tschTeacherSelect').value;
+      if (!teacher_id) return showToast('Avval o‘qituvchini tanlang!');
+
+      try {
+        const res = await api('/api/admin/teacher-schedules', 'POST', {
+          teacher_id: Number(teacher_id),
+          group_name: document.getElementById('tschGroup').value,
+          level: document.getElementById('tschLevel').value,
+          days_of_week: document.getElementById('tschDays').value,
+          lesson_time: document.getElementById('tschTime').value,
+          room_name: document.getElementById('tschRoom').value,
+          note: document.getElementById('tschNote').value
+        });
+        document.getElementById('tschGroup').value = '';
+        document.getElementById('tschDays').value = '';
+        document.getElementById('tschTime').value = '';
+        document.getElementById('tschRoom').value = '';
+        document.getElementById('tschNote').value = '';
+        showToast(res.message || 'Dars jadvali saqlandi!');
+        loadTeacherSchedules();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
     async function loadTeachersTable() {
       const tbody = document.getElementById('teachersTableBody');
       if (!tbody) return;
       try {
         const teachers = await api('/api/admin/teachers');
-        tbody.innerHTML = (teachers || []).map(t => {
+        teachersCache = Array.isArray(teachers) ? teachers : [];
+        populateTeacherScheduleSelects();
+
+        tbody.innerHTML = teachersCache.map(t => {
           const photoSrc = getStudentPhotoSrc(t);
           return `
             <tr>
@@ -3322,6 +3530,7 @@
         await api(`/api/admin/teachers/${id}`, 'DELETE');
         showToast('O‘qituvchi o‘chirildi!');
         loadTeachersTable();
+        loadTeacherSchedules();
       } catch (err) {
         showToast(err.message);
       }
@@ -3910,6 +4119,7 @@
       }
 
       await loadTeachersTable();
+      await loadTeacherSchedules();
 
       try {
         txCache = await api('/api/admin/transactions');
