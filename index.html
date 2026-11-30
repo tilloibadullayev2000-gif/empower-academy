@@ -275,13 +275,29 @@
     function redirectByRole(role) {
       if (role === 'admin') window.location.href = '/admin.html';
       else if (role === 'teacher') window.location.href = '/teacher.html';
-      else window.location.href = '/student.html';
+      else if (role === 'student') window.location.href = '/student.html';
+    }
+
+    function isJwtExpired(token) {
+      try {
+        const parts = token.split('.');
+        if (parts.length !== 3) return true;
+        const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+        if (!payload.exp) return false;
+        return Date.now() >= payload.exp * 1000;
+      } catch (_) {
+        return true;
+      }
     }
 
     const existingToken = localStorage.getItem('token');
     const existingRole = localStorage.getItem('role');
-    if (existingToken && existingRole) {
+    if (existingToken && existingRole && !isJwtExpired(existingToken)) {
       redirectByRole(existingRole);
+    } else if (existingToken) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('role');
+      localStorage.removeItem('full_name');
     }
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
