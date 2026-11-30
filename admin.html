@@ -27,7 +27,7 @@
       --muted: #94a3b8;
       --border: rgba(255, 215, 0, 0.35);
       --input-bg: rgba(22, 32, 51, 0.95);
-      --row-border: #1e29b;
+      --row-border: #1e293b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif; }
 
@@ -1579,17 +1579,22 @@
                 <label data-i18n="lblLevel">Daraja</label>
                 <div class="input-with-ico">
                   <span class="field-ico">🎓</span>
-                  <select id="stLevel">
-                    <option value="A1">A1</option><option value="A2">A2</option>
-                    <option value="B1" selected>B1</option><option value="B2">B2</option><option value="C1">C1</option>
+                  <select id="stLevel" class="academy-level-select" data-group-target="stGroup">
+                    <option value="Starter" selected>Starter</option>
+                    <option value="Beginner">Beginner</option>
+                    <option value="Elementary (A1)">Elementary (A1)</option>
+                    <option value="Pre-Intermediate">Pre-Intermediate</option>
+                    <option value="Intermediate (A2)">Intermediate (A2)</option>
+                    <option value="CEFR">CEFR</option>
+                    <option value="Prime">Prime</option>
                   </select>
                 </div>
               </div>
               <div class="form-group">
-                <label data-i18n="lblGroup">Guruh nomi</label>
+                <label data-i18n="lblGroup">Guruh kodi</label>
                 <div class="input-with-ico">
                   <span class="field-ico">👥</span>
-                  <input type="text" id="stGroup" value="General English" />
+                  <input type="text" id="stGroup" list="groupCodesDatalist" value="1001" placeholder="Masalan: 1001 yoki 1001, 1002" />
                 </div>
               </div>
               <div class="form-group">
@@ -1628,11 +1633,16 @@
           <div class="card-header-flex">
             <h2 data-i18n="allStudentsTitle">Barcha o‘quvchilar ro‘yxati</h2>
             <div class="filter-bar">
-              <input type="text" id="searchStudentInput" placeholder="Ism, login yoki guruh..." />
+              <input type="text" id="searchStudentInput" placeholder="Ism, login yoki guruh kodi..." />
               <select id="filterLevelSelect">
                 <option value="ALL">ALL</option>
-                <option value="A1">A1</option><option value="A2">A2</option>
-                <option value="B1">B1</option><option value="B2">B2</option><option value="C1">C1</option>
+                <option value="Starter">Starter</option>
+                <option value="Beginner">Beginner</option>
+                <option value="Elementary (A1)">Elementary (A1)</option>
+                <option value="Pre-Intermediate">Pre-Intermediate</option>
+                <option value="Intermediate (A2)">Intermediate (A2)</option>
+                <option value="CEFR">CEFR</option>
+                <option value="Prime">Prime</option>
               </select>
               <button type="button" class="btn-excel" id="exportStudentsExcelBtn" data-i18n="btnExcel">Excel (.xls) yuklash</button>
             </div>
@@ -1734,7 +1744,7 @@
             <div>
               <div class="ny-section-ribbon">🗓️ Ustoz dars o‘tish jadvali</div>
               <h2>O‘qituvchiga dars o‘tish jadvali tuzish</h2>
-              <div class="form-hero-sub">Ustozga biriktirilgan guruh, dars kunlari, vaqti va xonasini belgilash</div>
+              <div class="form-hero-sub">Ustozga biriktirilgan guruh kodi, dars kunlari, vaqti va xonasini belgilash</div>
             </div>
             <div class="calligraphy-note" aria-hidden="true">Aniq reja — sifatli dars... ✦</div>
           </div>
@@ -1751,23 +1761,25 @@
                 </div>
               </div>
               <div class="form-group">
-                <label for="tschGroup">Guruh nomi</label>
-                <div class="input-with-ico">
-                  <span class="field-ico">👥</span>
-                  <input type="text" id="tschGroup" placeholder="IELTS Foundation" required />
-                </div>
-              </div>
-              <div class="form-group">
                 <label for="tschLevel">Daraja</label>
                 <div class="input-with-ico">
                   <span class="field-ico">🎓</span>
-                  <select id="tschLevel">
-                    <option value="A1">A1</option>
-                    <option value="A2">A2</option>
-                    <option value="B1" selected>B1</option>
-                    <option value="B2">B2</option>
-                    <option value="C1">C1</option>
+                  <select id="tschLevel" class="academy-level-select" data-group-target="tschGroup">
+                    <option value="Starter" selected>Starter</option>
+                    <option value="Beginner">Beginner</option>
+                    <option value="Elementary (A1)">Elementary (A1)</option>
+                    <option value="Pre-Intermediate">Pre-Intermediate</option>
+                    <option value="Intermediate (A2)">Intermediate (A2)</option>
+                    <option value="CEFR">CEFR</option>
+                    <option value="Prime">Prime</option>
                   </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="tschGroup">Guruh kodi</label>
+                <div class="input-with-ico">
+                  <span class="field-ico">👥</span>
+                  <input type="text" id="tschGroup" list="groupCodesDatalist" value="1001" placeholder="1001, 1002, 2001..." required />
                 </div>
               </div>
               <div class="form-group">
@@ -2018,8 +2030,14 @@
               <div class="form-group">
                 <label data-i18n="lblLevel">Daraja</label>
                 <select id="lesLevel">
-                  <option value="ALL">ALL</option><option value="A1">A1</option><option value="A2">A2</option>
-                  <option value="B1">B1</option><option value="B2" selected>B2</option><option value="C1">C1</option>
+                  <option value="ALL" selected>ALL</option>
+                  <option value="Starter">Starter</option>
+                  <option value="Beginner">Beginner</option>
+                  <option value="Elementary (A1)">Elementary (A1)</option>
+                  <option value="Pre-Intermediate">Pre-Intermediate</option>
+                  <option value="Intermediate (A2)">Intermediate (A2)</option>
+                  <option value="CEFR">CEFR</option>
+                  <option value="Prime">Prime</option>
                 </select>
               </div>
               <div class="form-group"><label data-i18n="lblUrl">Havola (URL)</label><input type="url" id="lesUrl" placeholder="https://..." /></div>
@@ -2072,8 +2090,14 @@
               <div class="form-group">
                 <label data-i18n="lblLevel">Daraja</label>
                 <select id="asLevel">
-                  <option value="ALL">ALL</option><option value="A1">A1</option><option value="A2">A2</option>
-                  <option value="B1">B1</option><option value="B2" selected>B2</option><option value="C1">C1</option>
+                  <option value="ALL" selected>ALL</option>
+                  <option value="Starter">Starter</option>
+                  <option value="Beginner">Beginner</option>
+                  <option value="Elementary (A1)">Elementary (A1)</option>
+                  <option value="Pre-Intermediate">Pre-Intermediate</option>
+                  <option value="Intermediate (A2)">Intermediate (A2)</option>
+                  <option value="CEFR">CEFR</option>
+                  <option value="Prime">Prime</option>
                 </select>
               </div>
               <div class="form-group"><label data-i18n="lblDue">Muddat</label><input type="date" id="asDue" /></div>
@@ -2127,8 +2151,14 @@
               <div class="form-group">
                 <label data-i18n="lblLevel">Daraja</label>
                 <select id="annLevel">
-                  <option value="ALL">ALL</option><option value="A1">A1</option><option value="A2">A2</option>
-                  <option value="B1">B1</option><option value="B2">B2</option><option value="C1">C1</option>
+                  <option value="ALL" selected>ALL</option>
+                  <option value="Starter">Starter</option>
+                  <option value="Beginner">Beginner</option>
+                  <option value="Elementary (A1)">Elementary (A1)</option>
+                  <option value="Pre-Intermediate">Pre-Intermediate</option>
+                  <option value="Intermediate (A2)">Intermediate (A2)</option>
+                  <option value="CEFR">CEFR</option>
+                  <option value="Prime">Prime</option>
                 </select>
               </div>
               <div class="form-group"><label data-i18n="lblMessage">Xabar matni</label><textarea id="annMsg" rows="3" required></textarea></div>
@@ -2153,12 +2183,17 @@
             </div>
             <form id="scheduleForm">
               <div class="grid-2">
-                <div class="form-group"><label data-i18n="lblGroup">Guruh nomi</label><input type="text" id="schGroup" required /></div>
+                <div class="form-group"><label data-i18n="lblGroup">Guruh kodi</label><input type="text" id="schGroup" list="groupCodesDatalist" placeholder="1001, 1002, 2001..." required /></div>
                 <div class="form-group">
                   <label data-i18n="lblLevel">Daraja</label>
-                  <select id="schLevel">
-                    <option value="A1">A1</option><option value="A2">A2</option>
-                    <option value="B1">B1</option><option value="B2">B2</option><option value="C1">C1</option>
+                  <select id="schLevel" class="academy-level-select" data-group-target="schGroup">
+                    <option value="Starter" selected>Starter</option>
+                    <option value="Beginner">Beginner</option>
+                    <option value="Elementary (A1)">Elementary (A1)</option>
+                    <option value="Pre-Intermediate">Pre-Intermediate</option>
+                    <option value="Intermediate (A2)">Intermediate (A2)</option>
+                    <option value="CEFR">CEFR</option>
+                    <option value="Prime">Prime</option>
                   </select>
                 </div>
                 <div class="form-group"><label data-i18n="lblDay">Hafta kuni</label><input type="text" id="schDay" placeholder="Mon / Wed / Fri" required /></div>
@@ -2390,6 +2425,17 @@
     </div>
   </div>
 
+  <!-- Guruh kodlari uchun datalist -->
+  <datalist id="groupCodesDatalist">
+    <option value="1001">Starter (1001)</option>
+    <option value="1002">Beginner (1002)</option>
+    <option value="2001">Elementary (A1) (2001)</option>
+    <option value="4001">Pre-Intermediate (4001)</option>
+    <option value="2002">Intermediate (A2) (2002)</option>
+    <option value="7001">CEFR (7001)</option>
+    <option value="1001, 1002">Prime (1001, 1002)</option>
+  </datalist>
+
   <!-- Tahrirlash modali -->
   <div id="editModal" class="modal-backdrop">
     <div class="modal-box">
@@ -2399,12 +2445,17 @@
         <div class="form-group"><label data-i18n="lblFullName">Ism Familiya</label><input type="text" id="editName" required /></div>
         <div class="form-group">
           <label data-i18n="lblLevel">Daraja</label>
-          <select id="editLevel">
-            <option value="A1">A1</option><option value="A2">A2</option>
-            <option value="B1">B1</option><option value="B2">B2</option><option value="C1">C1</option>
+          <select id="editLevel" class="academy-level-select" data-group-target="editGroup">
+            <option value="Starter">Starter</option>
+            <option value="Beginner">Beginner</option>
+            <option value="Elementary (A1)">Elementary (A1)</option>
+            <option value="Pre-Intermediate">Pre-Intermediate</option>
+            <option value="Intermediate (A2)">Intermediate (A2)</option>
+            <option value="CEFR">CEFR</option>
+            <option value="Prime">Prime</option>
           </select>
         </div>
-        <div class="form-group"><label data-i18n="lblGroup">Guruh nomi</label><input type="text" id="editGroup" required /></div>
+        <div class="form-group"><label data-i18n="lblGroup">Guruh kodi</label><input type="text" id="editGroup" list="groupCodesDatalist" required /></div>
         <div class="form-group"><label data-i18n="lblFee">Oylik to‘lov (so‘m)</label><input type="number" id="editFee" required /></div>
         <div class="form-group">
           <label data-i18n="lblPhoto">Yangi rasm (ixtiyoriy)</label>
@@ -2451,6 +2502,30 @@
   <div id="toast" class="toast"></div>
 
   <script>
+    const LEVEL_GROUP_MAP = {
+      'Starter': '1001',
+      'Beginner': '1002',
+      'Elementary (A1)': '2001',
+      'Pre-Intermediate': '4001',
+      'Intermediate (A2)': '2002',
+      'CEFR': '7001',
+      'Prime': '1001, 1002'
+    };
+
+    function getDefaultGroupForLevel(level) {
+      return LEVEL_GROUP_MAP[level] || '1001';
+    }
+
+    document.querySelectorAll('.academy-level-select').forEach(sel => {
+      sel.addEventListener('change', () => {
+        const targetId = sel.getAttribute('data-group-target');
+        const targetInp = targetId ? document.getElementById(targetId) : null;
+        if (targetInp) {
+          targetInp.value = getDefaultGroupForLevel(sel.value);
+        }
+      });
+    });
+
     const isMobilePerf = window.matchMedia('(max-width: 768px)').matches;
     const dprCap = Math.min(window.devicePixelRatio || 1, isMobilePerf ? 1.25 : 2);
 
@@ -2877,7 +2952,7 @@
         btnAddTeacher: '+ O‘qituvchini qo‘shish', allTeachersTitle: 'Barcha o‘qituvchilar ro‘yxati',
         lblFullName: 'Ism Familiya', lblUsername: 'Login',
         lblPassword: 'Parol', lblPhone: 'Telefon nomer', lblTeacherPhoto: 'O‘qituvchi rasmi',
-        lblLevel: 'Daraja', lblGroup: 'Guruh nomi', lblFee: 'Oylik to‘lov (so‘m)',
+        lblLevel: 'Daraja', lblGroup: 'Guruh kodi', lblFee: 'Oylik to‘lov (so‘m)',
         lblPhoto: 'O‘quvchi rasmi (Profil uchun)',
         btnAddStudent: 'Saqlash', allStudentsTitle: 'Barcha o‘quvchilar ro‘yxati',
         btnExcel: 'Excel (.xls) yuklash', btnClearHistory: 'Tarixni tozalash', balanceFormTitle: 'Balansni to‘ldirish yoki yechish',
@@ -2918,7 +2993,7 @@
         btnAddTeacher: '+ Add Teacher', allTeachersTitle: 'All Teachers List',
         lblFullName: 'Full Name', lblUsername: 'Username',
         lblPassword: 'Password', lblPhone: 'Phone Number', lblTeacherPhoto: 'Teacher Photo',
-        lblLevel: 'Level', lblGroup: 'Group Name', lblFee: 'Monthly Fee (UZS)',
+        lblLevel: 'Level', lblGroup: 'Group Code', lblFee: 'Monthly Fee (UZS)',
         lblPhoto: 'Student Photo (For Profile)',
         btnAddStudent: 'Save', allStudentsTitle: 'All Students List',
         btnExcel: 'Export Excel (.xls)', btnClearHistory: 'Clear History', balanceFormTitle: 'Deposit or Charge Balance',
@@ -2959,7 +3034,7 @@
         btnAddTeacher: '+ Добавить учителя', allTeachersTitle: 'Список всех учителей',
         lblFullName: 'Имя Фамилия', lblUsername: 'Логин',
         lblPassword: 'Пароль', lblPhone: 'Номер телефона', lblTeacherPhoto: 'Фото учителя',
-        lblLevel: 'Уровень', lblGroup: 'Группа', lblFee: 'Оплата в месяц (сум)',
+        lblLevel: 'Уровень', lblGroup: 'Код группы', lblFee: 'Оплата в месяц (сум)',
         lblPhoto: 'Фото студента (Для профиля)',
         btnAddStudent: 'Сохранить', allStudentsTitle: 'Список всех студентов',
         btnExcel: 'Скачать Excel (.xls)', btnClearHistory: 'Очистить историю', balanceFormTitle: 'Пополнение или списание баланса',
@@ -3422,7 +3497,7 @@
           room_name: document.getElementById('tschRoom').value,
           note: document.getElementById('tschNote').value
         });
-        document.getElementById('tschGroup').value = '';
+        document.getElementById('tschGroup').value = getDefaultGroupForLevel(document.getElementById('tschLevel').value);
         document.getElementById('tschDays').value = '';
         document.getElementById('tschTime').value = '';
         document.getElementById('tschRoom').value = '';
@@ -3817,10 +3892,11 @@
     function openEditModal(id) {
       const st = studentsCache.find(x => x.id === id);
       if (!st) return;
+      const lvl = st.level || 'Starter';
       document.getElementById('editId').value = st.id;
       document.getElementById('editName').value = st.full_name || '';
-      document.getElementById('editLevel').value = st.level || 'B1';
-      document.getElementById('editGroup').value = st.group_name || '';
+      document.getElementById('editLevel').value = lvl;
+      document.getElementById('editGroup').value = st.group_name || getDefaultGroupForLevel(lvl);
       document.getElementById('editFee').value = st.monthly_fee ?? 500000;
       resetDropBox('editPhoto', 'editPhotoPreview', 'editCloudIco', 'editPhotoName', 'Yangi rasm yuklash yoki tanlash');
       document.getElementById('editNewPass').value = '';
@@ -3898,12 +3974,28 @@
           animation: isMobilePerf ? false : undefined
         };
 
-        const levelCounts = { A1: 0, A2: 0, B1: 0, B2: 0, C1: 0 };
-        safeStudents.forEach(s => { if (levelCounts[s.level] !== undefined) levelCounts[s.level]++; });
+        const levelCounts = {
+          'Starter': 0,
+          'Beginner': 0,
+          'Elementary (A1)': 0,
+          'Pre-Intermediate': 0,
+          'Intermediate (A2)': 0,
+          'CEFR': 0,
+          'Prime': 0
+        };
+        safeStudents.forEach(s => {
+          if (levelCounts[s.level] !== undefined) levelCounts[s.level]++;
+        });
         if (levelsChartInstance) levelsChartInstance.destroy();
         levelsChartInstance = new Chart(document.getElementById('levelsChart'), {
           type: 'doughnut',
-          data: { labels: Object.keys(levelCounts), datasets: [{ data: Object.values(levelCounts), backgroundColor: ['#3b5bfd', '#10b981', '#f59e0b', '#e11d48', '#8b5cf6'] }] },
+          data: {
+            labels: Object.keys(levelCounts),
+            datasets: [{
+              data: Object.values(levelCounts),
+              backgroundColor: ['#3b5bfd', '#10b981', '#f59e0b', '#e11d48', '#8b5cf6', '#06b6d4', '#f97316']
+            }]
+          },
           options: chartOpts
         });
 
@@ -4158,6 +4250,9 @@
           photo_name: photoName
         });
         e.target.reset();
+        document.getElementById('stLevel').value = 'Starter';
+        document.getElementById('stGroup').value = getDefaultGroupForLevel('Starter');
+        document.getElementById('stFee').value = '500000';
         resetDropBox('stPhoto', 'stPhotoPreview', 'stCloudIco', 'stPhotoName', 'Rasm yuklash yoki fayl tanlash');
         showToast('OK!');
         loadAllAdminData();
@@ -4258,7 +4353,10 @@
           day_of_week: document.getElementById('schDay').value, lesson_time: document.getElementById('schTime').value,
           room_or_teacher: document.getElementById('schRoom').value
         });
-        e.target.reset(); showToast('OK!'); loadAllAdminData();
+        e.target.reset();
+        document.getElementById('schLevel').value = 'Starter';
+        document.getElementById('schGroup').value = getDefaultGroupForLevel('Starter');
+        showToast('OK!'); loadAllAdminData();
       } catch (err) { showToast(err.message); }
     });
 
