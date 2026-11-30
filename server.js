@@ -1717,6 +1717,13 @@ app.get('/api/student/dashboard', authMiddleware, async (req, res) => {
       avg_score: m.avg_score,
       attendance_percent: m.attendance_percent
     }));
+    const monthlyClosings = myMonthlyParsed.map((m) => ({
+      month_key: m.month_key,
+      avg_score: m.avg_score,
+      avg_attendance: m.attendance_percent,
+      total_debt: m.debt_amount,
+      closed_at: m.closed_at
+    }));
     const lastClosedMonthReport = myMonthlyParsed.length > 0
       ? myMonthlyParsed[myMonthlyParsed.length - 1]
       : null;
@@ -1793,6 +1800,8 @@ app.get('/api/student/dashboard', authMiddleware, async (req, res) => {
       submissions,
       gradeHistory,
       myMonthlyHistory,
+      monthlyClosings,
+      student_reports: myMonthlyParsed,
       lastClosedMonthReport,
       yearlyTopList
     });
