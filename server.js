@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -13,7 +14,6 @@ const CLOSE_MONTH_DELETE_PASSWORD = process.env.CLOSE_MONTH_DELETE_PASSWORD || '
 app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 
-// Papkalarni avtomatik aniqlash (frontend va uploads)
 const FRONTEND_DIR = __dirname;
 const UPLOADS_DIR = path.join(__dirname, 'uploads');
 if (!fs.existsSync(UPLOADS_DIR)) {
@@ -23,7 +23,6 @@ if (!fs.existsSync(UPLOADS_DIR)) {
 app.use('/uploads', express.static(UPLOADS_DIR));
 app.use(express.static(FRONTEND_DIR));
 
-// Mobil ilova (APK) uchun alohida sahifa
 app.get('/mobile', (req, res) => {
   res.sendFile(path.join(FRONTEND_DIR, 'mobile.html'));
 });
@@ -138,7 +137,7 @@ function saveBase64File(base64Str, prefix = 'file', originalName = '') {
   if (!base64Str || typeof base64Str !== 'string') return null;
   const trimmed = base64Str.trim();
   if (!trimmed) return null;
-  if (trimmed.startsWith('data:') || trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('/uploads/')) {
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('/uploads/')) {
     return trimmed;
   }
 
@@ -164,18 +163,28 @@ function saveBase64File(base64Str, prefix = 'file', originalName = '') {
     ext = 'jpg';
   }
 
-  const mimeMap = {
-    jpg: 'image/jpeg',
-    jpeg: 'image/jpeg',
-    png: 'image/png',
-    webp: 'image/webp',
-    gif: 'image/gif',
-    pdf: 'application/pdf',
-    mp3: 'audio/mpeg',
-    mp4: 'video/mp4'
-  };
-  const outMime = mimeMap[ext] || 'image/jpeg';
-  return `data:${outMime};base64,${dataPart}`;
+  try {
+    const buf = Buffer.from(dataPart, 'base64');
+    if (!buf || buf.length === 0) return null;
+    const safePrefix = String(prefix || 'file').replace(/[^a-zA-Z0-9_-]/g, '');
+    const fileName = `${safePrefix}_${Date.now()}_${crypto.randomBytes(4).toString('hex')}.${ext}`;
+    const fullPath = path.join(UPLOADS_DIR, fileName);
+    fs.writeFileSync(fullPath, buf);
+    return `/uploads/${fileName}`;
+  } catch (_) {
+    const mimeMap = {
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      png: 'image/png',
+      webp: 'image/webp',
+      gif: 'image/gif',
+      pdf: 'application/pdf',
+      mp3: 'audio/mpeg',
+      mp4: 'video/mp4'
+    };
+    const outMime = mimeMap[ext] || 'image/jpeg';
+    return `data:${outMime};base64,${dataPart}`;
+  }
 }
 
 function calcSkillsAvg(user) {
@@ -183,7 +192,6 @@ function calcSkillsAvg(user) {
   return Math.round(skills.reduce((a, b) => a + b, 0) / skills.length);
 }
 
-// 50% ko'nikmalar o'rtachasi + 50% baholangan uyga vazifalar o'rtachasi
 function calcStudentOverallScore(user, gradedSubmissions = []) {
   const skillsAvg = calcSkillsAvg(user);
   const validGrades = (gradedSubmissions || [])
@@ -212,9 +220,11 @@ function calcStudentOverallScore(user, gradedSubmissions = []) {
   };
 }
 
-async function getGradedSubmissionsByStudentMap() {
+async function getGradedSubmissionsByStudentMap(client = pool) {
   const rows = await dbAll(
-    `SELECT student_id, grade FROM assignment_submissions WHERE grade IS NOT NULL`
+    `SELECT student_id, grade FROM assignment_submissions WHERE grade IS NOT NULL`,
+    [],
+    client
   );
   const map = new Map();
   for (const r of rows) {
@@ -500,13 +510,13 @@ async function recordAndRecalculateSkills(studentId, body, actorName = 'system')
   return await recalculateStudentSkillsFromEvaluations(studentId);
 }
 
-// Har bir o'quvchi uchun o'tgan oy davomat, uyga vazifa va pul hisobotini yig'ish
-async function buildStudentMonthDetail(student, monthKey, gradedSubmissionsForScore, chargeFee) {
+async function buildStudentMonthDetail(student, monthKey, gradedSubmissionsForScore, chargeFee, client = pool) {
   const attRows = await dbAll(
     `SELECT lesson_date, status FROM attendance
      WHERE student_id = ? AND SUBSTRING(lesson_date, 1, 7) = ?
      ORDER BY lesson_date ASC`,
-    [student.id, monthKey]
+    [student.id, monthKey],
+    client
   );
 
   const totalClasses = attRows.length;
@@ -527,7 +537,8 @@ async function buildStudentMonthDetail(student, monthKey, gradedSubmissionsForSc
      LEFT JOIN assignments a ON a.id = sub.assignment_id
      WHERE sub.student_id = ?
      ORDER BY sub.id DESC`,
-    [student.id]
+    [student.id],
+    client
   );
 
   const gradedHw = hwRows.filter(
@@ -664,17 +675,9 @@ async function createLessonRecord(body) {
   );
 }
 
-// ==========================================
-// DARAJALAR VA GURUH KODLARI MA'LUMOTNOMASI
-// ==========================================
-
 app.get('/api/meta/levels', authMiddleware, async (req, res) => {
   res.json({ levels: ACADEMY_LEVELS });
 });
-
-// ==========================================
-// LOGIN
-// ==========================================
 
 app.post('/api/login', async (req, res) => {
   try {
@@ -700,7 +703,7 @@ app.post('/api/login', async (req, res) => {
 });
 
 // ==========================================
-// ADMIN: O'QITUVCHILAR (TELEFON + RASM BILAN)
+// ADMIN: O'QITUVCHILAR
 // ==========================================
 
 app.get('/api/admin/teachers', authMiddleware, adminOnly, async (req, res) => {
@@ -1160,9 +1163,7 @@ app.delete('/api/admin/monthly-close/:monthKey', authMiddleware, adminOnly, asyn
   const client = await pool.connect();
   try {
     const { password } = req.body || {};
-    if (String(password || '').trim() !== CLOSE_MONTH_DELETE_PASSWORD) {
-      return res.status(403).json({ error: 'Parol noto‘g‘ri!' });
-    }
+    const admin = await verifyAdminPassword(req.user.id, password);
 
     const cleanMonth = decodeURIComponent(req.params.monthKey || '').trim();
     if (!cleanMonth) return res.status(400).json({ error: 'Oy kaliti topilmadi' });
@@ -1177,7 +1178,7 @@ app.delete('/api/admin/monthly-close/:monthKey', authMiddleware, adminOnly, asyn
     await dbRun(`DELETE FROM transactions WHERE type = 'charge' AND description LIKE ?`, [`${cleanMonth} oy yakuni%`], client);
     await dbRun(
       `INSERT INTO history_clear_logs (section_key, cleared_by, cleared_at) VALUES (?, ?, ?)`,
-      [`monthly_close:${cleanMonth}`, req.user.username || 'admin', nowFormatted()],
+      [`monthly_close:${cleanMonth}`, admin.full_name || admin.username || 'admin', nowFormatted()],
       client
     );
     await client.query('COMMIT');
@@ -1185,7 +1186,8 @@ app.delete('/api/admin/monthly-close/:monthKey', authMiddleware, adminOnly, asyn
     res.json({ message: `${cleanMonth} oy yopilishi o‘chirildi!` });
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {});
-    res.status(500).json({ error: err.message });
+    const status = err.message === 'Parol noto‘g‘ri!' ? 403 : 500;
+    res.status(status).json({ error: err.message });
   } finally {
     client.release();
   }
@@ -1222,7 +1224,7 @@ app.post('/api/admin/close-month', authMiddleware, adminOnly, async (req, res) =
       [],
       client
     );
-    const gradedMap = await getGradedSubmissionsByStudentMap();
+    const gradedMap = await getGradedSubmissionsByStudentMap(client);
 
     const studentReports = [];
     const closedTime = nowFormatted();
@@ -1241,7 +1243,8 @@ app.post('/api/admin/close-month', authMiddleware, adminOnly, async (req, res) =
         st,
         cleanMonth,
         gradedMap.get(st.id) || [],
-        Boolean(charge_fee)
+        Boolean(charge_fee),
+        client
       );
       studentReports.push(report);
 
@@ -1772,6 +1775,9 @@ app.put('/api/admin/submissions/:id/grade', authMiddleware, adminOnly, async (re
 
 app.post('/api/student/assignments/:id/submit', authMiddleware, async (req, res) => {
   try {
+    if (req.user.role !== 'student') {
+      return res.status(403).json({ error: 'Faqat o‘quvchilar javob yubora oladi!' });
+    }
     const { answer_text, answer_url } = req.body;
     const assignmentId = req.params.id;
     const studentId = req.user.id;
@@ -1856,7 +1862,8 @@ app.get('/api/student/dashboard', authMiddleware, async (req, res) => {
       })
       .sort((a, b) => b.avg_score - a.avg_score);
 
-    const myRank = rankingList.findIndex((s) => s.id === studentId) + 1;
+    const rankIdx = rankingList.findIndex((s) => s.id === studentId);
+    const myRank = rankIdx >= 0 ? rankIdx + 1 : rankingList.length + 1;
 
     const attendanceList = await dbAll(
       `SELECT * FROM attendance WHERE student_id = ? ORDER BY lesson_date DESC`,
