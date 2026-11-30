@@ -308,6 +308,21 @@ async function initDb() {
   `);
 
   await dbRun(`
+    CREATE TABLE IF NOT EXISTS teacher_schedules (
+      id SERIAL PRIMARY KEY,
+      teacher_id INTEGER NOT NULL,
+      teacher_name TEXT,
+      group_name TEXT NOT NULL,
+      level TEXT DEFAULT 'B1',
+      days_of_week TEXT NOT NULL,
+      lesson_time TEXT NOT NULL,
+      room_name TEXT DEFAULT '',
+      note TEXT DEFAULT '',
+      created_at TEXT
+    )
+  `);
+
+  await dbRun(`
     CREATE TABLE IF NOT EXISTS monthly_closings (
       id SERIAL PRIMARY KEY,
       month_key TEXT NOT NULL,
@@ -666,8 +681,93 @@ app.post('/api/admin/teachers', authMiddleware, adminOnly, async (req, res) => {
 
 app.delete('/api/admin/teachers/:id', authMiddleware, adminOnly, async (req, res) => {
   try {
+    await dbRun(`DELETE FROM teacher_schedules WHERE teacher_id = ?`, [req.params.id]);
     await dbRun(`DELETE FROM users WHERE id = ? AND role = 'teacher'`, [req.params.id]);
     res.json({ message: 'O‘qituvchi o‘chirildi' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ==========================================
+// ADMIN: O'QITUVCHIGA DARS O'TISH JADVALI TUZISH
+// ==========================================
+
+app.get('/api/admin/teacher-schedules', authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const { teacher_id } = req.query;
+    const rows = teacher_id && String(teacher_id).trim()
+      ? await dbAll(
+          `SELECT ts.*, u.full_name as live_teacher_name, u.phone as teacher_phone
+           FROM teacher_schedules ts
+           LEFT JOIN users u ON u.id = ts.teacher_id
+           WHERE ts.teacher_id = ?
+           ORDER BY ts.id DESC`,
+          [Number(teacher_id)]
+        )
+      : await dbAll(
+          `SELECT ts.*, u.full_name as live_teacher_name, u.phone as teacher_phone
+           FROM teacher_schedules ts
+           LEFT JOIN users u ON u.id = ts.teacher_id
+           ORDER BY ts.id DESC`
+        );
+
+    res.json(
+      rows.map((r) => ({
+        ...r,
+        teacher_name: r.live_teacher_name || r.teacher_name || 'O‘qituvchi'
+      }))
+    );
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/admin/teacher-schedules', authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const { teacher_id, group_name, level, days_of_week, lesson_time, room_name, note } = req.body || {};
+    if (!teacher_id || !group_name || !days_of_week || !lesson_time) {
+      return res.status(400).json({ error: 'O‘qituvchi, guruh, dars kunlari va vaqti majburiy!' });
+    }
+
+    const teacher = await dbGet(
+      `SELECT id, full_name FROM users WHERE id = ? AND role = 'teacher'`,
+      [Number(teacher_id)]
+    );
+    if (!teacher) {
+      return res.status(404).json({ error: 'O‘qituvchi topilmadi!' });
+    }
+
+    const created = await dbRun(
+      `INSERT INTO teacher_schedules (
+        teacher_id, teacher_name, group_name, level, days_of_week, lesson_time, room_name, note, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`,
+      [
+        teacher.id,
+        teacher.full_name,
+        String(group_name).trim(),
+        (level || 'B1').trim(),
+        String(days_of_week).trim(),
+        String(lesson_time).trim(),
+        (room_name || '').trim(),
+        (note || '').trim(),
+        nowFormatted()
+      ]
+    );
+
+    res.json({
+      message: 'O‘qituvchiga dars o‘tish jadvali saqlandi!',
+      schedule: created.rows[0] || null
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/admin/teacher-schedules/:id', authMiddleware, adminOnly, async (req, res) => {
+  try {
+    await dbRun(`DELETE FROM teacher_schedules WHERE id = ?`, [Number(req.params.id)]);
+    res.json({ message: 'Dars o‘tish jadvali o‘chirildi!' });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -711,6 +811,9 @@ app.get('/api/teacher/dashboard', authMiddleware, teacherOrAdmin, async (req, re
        ORDER BY sub.id DESC`
     );
     const schedules = await dbAll(`SELECT * FROM schedules ORDER BY id DESC`);
+    const teacherSchedules = req.user.role === 'admin'
+      ? await dbAll(`SELECT * FROM teacher_schedules ORDER BY id DESC`)
+      : await dbAll(`SELECT * FROM teacher_schedules WHERE teacher_id = ? ORDER BY id DESC`, [req.user.id]);
 
     const groupSummaryMap = new Map();
     for (const s of enrichedStudents) {
@@ -742,7 +845,8 @@ app.get('/api/teacher/dashboard', authMiddleware, teacherOrAdmin, async (req, re
       lessons,
       assignments,
       submissions,
-      schedules
+      schedules,
+      teacherSchedules
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
