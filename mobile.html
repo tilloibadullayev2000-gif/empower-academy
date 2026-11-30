@@ -717,7 +717,7 @@
         </div>
       </section>
 
-      <!-- 2. O'QUVCHILAR (Admin/Teacher) / DARSLIKLAR (Student) -->
+      <!-- 2. O'QUVCHILAR (Admin/Teacher) / BIRLASHGAN: DARSLIKLAR + VAZIFALAR (Student) -->
       <section id="mTabStudents" class="m-section">
         <div id="mAdminTeacherStudentsView">
           <div class="m-card" id="mAddStudentCard">
@@ -762,15 +762,26 @@
           </div>
         </div>
 
+        <!-- O'QUVCHI: DARSLIKLAR + VAZIFALAR BIRLASHGAN BO'LIM -->
         <div id="mStudentLessonsView" style="display:none;">
           <div class="m-card">
             <h2>📚 Darsliklar va o‘quv materiallari</h2>
             <div id="mStudentLessonsList"></div>
           </div>
+
+          <div class="m-card">
+            <h2>📝 Uy vazifalarim</h2>
+            <div id="mStudentAssignmentsList"></div>
+          </div>
+
+          <div class="m-card">
+            <h2>✅ Yuborgan javoblarim</h2>
+            <div id="mStudentSubmissionsList"></div>
+          </div>
         </div>
       </section>
 
-      <!-- 3. BALANS & DAVOMAT (Admin/Teacher) / VAZIFALAR (Student) -->
+      <!-- 3. BALANS & DAVOMAT (Admin/Teacher) / DARS JADVALI (Student) -->
       <section id="mTabFinance" class="m-section">
         <div id="mAdminTeacherFinanceView">
           <div class="m-card" id="mBalanceCard">
@@ -826,14 +837,11 @@
           </div>
         </div>
 
-        <div id="mStudentAssignmentsView" style="display:none;">
+        <!-- O'QUVCHI: ALOHIDA DARS JADVALI BO'LIMI -->
+        <div id="mStudentScheduleTabView" style="display:none;">
           <div class="m-card">
-            <h2>📝 Uy vazifalarim</h2>
-            <div id="mStudentAssignmentsList"></div>
-          </div>
-          <div class="m-card">
-            <h2>✅ Yuborgan javoblarim</h2>
-            <div id="mStudentSubmissionsList"></div>
+            <h2>📅 Dars jadvali</h2>
+            <div id="mStudentScheduleTabList"></div>
           </div>
         </div>
       </section>
@@ -889,14 +897,6 @@
             <div class="month-chips" id="mParentMonthChips"></div>
 
             <div id="mParentArchiveBody"></div>
-          </div>
-
-          <div class="m-card clickable-box" onclick="openStudentSubModal('schedule')">
-            <div class="m-card-head">
-              <h2>📅 Dars jadvali</h2>
-              <span class="enter-badge">Ichiga kirish ›</span>
-            </div>
-            <div id="mStudentScheduleList"></div>
           </div>
 
           <div class="m-card clickable-box" onclick="openStudentSubModal('attendance')">
@@ -1740,7 +1740,7 @@
       document.getElementById('mStudentLessonsView').style.display = isStudent ? 'block' : 'none';
 
       document.getElementById('mAdminTeacherFinanceView').style.display = isStudent ? 'none' : 'block';
-      document.getElementById('mStudentAssignmentsView').style.display = isStudent ? 'block' : 'none';
+      document.getElementById('mStudentScheduleTabView').style.display = isStudent ? 'block' : 'none';
 
       document.getElementById('mAdminTeacherReportsView').style.display = isStudent ? 'none' : 'block';
       document.getElementById('mStudentAttFinanceView').style.display = isStudent ? 'block' : 'none';
@@ -1756,9 +1756,9 @@
         document.getElementById('mKpi4Lbl').textContent = 'Reyting';
 
         document.getElementById('mNav2').querySelector('.ico').textContent = '📚';
-        document.getElementById('mNav2Lbl').textContent = 'Darsliklar';
-        document.getElementById('mNav3').querySelector('.ico').textContent = '📝';
-        document.getElementById('mNav3Lbl').textContent = 'Vazifalar';
+        document.getElementById('mNav2Lbl').textContent = 'Darslik/Vazifa';
+        document.getElementById('mNav3').querySelector('.ico').textContent = '📅';
+        document.getElementById('mNav3Lbl').textContent = 'Dars jadvali';
         document.getElementById('mNav4').querySelector('.ico').textContent = '👨‍👩‍👧';
         document.getElementById('mNav4Lbl').textContent = 'Nazorat/Arxiv';
         renderParentArchiveSection(selectedParentMonth);
@@ -2168,15 +2168,16 @@
             </div>
           `).join('') || '<div class="item-sub">Javoblar yo‘q</div>';
 
-          document.getElementById('mStudentScheduleList').innerHTML = (dash.schedules || []).slice(0, 1).map(s => `
-            <div class="list-item" style="margin-bottom:0;">
-              <div>
-                <div class="item-title">${esc(s.group_name)} • ${esc(s.day_of_week)}</div>
-                <div class="item-sub">${esc(s.lesson_time)} • ${esc(s.room_or_teacher)}</div>
+          document.getElementById('mStudentScheduleTabList').innerHTML = (dash.schedules || []).map(s => `
+            <div class="block-item">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div class="item-title">${esc(s.group_name || 'Dars')} • ${esc(s.day_of_week || '-')}</div>
+                <span class="pill pill-info">${esc(s.level || '-')}</span>
               </div>
-              <span class="pill pill-info">${esc(s.level)}</span>
+              <div class="item-sub" style="margin-top:6px;">Vaqt: <b>${esc(s.lesson_time || '-')}</b></div>
+              <div class="item-sub">Xona / Ustoz: <b>${esc(s.room_or_teacher || '-')}</b></div>
             </div>
-          `).join('') || '<div class="item-sub">Jadval yo‘q</div>';
+          `).join('') || '<div class="item-sub">Dars jadvali yo‘q</div>';
 
           document.getElementById('mStudentAttendanceList').innerHTML = (dash.attendance || []).slice(0, 1).map(a => `
             <div class="list-item" style="margin-bottom:0;">
