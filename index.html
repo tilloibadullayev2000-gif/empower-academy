@@ -165,7 +165,7 @@
       transition: 0.2s;
     }
     input:focus { border-color: #e11d48; background: #fff; box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.1); }
-    button {
+    button[type="submit"] {
       width: 100%;
       padding: 14px;
       border: none;
@@ -180,6 +180,7 @@
       z-index: 2;
       box-shadow: 0 10px 25px rgba(225, 29, 72, 0.25), 0 0 16px rgba(250, 204, 21, 0.35);
     }
+    button[type="submit"]:disabled { opacity: 0.65; cursor: not-allowed; }
     .error-msg {
       color: #ef4444;
       background: #fef2f2;
@@ -220,61 +221,67 @@
 
     <form id="loginForm">
       <div class="form-group">
-        <label>Login (Username)</label>
-        <input type="text" id="username" placeholder="Loginni kiriting" required />
+        <label for="username">Login (Username)</label>
+        <input type="text" id="username" placeholder="Loginni kiriting" autocomplete="username" required />
       </div>
       <div class="form-group">
-        <label>Parol</label>
-        <input type="password" id="password" placeholder="••••••••" required />
+        <label for="password">Parol</label>
+        <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" required />
       </div>
-      <button type="submit">Tizimga kirish</button>
+      <button type="submit" id="loginSubmitBtn">Tizimga kirish</button>
     </form>
   </div>
 
   <script>
-    (function initSnow() {
-      const canvas = document.getElementById('nySnowCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      let w = canvas.width = window.innerWidth;
-      let h = canvas.height = window.innerHeight;
-      window.addEventListener('resize', () => {
-        w = canvas.width = window.innerWidth;
-        h = canvas.height = window.innerHeight;
-      });
-      const flakes = Array.from({ length: 42 }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: 1.5 + Math.random() * 2.5,
-        vy: 0.6 + Math.random() * 1.0,
-        vx: -0.3 + Math.random() * 0.6,
-        phase: Math.random() * Math.PI * 2
-      }));
-      function draw() {
-        ctx.clearRect(0, 0, w, h);
-        for (const f of flakes) {
-          f.phase += 0.03;
-          f.x += f.vx + Math.sin(f.phase) * 0.25;
-          f.y += f.vy;
-          if (f.y > h + 10) { f.y = -10; f.x = Math.random() * w; }
-          if (f.x > w + 10) f.x = -10;
-          if (f.x < -10) f.x = w + 10;
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 250, 210, ${0.5 + 0.35 * Math.sin(f.phase)})`;
-          ctx.fill();
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      (function initSnow() {
+        const canvas = document.getElementById('nySnowCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let w = canvas.width = window.innerWidth;
+        let h = canvas.height = window.innerHeight;
+        window.addEventListener('resize', () => {
+          w = canvas.width = window.innerWidth;
+          h = canvas.height = window.innerHeight;
+        });
+        const flakes = Array.from({ length: 42 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 1.5 + Math.random() * 2.5,
+          vy: 0.6 + Math.random() * 1.0,
+          vx: -0.3 + Math.random() * 0.6,
+          phase: Math.random() * Math.PI * 2
+        }));
+        function draw() {
+          ctx.clearRect(0, 0, w, h);
+          for (const f of flakes) {
+            f.phase += 0.03;
+            f.x += f.vx + Math.sin(f.phase) * 0.25;
+            f.y += f.vy;
+            if (f.y > h + 10) { f.y = -10; f.x = Math.random() * w; }
+            if (f.x > w + 10) f.x = -10;
+            if (f.x < -10) f.x = w + 10;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 250, 210, ${0.5 + 0.35 * Math.sin(f.phase)})`;
+            ctx.fill();
+          }
+          requestAnimationFrame(draw);
         }
-        requestAnimationFrame(draw);
-      }
-      draw();
-    })();
+        draw();
+      })();
+    }
+
+    function redirectByRole(role) {
+      if (role === 'admin') window.location.href = '/admin.html';
+      else if (role === 'teacher') window.location.href = '/teacher.html';
+      else window.location.href = '/student.html';
+    }
 
     const existingToken = localStorage.getItem('token');
     const existingRole = localStorage.getItem('role');
     if (existingToken && existingRole) {
-      if (existingRole === 'admin') window.location.href = '/admin.html';
-      else if (existingRole === 'teacher') window.location.href = '/teacher.html';
-      else window.location.href = '/student.html';
+      redirectByRole(existingRole);
     }
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -282,7 +289,10 @@
       const username = document.getElementById('username').value.trim();
       const password = document.getElementById('password').value.trim();
       const errorBox = document.getElementById('errorBox');
+      const submitBtn = document.getElementById('loginSubmitBtn');
       errorBox.style.display = 'none';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Kirilmoqda...';
 
       try {
         const res = await fetch('/api/login', {
@@ -291,7 +301,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username, password })
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
 
         if (!res.ok) {
           errorBox.textContent = data.error || 'Kirishda xatolik';
@@ -302,17 +312,13 @@
         localStorage.setItem('token', data.token);
         localStorage.setItem('role', data.role);
         localStorage.setItem('full_name', data.full_name || '');
-
-        if (data.role === 'admin') {
-          window.location.href = '/admin.html';
-        } else if (data.role === 'teacher') {
-          window.location.href = '/teacher.html';
-        } else {
-          window.location.href = '/student.html';
-        }
+        redirectByRole(data.role);
       } catch (err) {
         errorBox.textContent = 'Serverga ulanib bo‘lmadi!';
         errorBox.style.display = 'block';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Tizimga kirish';
       }
     });
   </script>
