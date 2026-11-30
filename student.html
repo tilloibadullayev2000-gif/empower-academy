@@ -30,9 +30,7 @@
     .brand-sub { font-size: 9px; font-weight: 800; color: #e11d48; letter-spacing: 2px; }
 
     .profile-card { text-align: center; padding: 18px 10px; border-bottom: 1px solid var(--row-border); margin-bottom: 14px; }
-    .avatar-wrap {
-      position: relative; width: 72px; height: 72px; margin: 0 auto 10px;
-    }
+    .avatar-wrap { position: relative; width: 72px; height: 72px; margin: 0 auto 10px; }
     .avatar-img {
       width: 72px; height: 72px; border-radius: 50%; object-fit: cover;
       border: 2.5px solid #3b5bfd; display: none; background: var(--input-bg);
@@ -94,18 +92,14 @@
     }
 
     .main { flex: 1; padding: 24px 34px; max-width: 1280px; margin: 0 auto; width: 100%; }
-    .top-sync-bar {
-      display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 14px;
-    }
+    .top-sync-bar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 14px; }
     .auto-sync-pill {
       padding: 7px 12px; border-radius: 10px; border: 1px solid #10b981;
       background: rgba(16, 185, 129, 0.12); color: #059669;
       font-size: 12px; font-weight: 800; cursor: pointer;
     }
     body.dark .auto-sync-pill { color: #6ee7b7; }
-    .auto-sync-pill.off {
-      border-color: var(--border); background: var(--card); color: var(--muted);
-    }
+    .auto-sync-pill.off { border-color: var(--border); background: var(--card); color: var(--muted); }
 
     .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
     .stat-card { background: var(--card); border-radius: 20px; padding: 20px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04); }
@@ -129,13 +123,11 @@
 
     @keyframes studentFireGlow {
       0%, 100% {
-        text-shadow: 0 0 6px rgba(234, 88, 12, 0.45),
-                     0 0 14px rgba(220, 38, 38, 0.35);
+        text-shadow: 0 0 6px rgba(234, 88, 12, 0.45), 0 0 14px rgba(220, 38, 38, 0.35);
         transform: scale(1);
       }
       50% {
-        text-shadow: 0 0 10px rgba(249, 115, 22, 0.75),
-                     0 0 20px rgba(225, 29, 72, 0.55);
+        text-shadow: 0 0 10px rgba(249, 115, 22, 0.75), 0 0 20px rgba(225, 29, 72, 0.55);
         transform: scale(1.02);
       }
     }
@@ -143,63 +135,30 @@
     .flame-champion-box {
       background: radial-gradient(circle at top left, rgba(239, 68, 68, 0.14), rgba(245, 158, 11, 0.07), transparent 70%);
       border: 1.5px solid rgba(249, 115, 22, 0.4);
-      border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      border-radius: 16px; padding: 14px 16px; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }
-
-    .flame-label {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: #ea580c;
-    }
-
+    .flame-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: #ea580c; }
     .flame-student-name {
-      font-size: 20px;
-      font-weight: 900;
-      color: #b91c1c;
+      font-size: 20px; font-weight: 900; color: #b91c1c;
       animation: studentFireGlow 1.5s ease-in-out infinite;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      display: inline-flex; align-items: center; gap: 6px;
     }
-
-    body.dark .flame-student-name {
-      color: #fdba74;
-    }
-
+    body.dark .flame-student-name { color: #fdba74; }
     .flame-score-pill {
       background: linear-gradient(135deg, #ef4444, #f97316);
-      color: #fff;
-      font-weight: 800;
-      font-size: 12px;
-      padding: 6px 12px;
-      border-radius: 99px;
+      color: #fff; font-weight: 800; font-size: 12px; padding: 6px 12px; border-radius: 99px;
     }
 
     .badge-ok { background: #dcfce7; color: #15803d; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; }
     .badge-low { background: #fee2e2; color: #b91c1c; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; }
     .badge-hw { background: #dbeafe; color: #1d4ed8; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; }
     .submitted-note {
-      margin-top: 8px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: rgba(16, 185, 129, 0.12);
-      color: #047857;
-      font-size: 12px;
-      font-weight: 700;
-      display: inline-block;
+      margin-top: 8px; padding: 9px 12px; border-radius: 10px;
+      background: rgba(16, 185, 129, 0.12); color: #047857;
+      font-size: 12px; font-weight: 700; display: inline-block;
     }
-    body.dark .submitted-note {
-      color: #6ee7b7;
-    }
+    body.dark .submitted-note { color: #6ee7b7; }
 
     .charts-row { display: grid; grid-template-columns: 1fr 1.25fr; gap: 20px; margin-top: 20px; }
     table { width: 100%; border-collapse: collapse; }
@@ -225,6 +184,7 @@
       background: linear-gradient(135deg, #3b5bfd, #2563eb); color: #fff; border: none;
       padding: 10px 20px; border-radius: 12px; font-weight: 600; cursor: pointer;
     }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-link {
       display: inline-block; margin-top: 8px; margin-right: 8px; background: #eff6ff; color: #2563eb;
       padding: 6px 12px; border-radius: 8px; text-decoration: none; font-size: 12px; font-weight: 700;
@@ -520,7 +480,7 @@
     let lastDashboardData = null;
     let isSyncing = false;
     let stAutoTimer = null;
-    const ST_AUTO_INTERVAL_MS = 60000; // Har 60 soniyada yangilanish
+    const ST_AUTO_INTERVAL_MS = 60000;
     let stAutoEnabled = localStorage.getItem('stAutoEnabled') !== 'false';
 
     function tr(key) {
@@ -534,6 +494,13 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function sanitizeSafeHref(raw) {
+      const trimmed = String(raw ?? '').trim();
+      if (!trimmed) return '';
+      if (/^(https?:\/\/|\/)/i.test(trimmed)) return trimmed;
+      return '';
     }
 
     function updateStAutoBtn() {
@@ -582,7 +549,6 @@
         document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
         btn.classList.add('active');
         document.getElementById(btn.getAttribute('data-page')).classList.add('active');
-        loadDashboard(false);
       });
     });
 
@@ -608,7 +574,8 @@
       const toastEl = document.getElementById('toast');
       toastEl.textContent = msg;
       toastEl.style.display = 'block';
-      setTimeout(() => { toastEl.style.display = 'none'; }, 3000);
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => { toastEl.style.display = 'none'; }, 3000);
     }
 
     async function api(url, method = 'GET', body = null) {
@@ -758,18 +725,26 @@
       imgEl.src = src;
     }
 
-    async function submitAssignment(assignmentId) {
+    async function submitAssignment(assignmentId, btnEl) {
       const textEl = document.getElementById(`ansText_${assignmentId}`);
       const urlEl = document.getElementById(`ansUrl_${assignmentId}`);
-      const answer_text = textEl ? textEl.value : '';
-      const answer_url = urlEl ? urlEl.value : '';
+      const answer_text = textEl ? textEl.value.trim() : '';
+      const answer_url = urlEl ? urlEl.value.trim() : '';
+      if (!answer_text && !answer_url) {
+        return showToast('Javob matni yoki havola kiriting!');
+      }
+      if (btnEl) btnEl.disabled = true;
       try {
         await api(`/api/student/assignments/${assignmentId}/submit`, 'POST', { answer_text, answer_url });
         if (textEl) textEl.value = '';
         if (urlEl) urlEl.value = '';
         showToast(tr('sentOk'));
         await loadDashboard(false);
-      } catch (err) { showToast(err.message); }
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        if (btnEl) btnEl.disabled = false;
+      }
     }
 
     function renderDashboard(data) {
@@ -918,13 +893,14 @@
       `).join('') || '<p>-</p>';
 
       document.getElementById('lessonsList').innerHTML = (data.lessons || []).map(l => {
-        const fileHref = l.file_url || l.file_path || '';
+        const fileHref = sanitizeSafeHref(l.file_url || l.file_path || '');
+        const matHref = sanitizeSafeHref(l.material_url || '');
         return `
           <div class="item-card">
             <b>${escapeHtml(l.title)}</b> <small>(${escapeHtml(l.level)})</small>
             <p style="margin-top:4px; font-size:13px;">${escapeHtml(l.description || '')}</p>
-            ${fileHref ? `<a class="btn-link" href="${escapeHtml(fileHref)}" target="_blank">📎 ${escapeHtml(l.file_name || 'File')}</a>` : ''}
-            ${l.material_url ? `<a class="btn-link" href="${escapeHtml(l.material_url)}" target="_blank">🔗 Link</a>` : ''}
+            ${fileHref ? `<a class="btn-link" href="${escapeHtml(fileHref)}" target="_blank" rel="noopener noreferrer">📎 ${escapeHtml(l.file_name || 'File')}</a>` : ''}
+            ${matHref ? `<a class="btn-link" href="${escapeHtml(matHref)}" target="_blank" rel="noopener noreferrer">🔗 Link</a>` : ''}
           </div>
         `;
       }).join('') || '<p>-</p>';
@@ -967,7 +943,7 @@
                 : `
                   <div class="form-group"><input type="text" id="${textId}" value="${escapeHtml(existingDrafts[textId] || '')}" placeholder="${tr('ansPlaceholder')}" /></div>
                   <div class="form-group"><input type="url" id="${urlId}" value="${escapeHtml(existingDrafts[urlId] || '')}" placeholder="${tr('urlPlaceholder')}" /></div>
-                  <button class="btn-primary" onclick="submitAssignment(${a.id})">${tr('btnSend')}</button>
+                  <button type="button" class="btn-primary" onclick="submitAssignment(${a.id}, this)">${tr('btnSend')}</button>
                 `
             }
           </div>
@@ -1026,8 +1002,8 @@
         }
 
         const validHistory = myHistory.filter(h => Number(h.avg_score) > 0);
-        let yearlyLabels = validHistory.map(h => h.month_key);
-        let yearlySeries = validHistory.map(h => Math.round(Number(h.avg_score) || 0));
+        const yearlyLabels = validHistory.map(h => h.month_key);
+        const yearlySeries = validHistory.map(h => Math.round(Number(h.avg_score) || 0));
 
         if (computedAvg > 0) {
           yearlyLabels.push('Now');
@@ -1035,8 +1011,8 @@
         }
 
         if (yearlyLabels.length === 0) {
-          yearlyLabels = ['Year'];
-          yearlySeries = [computedAvg];
+          yearlyLabels.push('Year');
+          yearlySeries.push(computedAvg);
         }
 
         if (!studentYearlyChartInstance) {
