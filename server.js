@@ -39,6 +39,55 @@ const pool = new Pool({
     : false
 });
 
+const ACADEMY_LEVELS = [
+  { id: 1, level: 'Starter', groupCodes: ['1001'], defaultGroup: '1001' },
+  { id: 2, level: 'Beginner', groupCodes: ['1002'], defaultGroup: '1002' },
+  { id: 3, level: 'Elementary (A1)', groupCodes: ['2001'], defaultGroup: '2001' },
+  { id: 4, level: 'Pre-Intermediate', groupCodes: ['4001'], defaultGroup: '4001' },
+  { id: 5, level: 'Intermediate (A2)', groupCodes: ['2002'], defaultGroup: '2002' },
+  { id: 6, level: 'CEFR', groupCodes: ['7001'], defaultGroup: '7001' },
+  { id: 7, level: 'Prime', groupCodes: ['1001', '1002'], defaultGroup: '1001, 1002' }
+];
+
+const DEFAULT_LEVEL = 'Starter';
+const DEFAULT_GROUP_CODE = '1001';
+
+function normalizeLevel(val) {
+  if (!val) return DEFAULT_LEVEL;
+  const raw = String(val).trim();
+  const matched = ACADEMY_LEVELS.find(
+    (item) => item.level.toLowerCase() === raw.toLowerCase()
+  );
+  if (matched) return matched.level;
+
+  const upper = raw.toUpperCase();
+  if (upper === 'STARTER') return 'Starter';
+  if (upper === 'BEGINNER') return 'Beginner';
+  if (upper === 'A1' || upper === 'ELEMENTARY' || upper === 'ELEMENTARY (A1)') return 'Elementary (A1)';
+  if (upper === 'PRE-INTERMEDIATE' || upper === 'PRE INTERMEDIATE') return 'Pre-Intermediate';
+  if (upper === 'A2' || upper === 'INTERMEDIATE' || upper === 'INTERMEDIATE (A2)') return 'Intermediate (A2)';
+  if (upper === 'CEFR' || upper === 'B1' || upper === 'B2' || upper === 'C1' || upper === 'C2') return 'CEFR';
+  if (upper === 'PRIME') return 'Prime';
+
+  return raw;
+}
+
+function normalizeGroupCode(val, levelName = '') {
+  const cleaned = String(val || '').trim();
+  if (cleaned) {
+    const parts = cleaned
+      .split(',')
+      .map((p) => p.trim())
+      .filter(Boolean);
+    if (parts.length > 0) return parts.join(', ');
+  }
+  const normalizedLvl = normalizeLevel(levelName);
+  const found = ACADEMY_LEVELS.find(
+    (item) => item.level.toLowerCase() === normalizedLvl.toLowerCase()
+  );
+  return found ? found.defaultGroup : DEFAULT_GROUP_CODE;
+}
+
 const SKILL_KEYS = ['grammar', 'listening', 'reading', 'vocabulary', 'writing', 'speaking'];
 const SKILL_LABELS = {
   grammar: 'Grammar',
@@ -196,8 +245,8 @@ async function initDb() {
       username TEXT UNIQUE NOT NULL,
       password TEXT NOT NULL,
       role TEXT NOT NULL DEFAULT 'student',
-      level TEXT DEFAULT 'B1',
-      group_name TEXT DEFAULT 'General English',
+      level TEXT DEFAULT 'Starter',
+      group_name TEXT DEFAULT '1001',
       phone TEXT,
       photo_url TEXT,
       balance DOUBLE PRECISION DEFAULT 0,
@@ -313,7 +362,7 @@ async function initDb() {
       teacher_id INTEGER NOT NULL,
       teacher_name TEXT,
       group_name TEXT NOT NULL,
-      level TEXT DEFAULT 'B1',
+      level TEXT DEFAULT 'Starter',
       days_of_week TEXT NOT NULL,
       lesson_time TEXT NOT NULL,
       room_name TEXT DEFAULT '',
@@ -497,8 +546,8 @@ async function buildStudentMonthDetail(student, monthKey, gradedSubmissionsForSc
   return {
     student_id: student.id,
     full_name: student.full_name || 'Student',
-    level: student.level || '-',
-    group_name: student.group_name || '-',
+    level: normalizeLevel(student.level),
+    group_name: normalizeGroupCode(student.group_name, student.level),
     avg_score: scoreInfo.overallScore,
     skills_avg: scoreInfo.skillsAvg,
     homework_avg: homeworkAvg,
@@ -530,13 +579,14 @@ function parseClosingRow(row) {
     meta = {};
   }
   const balanceAfter = Number(row.balance_after) || 0;
+  const normLevel = normalizeLevel(row.level);
   return {
     id: row.id,
     month_key: row.month_key,
     student_id: row.student_id,
     full_name: row.full_name || 'Student',
-    level: row.level || '-',
-    group_name: row.group_name || '-',
+    level: normLevel,
+    group_name: normalizeGroupCode(row.group_name, normLevel),
     avg_score: Number(row.avg_score) || 0,
     skills_avg: meta.skills_avg ?? 0,
     homework_avg: meta.homework_avg ?? null,
@@ -606,12 +656,21 @@ async function insertAttendanceRecords(lesson_date, records) {
 async function createLessonRecord(body) {
   const { title, level, material_url, description, file_base64, file_name } = body;
   const savedFileUrl = saveBase64File(file_base64, 'lesson', file_name);
+  const cleanLvl = (!level || String(level).toUpperCase() === 'ALL') ? 'ALL' : normalizeLevel(level);
   await dbRun(
     `INSERT INTO lessons (title, level, material_url, file_url, file_name, description, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [title, level || 'ALL', material_url || '', savedFileUrl || '', file_name || '', description || '', nowFormatted()]
+    [title, cleanLvl, material_url || '', savedFileUrl || '', file_name || '', description || '', nowFormatted()]
   );
 }
+
+// ==========================================
+// DARAJALAR VA GURUH KODLARI MA'LUMOTNOMASI
+// ==========================================
+
+app.get('/api/meta/levels', authMiddleware, async (req, res) => {
+  res.json({ levels: ACADEMY_LEVELS });
+});
 
 // ==========================================
 // LOGIN
@@ -715,7 +774,9 @@ app.get('/api/admin/teacher-schedules', authMiddleware, adminOnly, async (req, r
     res.json(
       rows.map((r) => ({
         ...r,
-        teacher_name: r.live_teacher_name || r.teacher_name || 'O‘qituvchi'
+        teacher_name: r.live_teacher_name || r.teacher_name || 'O‘qituvchi',
+        level: normalizeLevel(r.level),
+        group_name: normalizeGroupCode(r.group_name, r.level)
       }))
     );
   } catch (err) {
@@ -738,6 +799,9 @@ app.post('/api/admin/teacher-schedules', authMiddleware, adminOnly, async (req, 
       return res.status(404).json({ error: 'O‘qituvchi topilmadi!' });
     }
 
+    const normLevel = normalizeLevel(level);
+    const normGroup = normalizeGroupCode(group_name, normLevel);
+
     const created = await dbRun(
       `INSERT INTO teacher_schedules (
         teacher_id, teacher_name, group_name, level, days_of_week, lesson_time, room_name, note, created_at
@@ -745,8 +809,8 @@ app.post('/api/admin/teacher-schedules', authMiddleware, adminOnly, async (req, 
       [
         teacher.id,
         teacher.full_name,
-        String(group_name).trim(),
-        (level || 'B1').trim(),
+        normGroup,
+        normLevel,
         String(days_of_week).trim(),
         String(lesson_time).trim(),
         (room_name || '').trim(),
@@ -793,8 +857,11 @@ app.get('/api/teacher/dashboard', authMiddleware, teacherOrAdmin, async (req, re
 
     const enrichedStudents = students.map((s) => {
       const scoreInfo = calcStudentOverallScore(s, gradedMap.get(s.id) || []);
+      const normLvl = normalizeLevel(s.level);
       return {
         ...s,
+        level: normLvl,
+        group_name: normalizeGroupCode(s.group_name, normLvl),
         skills_avg: scoreInfo.skillsAvg,
         homework_avg: scoreInfo.homeworkAvg,
         avg_score: scoreInfo.overallScore
@@ -817,11 +884,11 @@ app.get('/api/teacher/dashboard', authMiddleware, teacherOrAdmin, async (req, re
 
     const groupSummaryMap = new Map();
     for (const s of enrichedStudents) {
-      const key = `${s.group_name || 'General'}__${s.level || 'ALL'}`;
+      const key = `${s.group_name || DEFAULT_GROUP_CODE}__${s.level || DEFAULT_LEVEL}`;
       if (!groupSummaryMap.has(key)) {
         groupSummaryMap.set(key, {
-          group_name: s.group_name || 'General',
-          level: s.level || 'ALL',
+          group_name: s.group_name || DEFAULT_GROUP_CODE,
+          level: s.level || DEFAULT_LEVEL,
           students_count: 0,
           score_sum: 0
         });
@@ -846,7 +913,8 @@ app.get('/api/teacher/dashboard', authMiddleware, teacherOrAdmin, async (req, re
       assignments,
       submissions,
       schedules,
-      teacherSchedules
+      teacherSchedules,
+      levels: ACADEMY_LEVELS
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -866,7 +934,7 @@ app.get('/api/teacher/students', authMiddleware, teacherOrAdmin, async (req, res
     }
     if (level && String(level).trim() && String(level).trim().toUpperCase() !== 'ALL') {
       conditions.push(`level = ?`);
-      params.push(String(level).trim());
+      params.push(normalizeLevel(level));
     }
 
     const rows = await dbAll(
@@ -880,8 +948,11 @@ app.get('/api/teacher/students', authMiddleware, teacherOrAdmin, async (req, res
     res.json(
       rows.map((s) => {
         const scoreInfo = calcStudentOverallScore(s, gradedMap.get(s.id) || []);
+        const normLvl = normalizeLevel(s.level);
         return {
           ...s,
+          level: normLvl,
+          group_name: normalizeGroupCode(s.group_name, normLvl),
           skills_avg: scoreInfo.skillsAvg,
           homework_avg: scoreInfo.homeworkAvg,
           avg_score: scoreInfo.overallScore
@@ -1005,9 +1076,10 @@ app.post('/api/teacher/lessons', authMiddleware, teacherOrAdmin, async (req, res
 app.post('/api/teacher/assignments', authMiddleware, teacherOrAdmin, async (req, res) => {
   try {
     const { title, description, level, due_date } = req.body;
+    const cleanLvl = (!level || String(level).toUpperCase() === 'ALL') ? 'ALL' : normalizeLevel(level);
     await dbRun(
       `INSERT INTO assignments (title, description, level, due_date, created_at) VALUES (?, ?, ?, ?, ?)`,
-      [title, description, level || 'ALL', due_date || '', nowFormatted()]
+      [title, description, cleanLvl, due_date || '', nowFormatted()]
     );
     res.json({ message: 'Vazifa yaratildi!' });
   } catch (err) {
@@ -1048,7 +1120,7 @@ app.get('/api/admin/monthly-closings', authMiddleware, adminOnly, async (req, re
        ORDER BY month_key DESC`
     );
 
-    const yearlyLeaders = await dbAll(
+    const yearlyLeadersRaw = await dbAll(
       `SELECT student_id, MAX(full_name) as full_name, MAX(level) as level,
               ROUND(AVG(avg_score)::numeric, 1) as yearly_avg,
               MAX(avg_score) as best_score
@@ -1056,6 +1128,10 @@ app.get('/api/admin/monthly-closings', authMiddleware, adminOnly, async (req, re
        GROUP BY student_id
        ORDER BY yearly_avg DESC, best_score DESC`
     );
+    const yearlyLeaders = yearlyLeadersRaw.map((yl) => ({
+      ...yl,
+      level: normalizeLevel(yl.level)
+    }));
 
     const conditions = [];
     const params = [];
@@ -1326,7 +1402,7 @@ app.get('/api/admin/students', authMiddleware, adminOnly, async (req, res) => {
     }
     if (level && String(level).trim() && String(level).trim().toUpperCase() !== 'ALL') {
       conditions.push(`level = ?`);
-      params.push(String(level).trim());
+      params.push(normalizeLevel(level));
     }
 
     const rows = await dbAll(
@@ -1340,8 +1416,11 @@ app.get('/api/admin/students', authMiddleware, adminOnly, async (req, res) => {
     res.json(
       rows.map((s) => {
         const scoreInfo = calcStudentOverallScore(s, gradedMap.get(s.id) || []);
+        const normLvl = normalizeLevel(s.level);
         return {
           ...s,
+          level: normLvl,
+          group_name: normalizeGroupCode(s.group_name, normLvl),
           skills_avg: scoreInfo.skillsAvg,
           homework_avg: scoreInfo.homeworkAvg,
           avg_score: scoreInfo.overallScore
@@ -1362,6 +1441,8 @@ app.post('/api/admin/students', authMiddleware, adminOnly, async (req, res) => {
     await ensureUserExtraColumns();
     const hashed = bcrypt.hashSync(password, 10);
     const savedPhotoUrl = saveBase64File(photo_base64 || photo_url || avatar_url, 'student', photo_name);
+    const normLevel = normalizeLevel(level);
+    const normGroup = normalizeGroupCode(group_name, normLevel);
 
     const result = await dbRun(
       `INSERT INTO users (full_name, username, password, role, level, group_name, monthly_fee, photo_url, created_at)
@@ -1370,8 +1451,8 @@ app.post('/api/admin/students', authMiddleware, adminOnly, async (req, res) => {
         full_name,
         username,
         hashed,
-        level || 'B1',
-        group_name || 'General',
+        normLevel,
+        normGroup,
         monthly_fee || 500000,
         savedPhotoUrl,
         nowFormatted()
@@ -1393,8 +1474,10 @@ app.put('/api/admin/students/:id', authMiddleware, adminOnly, async (req, res) =
     await ensureUserExtraColumns();
 
     const savedPhotoUrl = saveBase64File(photo_base64 || photo_url || avatar_url, 'student', photo_name);
+    const normLevel = normalizeLevel(level);
+    const normGroup = normalizeGroupCode(group_name, normLevel);
     const sets = ['full_name = ?', 'level = ?', 'group_name = ?', 'monthly_fee = ?'];
-    const params = [full_name, level, group_name, Number(monthly_fee) || 500000];
+    const params = [full_name, normLevel, normGroup, Number(monthly_fee) || 500000];
 
     if (savedPhotoUrl) {
       sets.push('photo_url = ?');
@@ -1576,9 +1659,10 @@ app.get('/api/announcements', authMiddleware, async (req, res) => {
 app.post('/api/admin/announcements', authMiddleware, adminOnly, async (req, res) => {
   try {
     const { title, message, target_level } = req.body;
+    const cleanLvl = (!target_level || String(target_level).toUpperCase() === 'ALL') ? 'ALL' : normalizeLevel(target_level);
     await dbRun(
       `INSERT INTO announcements (title, message, target_level, created_at) VALUES (?, ?, ?, ?)`,
-      [title, message, target_level || 'ALL', nowFormatted()]
+      [title, message, cleanLvl, nowFormatted()]
     );
     res.json({ message: 'E’lon joylandi' });
   } catch (err) {
@@ -1606,10 +1690,12 @@ app.get('/api/schedules', authMiddleware, async (req, res) => {
 app.post('/api/admin/schedules', authMiddleware, adminOnly, async (req, res) => {
   try {
     const { group_name, level, day_of_week, lesson_time, room_or_teacher } = req.body;
+    const normLevel = normalizeLevel(level);
+    const normGroup = normalizeGroupCode(group_name, normLevel);
     await dbRun(
       `INSERT INTO schedules (group_name, level, day_of_week, lesson_time, room_or_teacher)
        VALUES (?, ?, ?, ?, ?)`,
-      [group_name, level, day_of_week, lesson_time, room_or_teacher]
+      [normGroup, normLevel, day_of_week, lesson_time, room_or_teacher]
     );
     res.json({ message: 'Dars jadvali qo‘shildi' });
   } catch (err) {
@@ -1645,9 +1731,10 @@ app.get('/api/admin/assignments', authMiddleware, adminOnly, async (req, res) =>
 app.post('/api/admin/assignments', authMiddleware, adminOnly, async (req, res) => {
   try {
     const { title, description, level, due_date } = req.body;
+    const cleanLvl = (!level || String(level).toUpperCase() === 'ALL') ? 'ALL' : normalizeLevel(level);
     await dbRun(
       `INSERT INTO assignments (title, description, level, due_date, created_at) VALUES (?, ?, ?, ?, ?)`,
-      [title, description, level || 'ALL', due_date || '', nowFormatted()]
+      [title, description, cleanLvl, due_date || '', nowFormatted()]
     );
     res.json({ message: 'Vazifa yaratildi' });
   } catch (err) {
@@ -1741,6 +1828,9 @@ app.get('/api/student/dashboard', authMiddleware, async (req, res) => {
     const student = await dbGet(`SELECT * FROM users WHERE id = ? AND role = 'student'`, [studentId]);
     if (!student) return res.status(404).json({ error: 'O‘quvchi topilmadi' });
 
+    const normStudentLevel = normalizeLevel(student.level);
+    const normStudentGroup = normalizeGroupCode(student.group_name, normStudentLevel);
+
     const allStudents = await dbAll(
       `SELECT id, full_name, level, group_name, photo_url,
               grammar, listening, reading, vocabulary, writing, speaking
@@ -1754,8 +1844,11 @@ app.get('/api/student/dashboard', authMiddleware, async (req, res) => {
     const rankingList = allStudents
       .map((s) => {
         const info = calcStudentOverallScore(s, gradedMap.get(s.id) || []);
+        const sLvl = normalizeLevel(s.level);
         return {
           ...s,
+          level: sLvl,
+          group_name: normalizeGroupCode(s.group_name, sLvl),
           skills_avg: info.skillsAvg,
           homework_avg: info.homeworkAvg,
           avg_score: info.overallScore
@@ -1782,13 +1875,13 @@ app.get('/api/student/dashboard', authMiddleware, async (req, res) => {
       submissions,
       skillEvaluations,
       myMonthlyRaw,
-      yearlyTopList
+      yearlyTopRaw
     ] = await Promise.all([
       dbAll(`SELECT * FROM transactions WHERE student_id = ? ORDER BY created_at DESC`, [studentId]),
-      dbAll(`SELECT * FROM lessons WHERE level = ? OR level = 'ALL' ORDER BY id DESC`, [student.level]),
-      dbAll(`SELECT * FROM announcements WHERE target_level = ? OR target_level = 'ALL' ORDER BY id DESC`, [student.level]),
-      dbAll(`SELECT * FROM schedules WHERE level = ? OR group_name = ? ORDER BY id DESC`, [student.level, student.group_name]),
-      dbAll(`SELECT * FROM assignments WHERE level = ? OR level = 'ALL' ORDER BY id DESC`, [student.level]),
+      dbAll(`SELECT * FROM lessons WHERE level = ? OR level = 'ALL' ORDER BY id DESC`, [normStudentLevel]),
+      dbAll(`SELECT * FROM announcements WHERE target_level = ? OR target_level = 'ALL' ORDER BY id DESC`, [normStudentLevel]),
+      dbAll(`SELECT * FROM schedules WHERE level = ? OR group_name = ? ORDER BY id DESC`, [normStudentLevel, normStudentGroup]),
+      dbAll(`SELECT * FROM assignments WHERE level = ? OR level = 'ALL' ORDER BY id DESC`, [normStudentLevel]),
       dbAll(
         `SELECT sub.*, a.title as assignment_title
          FROM assignment_submissions sub
@@ -1815,6 +1908,11 @@ app.get('/api/student/dashboard', authMiddleware, async (req, res) => {
       )
     ]);
 
+    const yearlyTopList = yearlyTopRaw.map((yl) => ({
+      ...yl,
+      level: normalizeLevel(yl.level)
+    }));
+
     const myMonthlyParsed = myMonthlyRaw.map(parseClosingRow);
     const myMonthlyHistory = myMonthlyParsed.map((m) => ({
       month_key: m.month_key,
@@ -1832,7 +1930,6 @@ app.get('/api/student/dashboard', authMiddleware, async (req, res) => {
       ? myMonthlyParsed[myMonthlyParsed.length - 1]
       : null;
 
-    // Baholar tarixi (har bir fan ko'nikmasi va baholangan uyga vazifalar)
     const gradeHistory = [];
     for (const ev of skillEvaluations) {
       for (const key of SKILL_KEYS) {
@@ -1867,8 +1964,8 @@ app.get('/api/student/dashboard', authMiddleware, async (req, res) => {
       student: {
         id: student.id,
         full_name: student.full_name,
-        level: student.level,
-        group_name: student.group_name,
+        level: normStudentLevel,
+        group_name: normStudentGroup,
         photo_url: student.photo_url || null,
         balance: student.balance,
         monthly_fee: student.monthly_fee,
@@ -1907,7 +2004,8 @@ app.get('/api/student/dashboard', authMiddleware, async (req, res) => {
       monthlyClosings,
       student_reports: myMonthlyParsed,
       lastClosedMonthReport,
-      yearlyTopList
+      yearlyTopList,
+      levels: ACADEMY_LEVELS
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
