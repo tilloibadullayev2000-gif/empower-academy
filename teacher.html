@@ -984,15 +984,18 @@
       position: fixed;
       bottom: 24px;
       right: 24px;
+      max-width: 420px;
       background: #0f172a;
       color: #fff;
-      padding: 14px 22px;
+      padding: 14px 20px;
       border-radius: 14px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
+      line-height: 1.45;
       display: none;
       z-index: 1200;
-      border: 1px solid rgba(255, 215, 0, 0.45);
+      border: 1px solid rgba(255, 215, 0, 0.55);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
     }
 
     @media (max-width: 1050px) {
@@ -1280,7 +1283,7 @@
           <div class="kpi-tasks-header">
             <div>
               <h2 style="color:#ffffff;">🎯 24 soatlik ustoz KPI vazifalari</h2>
-              <div class="kpi-tasks-sub">Galochka qo‘ying — ballar bazada saqlanadi va Admin panelda ko‘rinadi. Har 24 soatda yangilanadi.</div>
+              <div class="kpi-tasks-sub">Vazifani amalda bajarganingizdan so‘ng galochka qo‘ying — tizim bazadan tekshirib ball yozadi.</div>
             </div>
             <div class="kpi-timer-badges">
               <span class="kpi-countdown-pill" id="kpiResetTimer">⏳ Yangilanishgacha: 24:00:00</span>
@@ -1863,11 +1866,13 @@
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function showToast(msg) {
+    let toastTimer = null;
+    function showToast(msg, durationMs = 3600) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.style.display = 'block';
-      setTimeout(() => { t.style.display = 'none'; }, 2800);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.style.display = 'none'; }, durationMs);
     }
 
     function getPhotoSrc(obj) {
@@ -1911,16 +1916,15 @@
     let attendanceHistoryCache = [];
     let skillEvalsCache = [];
 
-    // ===== 24 SOATLIK KPI ZADANIYALAR TIZIMI (SERVER + 24H TAYMER) =====
     const DEFAULT_KPI_TASKS = [
-      { key: 'group_progress', title: "Guruh o'zlashtirish ko'rsatkichi", desc: 'Kunlik yutuq • Dars natijalarini tahlil qilish', points: 15 },
-      { key: 'student_activity', title: "O'quvchilar faolligi", desc: 'Kunlik yutuq • Darsda savol-javob va ishtirok', points: 10 },
-      { key: 'lesson_plan', title: 'Dars rejasining bajarilishi', desc: 'Kunlik yutuq • Mavzu va materiallarni o‘z vaqtida o‘tish', points: 15 },
-      { key: 'student_motivation', title: "O'quvchilarni rag'batlantirish", desc: 'Kunlik yutuq • Faol o‘quvchilarga ball va motivatsiya berish', points: 15 },
-      { key: 'contests', title: 'Tanlov va bellashuvlar', desc: 'Kunlik yutuq • Mini-quiz yoki speaking battle o‘tkazish', points: 10 },
-      { key: 'top10_work', title: "TOP-10 o'quvchilar bilan ishlash", desc: 'Kunlik yutuq • Reyting yetakchilari va o‘sish nazorati', points: 10 },
-      { key: 'attendance_control', title: 'Guruh davomati nazorati', desc: 'Kunlik yutuq • Davomatni o‘z vaqtida belgilash', points: 10 },
-      { key: 'mock_skill_eval', title: 'MOCK TEST / Skill baholash', desc: 'Kunlik yutuq • Ko‘nikma va test ballarini kiritish', points: 15 }
+      { key: 'group_progress', title: "Guruh o'zlashtirish ko'rsatkichi", desc: 'Kunlik yutuq • Guruh o‘rtacha ko‘rsatkichi yoki bugungi baholash', points: 15 },
+      { key: 'student_activity', title: "O'quvchilar faolligi", desc: 'Kunlik yutuq • Bugungi davomat, baholash, darslik yoki vazifa', points: 10 },
+      { key: 'lesson_plan', title: 'Dars rejasining bajarilishi', desc: 'Kunlik yutuq • Bugun darslik yuklash yoki vazifa yaratish', points: 15 },
+      { key: 'student_motivation', title: "O'quvchilarni rag'batlantirish", desc: 'Kunlik yutuq • Vazifani baholash yoki ko‘nikma balli berish', points: 15 },
+      { key: 'contests', title: 'Tanlov va bellashuvlar', desc: 'Kunlik yutuq • Bugungi dars va faollik qayd etilgan bo‘lishi', points: 10 },
+      { key: 'top10_work', title: "TOP-10 o'quvchilar bilan ishlash", desc: 'Kunlik yutuq • Reyting va o‘quvchi natijalarini baholash', points: 10 },
+      { key: 'attendance_control', title: 'Guruh davomati nazorati', desc: 'Kunlik yutuq • Bugungi davomatni saqlash', points: 10 },
+      { key: 'mock_skill_eval', title: 'MOCK TEST / Skill baholash', desc: 'Kunlik yutuq • Bugun kamida 1 o‘quvchini baholash', points: 15 }
     ];
 
     let kpiStateCache = {
@@ -2072,7 +2076,7 @@
         }
       } catch (err) {
         await loadTeacherKpiFromServer();
-        showToast(err.message || 'Vazifa holatini o‘zgartirib bo‘lmadi');
+        showToast(err.message || 'Vazifa holatini o‘zgartirib bo‘lmadi', 4500);
       } finally {
         activeTogglingKey = null;
         renderKpiTasks();
