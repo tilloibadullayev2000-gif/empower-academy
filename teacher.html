@@ -11,12 +11,12 @@
       --bg-grad: radial-gradient(circle at 20% 10%, rgba(37, 99, 235, 0.25), transparent 42%),
                  radial-gradient(circle at 82% 18%, rgba(124, 58, 237, 0.2), transparent 40%),
                  linear-gradient(180deg, #060b19 0%, #0b132b 55%, #070d1d 100%);
-      --card: rgba(15, 25, 54, 0.88);
-      --card-2: rgba(20, 34, 72, 0.92);
+      --card: rgba(15, 25, 54, 0.9);
+      --card-2: rgba(20, 34, 72, 0.94);
       --text: #e2e8f0;
       --heading: #f8fafc;
       --muted: #94a3b8;
-      --border: rgba(96, 165, 250, 0.22);
+      --border: rgba(96, 165, 250, 0.24);
       --gold-border: rgba(250, 204, 21, 0.45);
       --input-bg: #0b142c;
       --row-border: rgba(148, 163, 184, 0.14);
@@ -27,8 +27,8 @@
       --bg-grad: radial-gradient(circle at 15% 18%, rgba(253, 224, 71, 0.2), transparent 36%),
                  radial-gradient(circle at 85% 22%, rgba(244, 63, 94, 0.14), transparent 38%),
                  #eef3fb;
-      --card: rgba(255, 255, 255, 0.95);
-      --card-2: rgba(248, 250, 252, 0.96);
+      --card: rgba(255, 255, 255, 0.96);
+      --card-2: rgba(248, 250, 252, 0.98);
       --text: #1e293b;
       --heading: #0f172a;
       --muted: #64748b;
@@ -38,7 +38,7 @@
       --row-border: #e2e8f0;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -172,7 +172,6 @@
 
     .container { max-width: 1160px; margin: 22px auto; padding: 0 20px; }
 
-    /* HERO BANNER (Skrinshotdagi "Добро пожаловать" blokiga o'xshash) */
     .welcome-hero {
       background: linear-gradient(125deg, #172a66 0%, #243b8a 48%, #1a2354 100%);
       border: 1.5px solid rgba(96, 165, 250, 0.38);
@@ -184,8 +183,6 @@
       align-items: center;
       gap: 18px;
       box-shadow: 0 16px 38px rgba(0, 0, 0, 0.35);
-      position: relative;
-      overflow: hidden;
     }
     body.light .welcome-hero {
       background: linear-gradient(125deg, #1e3a8a 0%, #2563eb 55%, #1d4ed8 100%);
@@ -193,9 +190,7 @@
     }
     .welcome-hero h1 { font-size: 26px; font-weight: 800; color: #fff; }
     .welcome-hero p { font-size: 14px; color: rgba(226, 232, 240, 0.9); margin-top: 6px; }
-    .hero-stats-mini {
-      display: flex; gap: 12px; flex-wrap: wrap;
-    }
+    .hero-stats-mini { display: flex; gap: 12px; flex-wrap: wrap; }
     .hero-pill-box {
       background: rgba(9, 16, 38, 0.55);
       border: 1px solid rgba(250, 204, 21, 0.35);
@@ -207,7 +202,6 @@
     .hero-pill-lbl { font-size: 11px; color: #93c5fd; font-weight: 700; text-transform: uppercase; }
     .hero-pill-val { font-size: 20px; font-weight: 800; color: #fde047; margin-top: 4px; }
 
-    /* REYTING / STATISTIKA BANNER */
     .rating-strip {
       background: linear-gradient(90deg, rgba(28, 36, 66, 0.95), rgba(45, 36, 22, 0.92), rgba(24, 34, 64, 0.95));
       border: 1.5px solid var(--gold-border);
@@ -221,17 +215,13 @@
       flex-wrap: wrap;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
     }
-    body.light .rating-strip {
-      background: #fff;
-      border-color: var(--gold-border);
-    }
+    body.light .rating-strip { background: #fff; }
     .rating-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
     .rating-trophy { font-size: 28px; }
     .rating-score { font-size: 24px; font-weight: 800; color: var(--heading); }
     .rating-stars { color: #facc15; font-size: 16px; letter-spacing: 2px; }
     .rating-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
 
-    /* 4 TA KATTA TEZKOR KARTACHA */
     .quick-tiles {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -252,10 +242,7 @@
       transition: 0.2s;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
     }
-    .quick-tile:hover {
-      transform: translateY(-2px);
-      border-color: rgba(250, 204, 21, 0.65);
-    }
+    .quick-tile:hover { transform: translateY(-2px); border-color: rgba(250, 204, 21, 0.65); }
     .quick-tile.active {
       border-color: #38bdf8;
       background: linear-gradient(135deg, rgba(37, 99, 235, 0.24), rgba(124, 58, 237, 0.18));
@@ -286,8 +273,6 @@
       margin-bottom: 20px;
       border: 1.5px solid var(--border);
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
-      position: relative;
-      overflow: hidden;
     }
     .card h2 { font-size: 18px; font-weight: 800; color: var(--heading); margin-bottom: 14px; }
 
@@ -339,7 +324,6 @@
     .preview-score { font-size: 22px; font-weight: 800; color: #fde047; }
     body.light .preview-score { color: #e11d48; }
 
-    /* PASTKI NAVIGATSIYA (Skrinshotdagi kabi) */
     .bottom-dock {
       position: fixed;
       bottom: 0; left: 0; right: 0;
@@ -351,27 +335,13 @@
       grid-template-columns: repeat(4, 1fr);
       padding: 8px 10px;
     }
-    body.light .bottom-dock {
-      background: rgba(255, 255, 255, 0.96);
-    }
+    body.light .bottom-dock { background: rgba(255, 255, 255, 0.96); }
     .dock-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 6px 4px;
-      border-radius: 10px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
+      background: transparent; border: none; color: var(--muted);
+      font-size: 12px; font-weight: 700; padding: 6px 4px; border-radius: 10px;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
     }
-    .dock-btn.active {
-      color: #60a5fa;
-      background: rgba(59, 130, 246, 0.12);
-    }
+    .dock-btn.active { color: #60a5fa; background: rgba(59, 130, 246, 0.12); }
 
     .toast {
       position: fixed; bottom: 76px; right: 24px;
@@ -444,7 +414,6 @@
   </header>
 
   <div class="container">
-    <!-- XUSH KELIBSIZ BANNERI -->
     <div class="welcome-hero">
       <div>
         <h1>Xush kelibsiz, <span id="heroTeacherName">Ustoz</span>!</h1>
@@ -462,7 +431,6 @@
       </div>
     </div>
 
-    <!-- REYTING / KO'RSATKICHLAR LENTASI -->
     <div class="rating-strip">
       <div class="rating-left">
         <div class="rating-trophy">🏆</div>
@@ -479,7 +447,6 @@
       </div>
     </div>
 
-    <!-- 4 TA TEZKOR KARTACHA -->
     <div class="quick-tiles">
       <button type="button" class="quick-tile active" data-tab="attTab">
         <div class="tile-left">
@@ -526,7 +493,6 @@
       </button>
     </div>
 
-    <!-- 1. DAVOMAT -->
     <div id="attTab" class="section active">
       <div class="card">
         <h2>Birvarakayiga davomat olish</h2>
@@ -537,9 +503,7 @@
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label>Guruh bo‘yicha filter</label>
-            <select id="attGroupFilter">
-              <option value="ALL">Barcha guruhlar</option>
-            </select>
+            <select id="attGroupFilter"><option value="ALL">Barcha guruhlar</option></select>
           </div>
           <div class="form-group" style="display:flex; align-items:flex-end; margin-bottom:0;">
             <button type="button" class="btn-success" id="saveBulkAttBtn">Davomatni saqlash</button>
@@ -547,9 +511,7 @@
         </div>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr><th>O‘quvchi</th><th>Daraja</th><th>Guruh</th><th>Holati</th></tr>
-            </thead>
+            <thead><tr><th>O‘quvchi</th><th>Daraja</th><th>Guruh</th><th>Holati</th></tr></thead>
             <tbody id="bulkAttBody"></tbody>
           </table>
         </div>
@@ -559,25 +521,19 @@
         <h2>Oxirgi davomat yozuvlari</h2>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr><th>Sana</th><th>O‘quvchi</th><th>Guruh</th><th>Holati</th></tr>
-            </thead>
+            <thead><tr><th>Sana</th><th>O‘quvchi</th><th>Guruh</th><th>Holati</th></tr></thead>
             <tbody id="attHistoryBody"></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- 2. DARSLIKLAR -->
     <div id="lessonsTab" class="section">
       <div class="card">
         <h2>Yangi darslik yuklash</h2>
         <form id="lessonForm">
           <div class="grid-3">
-            <div class="form-group">
-              <label>Darslik nomi</label>
-              <input type="text" id="lesTitle" required />
-            </div>
+            <div class="form-group"><label>Darslik nomi</label><input type="text" id="lesTitle" required /></div>
             <div class="form-group">
               <label>Daraja</label>
               <select id="lesLevel">
@@ -589,27 +545,13 @@
                 <option value="Intermediate (A2)">Intermediate (A2)</option>
                 <option value="CEFR">CEFR</option>
                 <option value="Prime">Prime</option>
-                <option value="A1">A1</option>
-                <option value="A2">A2</option>
-                <option value="B1">B1</option>
-                <option value="B2">B2</option>
-                <option value="C1">C1</option>
               </select>
             </div>
-            <div class="form-group">
-              <label>Fayl yuklash</label>
-              <input type="file" id="lesFile" />
-            </div>
+            <div class="form-group"><label>Fayl yuklash</label><input type="file" id="lesFile" /></div>
           </div>
           <div class="grid-2">
-            <div class="form-group">
-              <label>Havola (URL)</label>
-              <input type="url" id="lesUrl" placeholder="https://..." />
-            </div>
-            <div class="form-group">
-              <label>Tavsif</label>
-              <input type="text" id="lesDesc" />
-            </div>
+            <div class="form-group"><label>Havola (URL)</label><input type="url" id="lesUrl" placeholder="https://..." /></div>
+            <div class="form-group"><label>Tavsif</label><input type="text" id="lesDesc" /></div>
           </div>
           <button type="submit" class="btn-primary">Darslikni saqlash</button>
         </form>
@@ -619,16 +561,13 @@
         <h2>Yuklangan darsliklar</h2>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr><th>Nomi</th><th>Daraja</th><th>Fayl / Havola</th><th>Tavsif</th></tr>
-            </thead>
+            <thead><tr><th>Nomi</th><th>Daraja</th><th>Fayl / Havola</th><th>Tavsif</th></tr></thead>
             <tbody id="lessonsBody"></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- 3. KO'NIKMALAR & BAHO -->
     <div id="skillsTab" class="section">
       <div class="card">
         <h2>O‘quvchi bilim ballarini baholash (0 - 100)</h2>
@@ -691,16 +630,12 @@
       </div>
     </div>
 
-    <!-- 4. UY VAZIFALAR -->
     <div id="assignmentsTab" class="section">
       <div class="card">
         <h2>Yangi vazifa berish</h2>
         <form id="assignmentForm">
           <div class="grid-3">
-            <div class="form-group">
-              <label>Vazifa nomi</label>
-              <input type="text" id="asTitle" required />
-            </div>
+            <div class="form-group"><label>Vazifa nomi</label><input type="text" id="asTitle" required /></div>
             <div class="form-group">
               <label>Daraja</label>
               <select id="asLevel">
@@ -712,22 +647,11 @@
                 <option value="Intermediate (A2)">Intermediate (A2)</option>
                 <option value="CEFR">CEFR</option>
                 <option value="Prime">Prime</option>
-                <option value="A1">A1</option>
-                <option value="A2">A2</option>
-                <option value="B1">B1</option>
-                <option value="B2">B2</option>
-                <option value="C1">C1</option>
               </select>
             </div>
-            <div class="form-group">
-              <label>Topshirish muddati</label>
-              <input type="date" id="asDue" />
-            </div>
+            <div class="form-group"><label>Topshirish muddati</label><input type="date" id="asDue" /></div>
           </div>
-          <div class="form-group">
-            <label>Vazifa tavsifi</label>
-            <input type="text" id="asDesc" />
-          </div>
+          <div class="form-group"><label>Vazifa tavsifi</label><input type="text" id="asDesc" /></div>
           <button type="submit" class="btn-primary">Vazifani saqlash</button>
         </form>
       </div>
@@ -737,9 +661,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr>
-                <th>O‘quvchi</th><th>Vazifa</th><th>Javob</th><th>Havola</th><th>Baho (0-100)</th><th>Izoh</th><th>Amal</th>
-              </tr>
+              <tr><th>O‘quvchi</th><th>Vazifa</th><th>Javob</th><th>Havola</th><th>Baho (0-100)</th><th>Izoh</th><th>Amal</th></tr>
             </thead>
             <tbody id="submissionsBody"></tbody>
           </table>
@@ -748,7 +670,6 @@
     </div>
   </div>
 
-  <!-- PASTKI DOCK -->
   <nav class="bottom-dock" aria-label="Asosiy menyu">
     <button type="button" class="dock-btn active" data-tab="attTab"><span>📅</span><span>Davomat</span></button>
     <button type="button" class="dock-btn" data-tab="lessonsTab"><span>📘</span><span>Darslik</span></button>
@@ -757,3 +678,477 @@
   </nav>
 
   <div id="toast" class="toast"></div>
+
+  <script>
+    const token = localStorage.getItem('token');
+    const role = localStorage.getItem('role');
+    if (!token || (role !== 'teacher' && role !== 'admin')) {
+      window.location.href = '/index.html';
+    }
+
+    if (localStorage.getItem('theme') === 'light') {
+      document.body.classList.add('light');
+    }
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      localStorage.setItem('theme', document.body.classList.contains('light') ? 'light' : 'dark');
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.clear();
+      window.location.href = '/index.html';
+    });
+
+    document.getElementById('bulkAttDate').value = new Date().toISOString().slice(0, 10);
+
+    let studentsCache = [];
+    const attStatusMap = new Map();
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function sanitizeUrl(url) {
+      const trimmed = String(url ?? '').trim();
+      if (!trimmed) return '';
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return '';
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+
+    function switchTab(targetId) {
+      if (!targetId || !document.getElementById(targetId)) return;
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(targetId).classList.add('active');
+      document.querySelectorAll('.quick-tile').forEach(tile => {
+        tile.classList.toggle('active', tile.getAttribute('data-tab') === targetId);
+      });
+      document.querySelectorAll('.dock-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === targetId);
+      });
+    }
+
+    document.querySelectorAll('[data-tab]').forEach(el => {
+      el.addEventListener('click', () => switchTab(el.getAttribute('data-tab')));
+    });
+
+    async function api(url, method = 'GET', body = null) {
+      const opts = {
+        method,
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }
+      };
+      if (body) opts.body = JSON.stringify(body);
+      const res = await fetch(url, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Xatolik');
+      return data;
+    }
+
+    function getAvatarSrc(st) {
+      const raw = st?.photo_url || st?.avatar_url || st?.photo_base64 || st?.photo || '';
+      if (!raw || typeof raw !== 'string') return '/logo.jpg';
+      const trimmed = raw.trim();
+      if (!trimmed) return '/logo.jpg';
+      if (trimmed.startsWith('data:image') || trimmed.startsWith('http') || trimmed.startsWith('/')) return trimmed;
+      return `data:image/jpeg;base64,${trimmed}`;
+    }
+
+    function renderBulkAttendanceTable() {
+      const selectedGroup = document.getElementById('attGroupFilter').value;
+      const filtered = selectedGroup === 'ALL'
+        ? studentsCache
+        : studentsCache.filter(s => (s.group_name || '') === selectedGroup);
+
+      document.getElementById('bulkAttBody').innerHTML = filtered.map(s => {
+        const curStatus = attStatusMap.get(s.id) || 'present';
+        return `
+          <tr>
+            <td>
+              <span class="st-cell">
+                <img src="${escapeHtml(getAvatarSrc(s))}" alt="" class="st-avatar" onerror="this.src='/logo.jpg'" />
+                <b>${escapeHtml(s.full_name || '-')}</b>
+              </span>
+            </td>
+            <td>${escapeHtml(s.level || '-')}</td>
+            <td>${escapeHtml(s.group_name || '-')}</td>
+            <td>
+              <select class="bulk-att-select" data-student-id="${s.id}" style="max-width:170px;">
+                <option value="present" ${curStatus === 'present' ? 'selected' : ''}>Present</option>
+                <option value="absent" ${curStatus === 'absent' ? 'selected' : ''}>Absent</option>
+                <option value="excused" ${curStatus === 'excused' ? 'selected' : ''}>Excused</option>
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="4">O‘quvchilar yo‘q</td></tr>';
+
+      document.querySelectorAll('.bulk-att-select').forEach(sel => {
+        sel.addEventListener('change', () => {
+          attStatusMap.set(Number(sel.getAttribute('data-student-id')), sel.value);
+        });
+      });
+    }
+
+    document.getElementById('attGroupFilter').addEventListener('change', renderBulkAttendanceTable);
+
+    function updateLiveSkillPreview() {
+      const id = Number(document.getElementById('skStudentSelect').value);
+      const st = studentsCache.find(x => x.id === id);
+      document.getElementById('previewStudentName').textContent = st
+        ? `${st.full_name || ''} — ${st.level || ''} (${st.group_name || ''})`
+        : '-';
+      const vals = [
+        Number(document.getElementById('skGrammar').value) || 0,
+        Number(document.getElementById('skListening').value) || 0,
+        Number(document.getElementById('skReading').value) || 0,
+        Number(document.getElementById('skVocabulary').value) || 0,
+        Number(document.getElementById('skWriting').value) || 0,
+        Number(document.getElementById('skSpeaking').value) || 0
+      ];
+      const avg = Math.round(vals.reduce((a, b) => a + b, 0) / 6);
+      document.getElementById('previewAvgScore').textContent = avg + '%';
+      document.getElementById('previewStatusTag').textContent =
+        avg >= 85 ? 'Excellent' : avg >= 65 ? 'Strong' : 'Moderate';
+    }
+
+    document.querySelectorAll('.skill-input').forEach(inp => inp.addEventListener('input', updateLiveSkillPreview));
+
+    function fillSkillsInputs() {
+      const id = Number(document.getElementById('skStudentSelect').value);
+      const st = studentsCache.find(x => x.id === id);
+      if (!st) return;
+      document.getElementById('skGrammar').value = st.grammar ?? 0;
+      document.getElementById('skListening').value = st.listening ?? 0;
+      document.getElementById('skReading').value = st.reading ?? 0;
+      document.getElementById('skVocabulary').value = st.vocabulary ?? 0;
+      document.getElementById('skWriting').value = st.writing ?? 0;
+      document.getElementById('skSpeaking').value = st.speaking ?? 0;
+      updateLiveSkillPreview();
+    }
+
+    document.getElementById('skStudentSelect').addEventListener('change', fillSkillsInputs);
+
+    function selectStudentForSkills(studentId) {
+      document.getElementById('skStudentSelect').value = String(studentId);
+      fillSkillsInputs();
+      switchTab('skillsTab');
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function gradeSubmission(subId, btnEl) {
+      const grade = Number(document.getElementById(`gradeInp_${subId}`).value);
+      const teacher_feedback = document.getElementById(`fbInp_${subId}`).value;
+      if (Number.isNaN(grade) || grade < 0 || grade > 100) {
+        return showToast('Baho 0 dan 100 gacha bo‘lishi kerak!');
+      }
+      if (btnEl) btnEl.disabled = true;
+      try {
+        await api(`/api/teacher/submissions/${subId}/grade`, 'PUT', { grade, teacher_feedback });
+        showToast('Vazifa baholandi!');
+        await loadTeacherData();
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        if (btnEl) btnEl.disabled = false;
+      }
+    }
+
+    async function loadSkillHistory() {
+      const tbody = document.getElementById('skillHistoryBody');
+      if (!tbody) return;
+      try {
+        let rows = [];
+        try {
+          rows = await api('/api/teacher/skill-evaluations');
+        } catch (_) {
+          rows = await api('/api/admin/skill-evaluations');
+        }
+        tbody.innerHTML = (rows || []).map(ev => `
+          <tr>
+            <td>${escapeHtml(ev.created_at || '-')}</td>
+            <td><b>${escapeHtml(ev.full_name || '-')}</b></td>
+            <td>${ev.grammar ?? 0}%</td>
+            <td>${ev.listening ?? 0}%</td>
+            <td>${ev.reading ?? 0}%</td>
+            <td>${ev.vocabulary ?? 0}%</td>
+            <td>${ev.writing ?? 0}%</td>
+            <td>${ev.speaking ?? 0}%</td>
+            <td>${escapeHtml(ev.created_by || '-')}</td>
+          </tr>
+        `).join('') || '<tr><td colspan="9">Hali baholar tarixi yo‘q</td></tr>';
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="9">Baholar tarixini yuklashda xatolik</td></tr>';
+      }
+    }
+
+    async function loadTeacherData() {
+      const prevSelectedId = document.getElementById('skStudentSelect').value;
+      const prevGroupFilter = document.getElementById('attGroupFilter').value;
+
+      try {
+        const dash = await api('/api/teacher/dashboard');
+        const tName = dash.teacher?.full_name || localStorage.getItem('full_name') || 'O‘qituvchi';
+        document.getElementById('teacherNameChip').textContent = tName;
+        document.getElementById('heroTeacherName').textContent = tName;
+
+        studentsCache = Array.isArray(dash.students) ? dash.students : [];
+        studentsCache.forEach(s => {
+          if (!attStatusMap.has(s.id)) attStatusMap.set(s.id, 'present');
+        });
+
+        const avgCenter = studentsCache.length
+          ? Math.round(studentsCache.reduce((a, b) => a + Number(b.avg_score || 0), 0) / studentsCache.length)
+          : 0;
+        document.getElementById('heroStudentsCount').textContent = studentsCache.length;
+        document.getElementById('heroAvgScore').textContent = avgCenter + '%';
+        document.getElementById('ratingAvgText').textContent = `${avgCenter} / 100`;
+        document.getElementById('ratingSummaryNote').textContent =
+          `Darsliklar: ${(dash.lessons || []).length} • Vazifalar: ${(dash.assignments || []).length}`;
+
+        const groups = [...new Set(studentsCache.map(s => s.group_name).filter(Boolean))];
+        const groupSel = document.getElementById('attGroupFilter');
+        groupSel.innerHTML = '<option value="ALL">Barcha guruhlar</option>' +
+          groups.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+        if (prevGroupFilter && [...groupSel.options].some(o => o.value === prevGroupFilter)) {
+          groupSel.value = prevGroupFilter;
+        }
+        renderBulkAttendanceTable();
+
+        document.getElementById('skStudentSelect').innerHTML = studentsCache
+          .map(s => `<option value="${s.id}">${escapeHtml(s.full_name || '-')} (${escapeHtml(s.level || '-')})</option>`)
+          .join('');
+        if (prevSelectedId && studentsCache.some(s => String(s.id) === String(prevSelectedId))) {
+          document.getElementById('skStudentSelect').value = prevSelectedId;
+        }
+        fillSkillsInputs();
+
+        const skillsBody = document.getElementById('skillsTableBody');
+        skillsBody.innerHTML = studentsCache.map((s, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>
+              <span class="st-cell">
+                <img src="${escapeHtml(getAvatarSrc(s))}" alt="" class="st-avatar" onerror="this.src='/logo.jpg'" />
+                <b>${escapeHtml(s.full_name || '-')}</b>
+              </span>
+            </td>
+            <td>${escapeHtml(s.level || '-')}</td>
+            <td>${s.grammar || 0}%</td>
+            <td>${s.listening || 0}%</td>
+            <td>${s.reading || 0}%</td>
+            <td>${s.vocabulary || 0}%</td>
+            <td>${s.writing || 0}%</td>
+            <td>${s.speaking || 0}%</td>
+            <td><b>${s.avg_score || 0}%</b></td>
+            <td><button type="button" class="btn-select" data-select-student="${s.id}">Baholash</button></td>
+          </tr>
+        `).join('') || '<tr><td colspan="11">O‘quvchilar yo‘q</td></tr>';
+
+        skillsBody.querySelectorAll('[data-select-student]').forEach(btn => {
+          btn.addEventListener('click', () => selectStudentForSkills(Number(btn.getAttribute('data-select-student'))));
+        });
+
+        document.getElementById('lessonsBody').innerHTML = (dash.lessons || []).map(l => {
+          const safeUrl = sanitizeUrl(l.material_url);
+          const linkHtml = safeUrl
+            ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color:#60a5fa;">${escapeHtml(l.file_name || safeUrl)}</a>`
+            : escapeHtml(l.file_name || l.material_url || '-');
+          return `
+            <tr>
+              <td><b>${escapeHtml(l.title)}</b></td>
+              <td>${escapeHtml(l.level)}</td>
+              <td>${linkHtml}</td>
+              <td>${escapeHtml(l.description || '-')}</td>
+            </tr>
+          `;
+        }).join('') || '<tr><td colspan="4">Darsliklar yo‘q</td></tr>';
+
+        document.getElementById('submissionsBody').innerHTML = (dash.submissions || []).map(sub => {
+          const safeUrl = sanitizeUrl(sub.answer_url);
+          return `
+            <tr>
+              <td><b>${escapeHtml(sub.full_name)}</b></td>
+              <td>${escapeHtml(sub.assignment_title)}</td>
+              <td>${escapeHtml(sub.answer_text || '-')}</td>
+              <td>${safeUrl ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color:#60a5fa;">Havola</a>` : '-'}</td>
+              <td><input type="number" id="gradeInp_${sub.id}" value="${sub.grade ?? ''}" min="0" max="100" style="width:76px; padding:6px;" /></td>
+              <td><input type="text" id="fbInp_${sub.id}" value="${escapeHtml(sub.teacher_feedback || '')}" style="width:150px; padding:6px;" /></td>
+              <td><button type="button" class="btn-primary" style="padding:6px 12px; font-size:12px;" onclick="gradeSubmission(${sub.id}, this)">Saqlash</button></td>
+            </tr>
+          `;
+        }).join('') || '<tr><td colspan="7">Javoblar yo‘q</td></tr>';
+      } catch (err) {
+        showToast(err.message);
+      }
+
+      try {
+        const attRows = await api('/api/teacher/attendance');
+        document.getElementById('attHistoryBody').innerHTML = (attRows || []).map(a => `
+          <tr>
+            <td>${escapeHtml(a.lesson_date)}</td>
+            <td><b>${escapeHtml(a.full_name)}</b></td>
+            <td>${escapeHtml(a.group_name)}</td>
+            <td>${escapeHtml(a.status)}</td>
+          </tr>
+        `).join('') || '<tr><td colspan="4">Davomat yozuvlari yo‘q</td></tr>';
+      } catch (err) {
+        document.getElementById('attHistoryBody').innerHTML = '<tr><td colspan="4">Davomat tarixini yuklashda xatolik</td></tr>';
+      }
+
+      await loadSkillHistory();
+    }
+
+    document.getElementById('saveBulkAttBtn').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      const lesson_date = document.getElementById('bulkAttDate').value;
+      if (!lesson_date) return showToast('Dars sanasini tanlang!');
+      const records = Array.from(document.querySelectorAll('.bulk-att-select')).map(sel => ({
+        student_id: Number(sel.getAttribute('data-student-id')),
+        status: sel.value
+      }));
+      btn.disabled = true;
+      try {
+        await api('/api/teacher/attendance/bulk', 'POST', { lesson_date, records });
+        showToast('Davomat saqlandi!');
+        await loadTeacherData();
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('lessonForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      try {
+        const fileInput = document.getElementById('lesFile');
+        let file_base64 = null, file_name = null;
+        if (fileInput.files[0]) {
+          file_base64 = await fileToBase64(fileInput.files[0]);
+          file_name = fileInput.files[0].name;
+        }
+        await api('/api/teacher/lessons', 'POST', {
+          title: document.getElementById('lesTitle').value,
+          level: document.getElementById('lesLevel').value,
+          material_url: document.getElementById('lesUrl').value,
+          description: document.getElementById('lesDesc').value,
+          file_base64,
+          file_name
+        });
+        e.target.reset();
+        showToast('Darslik yuklandi!');
+        await loadTeacherData();
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('skillsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
+      const id = document.getElementById('skStudentSelect').value;
+      btn.disabled = true;
+      try {
+        await api(`/api/teacher/skills/${id}`, 'PUT', {
+          grammar: Number(document.getElementById('skGrammar').value),
+          listening: Number(document.getElementById('skListening').value),
+          reading: Number(document.getElementById('skReading').value),
+          vocabulary: Number(document.getElementById('skVocabulary').value),
+          writing: Number(document.getElementById('skWriting').value),
+          speaking: Number(document.getElementById('skSpeaking').value)
+        });
+        showToast('Baho saqlandi!');
+        await loadTeacherData();
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('assignmentForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
+      const chosenLevel = document.getElementById('asLevel').value;
+      btn.disabled = true;
+      try {
+        await api('/api/teacher/assignments', 'POST', {
+          title: document.getElementById('asTitle').value,
+          level: chosenLevel,
+          due_date: document.getElementById('asDue').value,
+          description: document.getElementById('asDesc').value
+        });
+        e.target.reset();
+        document.getElementById('asLevel').value = chosenLevel;
+        showToast('Vazifa yaratildi!');
+        await loadTeacherData();
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReducedMotion) {
+      (function initNySnow() {
+        const canvas = document.getElementById('nySnowCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let W = canvas.width = window.innerWidth;
+        let H = canvas.height = window.innerHeight;
+        window.addEventListener('resize', () => {
+          W = canvas.width = window.innerWidth;
+          H = canvas.height = window.innerHeight;
+        });
+        const flakes = Array.from({ length: 26 }, () => ({
+          x: Math.random() * W, y: Math.random() * H,
+          r: 1.3 + Math.random() * 1.9, vy: 0.5 + Math.random() * 0.8,
+          vx: -0.25 + Math.random() * 0.5, phase: Math.random() * Math.PI * 2
+        }));
+        function drawSnow() {
+          ctx.clearRect(0, 0, W, H);
+          for (const f of flakes) {
+            f.phase += 0.03; f.x += f.vx + Math.sin(f.phase) * 0.2; f.y += f.vy;
+            if (f.y > H + 10) { f.y = -10; f.x = Math.random() * W; }
+            if (f.x > W + 10) f.x = -10;
+            if (f.x < -10) f.x = W + 10;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 245, 180, ${0.4 + 0.3 * Math.sin(f.phase)})`;
+            ctx.fill();
+          }
+          requestAnimationFrame(drawSnow);
+        }
+        drawSnow();
+      })();
+    }
+
+    loadTeacherData();
+  </script>
+</body>
+</html>
