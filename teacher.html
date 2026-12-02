@@ -622,7 +622,6 @@
       box-shadow: 0 14px 34px rgba(8, 16, 38, 0.22), 0 0 18px rgba(255, 215, 0, 0.22);
     }
 
-    /* ===== 24 SOATLIK KUNLIK KPI ZADANIYALAR ===== */
     .kpi-tasks-card {
       background: linear-gradient(180deg, #0b132b 0%, #132247 100%) !important;
       color: #f8fafc !important;
@@ -1277,7 +1276,7 @@
           <div class="kpi-tasks-header">
             <div>
               <h2 style="color:#ffffff;">🎯 24 soatlik ustoz KPI vazifalari</h2>
-              <div class="kpi-tasks-sub">Galochka qo‘ying — ballar avtomatik qo‘shiladi. Har 24 soatda yangilanadi.</div>
+              <div class="kpi-tasks-sub">Galochka qo‘ying — ballar bazada saqlanadi va Admin panelda ko‘rinadi. Har 24 soatda yangilanadi.</div>
             </div>
             <div class="kpi-timer-badges">
               <span class="kpi-countdown-pill" id="kpiResetTimer">⏳ Yangilanishgacha: 24:00:00</span>
@@ -1288,17 +1287,17 @@
           <div class="kpi-task-list" id="kpiTaskList"></div>
         </div>
 
-        <!-- USTOZLARNING O'ZIGA KO'RINADIGAN KPI FAOLLIK / REYTING JADVALI -->
+        <!-- USTOZNING O'ZIGA KO'RINADIGAN KPI FAOLLIK / REYTING JADVALI -->
         <div class="card">
-          <div class="ny-section-ribbon">🏅 Ustozlar jamoasi KPI faolligi</div>
+          <div class="ny-section-ribbon">🏅 Ustoz KPI faollik ko‘rsatkichi</div>
           <div class="card-header-flex">
-            <h2>Qaysi ustoz qanchalik faol borayotgani (24 soatlik)</h2>
+            <h2>Bugungi 24 soatlik KPI holatim</h2>
             <button type="button" class="btn-primary" style="padding:8px 14px; font-size:12px;" onclick="loadTeacherKpiFromServer()">Yangilash</button>
           </div>
           <table>
             <thead>
               <tr>
-                <th>#</th>
+                <th>Sana (24 soat)</th>
                 <th>Ustoz</th>
                 <th>Bajarilgan vazifalar</th>
                 <th>KPI ball</th>
@@ -1907,52 +1906,50 @@
     let generalSchedulesCache = [];
     let attendanceHistoryCache = [];
     let skillEvalsCache = [];
-    let teacherKpiLeaderboardCache = [];
 
-    // ===== 24 SOATLIK KPI ZADANIYALAR TIZIMI =====
+    // ===== 24 SOATLIK KPI ZADANIYALAR TIZIMI (SERVER + 24H TAYMER) =====
     const DEFAULT_KPI_TASKS = [
-      { id: 'group_perf', title: 'Guruh o‘zlashtirish ko‘rsatkichi', desc: 'Kunlik yutuq • Dars natijalarini tahlil qilish', points: 15 },
-      { id: 'student_act', title: 'O‘quvchilar faolligi', desc: 'Kunlik yutuq • Darsda savol-javob va ishtirok', points: 10 },
-      { id: 'lesson_plan', title: 'Dars rejasining bajarilishi', desc: 'Kunlik yutuq • Mavzu va materiallarni o‘z vaqtida o‘tish', points: 15 },
-      { id: 'student_reward', title: 'O‘quvchilarni rag‘batlantirish', desc: 'Kunlik yutuq • Faol o‘quvchilarga ball va motivatsiya berish', points: 15 },
-      { id: 'contest_wins', title: 'Tanlov va bellashuvlar', desc: 'Kunlik yutuq • Mini-quiz yoki speaking battle o‘tkazish', points: 10 },
-      { id: 'top10_students', title: 'TOP-10 o‘quvchilar bilan ishlash', desc: 'Kunlik yutuq • Reyting yetakchilari va o‘sish nazorati', points: 10 },
-      { id: 'group_att', title: 'Guruh davomati nazorati', desc: 'Kunlik yutuq • Davomatni o‘z vaqtida belgilash', points: 10 },
-      { id: 'mock_test', title: 'MOCK TEST / Skill baholash', desc: 'Kunlik yutuq • Ko‘nikma va test ballarini kiritish', points: 15 }
+      { key: 'group_progress', title: "Guruh o'zlashtirish ko'rsatkichi", desc: 'Kunlik yutuq • Dars natijalarini tahlil qilish', points: 15 },
+      { key: 'student_activity', title: "O'quvchilar faolligi", desc: 'Kunlik yutuq • Darsda savol-javob va ishtirok', points: 10 },
+      { key: 'lesson_plan', title: 'Dars rejasining bajarilishi', desc: 'Kunlik yutuq • Mavzu va materiallarni o‘z vaqtida o‘tish', points: 15 },
+      { key: 'student_motivation', title: "O'quvchilarni rag'batlantirish", desc: 'Kunlik yutuq • Faol o‘quvchilarga ball va motivatsiya berish', points: 15 },
+      { key: 'contests', title: 'Tanlov va bellashuvlar', desc: 'Kunlik yutuq • Mini-quiz yoki speaking battle o‘tkazish', points: 10 },
+      { key: 'top10_work', title: "TOP-10 o'quvchilar bilan ishlash", desc: 'Kunlik yutuq • Reyting yetakchilari va o‘sish nazorati', points: 10 },
+      { key: 'attendance_control', title: 'Guruh davomati nazorati', desc: 'Kunlik yutuq • Davomatni o‘z vaqtida belgilash', points: 10 },
+      { key: 'mock_skill_eval', title: 'MOCK TEST / Skill baholash', desc: 'Kunlik yutuq • Ko‘nikma va test ballarini kiritish', points: 15 }
     ];
-    const KPI_CYCLE_MS = 24 * 60 * 60 * 1000;
 
-    function getKpiStorageKey() {
-      const userKey = localStorage.getItem('username') || 'teacher';
-      return `empower_kpi_24h_${userKey}`;
-    }
+    let kpiStateCache = {
+      day_key: '',
+      completed_keys: [],
+      points_earned: 0,
+      max_points: 100
+    };
+    let isTogglingKpi = false;
 
-    function getKpiState() {
-      const storageKey = getKpiStorageKey();
-      let state = null;
-      try {
-        state = JSON.parse(localStorage.getItem(storageKey));
-      } catch (_) {}
-
-      const now = Date.now();
-      if (!state || !state.expiresAt || now >= Number(state.expiresAt)) {
-        state = {
-          startedAt: now,
-          expiresAt: now + KPI_CYCLE_MS,
-          completedIds: []
-        };
-        localStorage.setItem(storageKey, JSON.stringify(state));
-      }
-      return { state, storageKey };
+    function getNext24hResetMs() {
+      const now = new Date();
+      const tashkentNow = new Date(now.getTime() + 5 * 3600 * 1000);
+      const nextMidnightTashkent = new Date(Date.UTC(
+        tashkentNow.getUTCFullYear(),
+        tashkentNow.getUTCMonth(),
+        tashkentNow.getUTCDate() + 1,
+        0, 0, 0, 0
+      ));
+      const nextResetRealMs = nextMidnightTashkent.getTime() - 5 * 3600 * 1000;
+      return Math.max(0, nextResetRealMs - Date.now());
     }
 
     function renderKpiTasks() {
       const listEl = document.getElementById('kpiTaskList');
-      const { state } = getKpiState();
-      const maxPoints = DEFAULT_KPI_TASKS.reduce((s, t) => s + t.points, 0);
-      const earnedPoints = DEFAULT_KPI_TASKS
-        .filter(t => state.completedIds.includes(t.id))
-        .reduce((s, t) => s + t.points, 0);
+      const completedKeys = Array.isArray(kpiStateCache.completed_keys) ? kpiStateCache.completed_keys : [];
+      const maxPoints = Number(kpiStateCache.max_points) || 100;
+      const earnedPoints = Math.min(
+        maxPoints,
+        DEFAULT_KPI_TASKS
+          .filter(t => completedKeys.includes(t.key))
+          .reduce((s, t) => s + t.points, 0)
+      );
 
       const badgeEl = document.getElementById('kpiDailyPointsBadge');
       if (badgeEl) badgeEl.textContent = `⭐ Bugun: ${earnedPoints} / ${maxPoints} ball`;
@@ -1962,9 +1959,9 @@
 
       if (!listEl) return;
       listEl.innerHTML = DEFAULT_KPI_TASKS.map(t => {
-        const isDone = state.completedIds.includes(t.id);
+        const isDone = completedKeys.includes(t.key);
         return `
-          <div class="kpi-task-item ${isDone ? 'completed' : ''}" onclick="toggleKpiTask('${t.id}')">
+          <div class="kpi-task-item ${isDone ? 'completed' : ''}" onclick="toggleKpiTask('${t.key}')">
             <div class="kpi-task-left">
               <span class="kpi-check-circle">${isDone ? '✓' : ''}</span>
               <div>
@@ -1978,120 +1975,105 @@
       }).join('');
     }
 
-    function renderTeacherKpiLeaderboard() {
+    function renderTeacherKpiSummaryRow() {
       const tbody = document.getElementById('teacherKpiLeaderboardBody');
       if (!tbody) return;
-      const myUsername = localStorage.getItem('username') || '';
-      const myName = document.getElementById('teacherHeaderName')?.textContent || 'Siz';
-      const maxPoints = DEFAULT_KPI_TASKS.reduce((s, t) => s + t.points, 0);
-      const { state } = getKpiState();
-      const myEarned = DEFAULT_KPI_TASKS
-        .filter(t => state.completedIds.includes(t.id))
-        .reduce((s, t) => s + t.points, 0);
+      const myName = document.getElementById('teacherHeaderName')?.textContent || 'Ustoz';
+      const avatarSrc = document.getElementById('teacherHeaderAvatar')?.src || '/logo.jpg';
+      const completedKeys = Array.isArray(kpiStateCache.completed_keys) ? kpiStateCache.completed_keys : [];
+      const maxPoints = Number(kpiStateCache.max_points) || 100;
+      const pts = Math.min(
+        maxPoints,
+        DEFAULT_KPI_TASKS
+          .filter(t => completedKeys.includes(t.key))
+          .reduce((s, t) => s + t.points, 0)
+      );
 
-      let list = Array.isArray(teacherKpiLeaderboardCache) ? [...teacherKpiLeaderboardCache] : [];
-      if (list.length === 0) {
-        list = [{
-          full_name: myName,
-          username: myUsername,
-          photo_url: document.getElementById('teacherHeaderAvatar')?.src || '/logo.jpg',
-          completed_count: state.completedIds.length,
-          total_tasks: DEFAULT_KPI_TASKS.length,
-          daily_points: myEarned
-        }];
-      }
+      const badge = pts >= 70
+        ? '<span class="badge-ok">Juda faol</span>'
+        : pts > 0
+          ? '<span class="badge-warn">Faol</span>'
+          : '<span class="badge-low">Boshlanmagan</span>';
 
-      tbody.innerHTML = list.map((row, idx) => {
-        const isMe = row.username && myUsername && row.username === myUsername;
-        const pts = Number(row.daily_points) || 0;
-        const badge = pts >= 70
-          ? '<span class="badge-ok">Juda faol</span>'
-          : pts > 0
-            ? '<span class="badge-warn">Faol</span>'
-            : '<span class="badge-low">Boshlanmagan</span>';
-
-        return `
-          <tr style="${isMe ? 'background: rgba(59, 130, 246, 0.14);' : ''}">
-            <td><b>#${idx + 1}</b></td>
-            <td>
-              <span class="st-name-cell">
-                <img src="${escapeHtml(getPhotoSrc(row))}" alt="" class="st-avatar" onerror="this.src='/logo.jpg'" />
-                <b>${escapeHtml(row.full_name || 'Ustoz')}</b> ${isMe ? '<span class="badge-ok">Siz</span>' : ''}
-              </span>
-            </td>
-            <td><b>${row.completed_count ?? 0} / ${row.total_tasks ?? DEFAULT_KPI_TASKS.length}</b> ta</td>
-            <td><b>${pts} / ${maxPoints}</b> ball</td>
-            <td>${badge}</td>
-          </tr>
-        `;
-      }).join('');
+      tbody.innerHTML = `
+        <tr style="background: rgba(59, 130, 246, 0.14);">
+          <td><b>${escapeHtml(kpiStateCache.day_key || 'Bugun')}</b></td>
+          <td>
+            <span class="st-name-cell">
+              <img src="${escapeHtml(avatarSrc)}" alt="" class="st-avatar" onerror="this.src='/logo.jpg'" />
+              <b>${escapeHtml(myName)}</b>
+            </span>
+          </td>
+          <td><b>${completedKeys.length} / ${DEFAULT_KPI_TASKS.length}</b> ta</td>
+          <td><b>${pts} / ${maxPoints}</b> ball</td>
+          <td>${badge}</td>
+        </tr>
+      `;
     }
 
     async function loadTeacherKpiFromServer() {
       try {
-        const data = await api('/api/teacher/kpi-tasks');
-        if (data && data.me) {
-          const storageKey = getKpiStorageKey();
-          const now = Date.now();
-          const serverExp = Number(data.me.expires_at) || (now + KPI_CYCLE_MS);
-          localStorage.setItem(storageKey, JSON.stringify({
-            startedAt: serverExp - KPI_CYCLE_MS,
-            expiresAt: serverExp,
-            completedIds: Array.isArray(data.me.completed_ids) ? data.me.completed_ids : []
-          }));
-        }
-        if (Array.isArray(data.leaderboard)) {
-          teacherKpiLeaderboardCache = data.leaderboard;
-        }
-      } catch (_) {
-        // Server endpoint hali qo'shilmagan bo'lsa localStorage bilan ishlayveradi
+        const data = await api('/api/teacher/kpi');
+        kpiStateCache = {
+          day_key: data.day_key || '',
+          completed_keys: Array.isArray(data.completed_keys) ? data.completed_keys : [],
+          points_earned: Number(data.points_earned) || 0,
+          max_points: Number(data.max_points) || 100
+        };
+      } catch (err) {
+        console.warn('KPI load error:', err.message);
       }
       renderKpiTasks();
-      renderTeacherKpiLeaderboard();
+      renderTeacherKpiSummaryRow();
     }
 
-    async function toggleKpiTask(taskId) {
-      const { state, storageKey } = getKpiState();
-      const idx = state.completedIds.indexOf(taskId);
-      const task = DEFAULT_KPI_TASKS.find(t => t.id === taskId);
+    async function toggleKpiTask(taskKey) {
+      if (isTogglingKpi) return;
+      isTogglingKpi = true;
+      const task = DEFAULT_KPI_TASKS.find(t => t.key === taskKey);
+      const prevKeys = [...(kpiStateCache.completed_keys || [])];
+      const exists = prevKeys.includes(taskKey);
+      const nextKeys = exists ? prevKeys.filter(k => k !== taskKey) : [...prevKeys, taskKey];
 
-      if (idx === -1) {
-        state.completedIds.push(taskId);
-        if (task) showToast(`+${task.points} KPI ball qo‘shildi! 🎉`);
-      } else {
-        state.completedIds.splice(idx, 1);
-        if (task) showToast(`-${task.points} KPI ball bekor qilindi`);
-      }
-
-      localStorage.setItem(storageKey, JSON.stringify(state));
+      // Optimistic UI
+      kpiStateCache = {
+        ...kpiStateCache,
+        completed_keys: nextKeys,
+        points_earned: Math.min(100, DEFAULT_KPI_TASKS.filter(t => nextKeys.includes(t.key)).reduce((s, t) => s + t.points, 0))
+      };
       renderKpiTasks();
-      renderTeacherKpiLeaderboard();
-
-      const totalEarned = DEFAULT_KPI_TASKS
-        .filter(t => state.completedIds.includes(t.id))
-        .reduce((sum, t) => sum + t.points, 0);
+      renderTeacherKpiSummaryRow();
 
       try {
-        await api('/api/teacher/kpi-tasks/sync', 'POST', {
-          completedIds: state.completedIds,
-          totalPoints: totalEarned,
-          expiresAt: state.expiresAt
+        const res = await api('/api/teacher/kpi/toggle', 'POST', {
+          task_key: taskKey,
+          completed: !exists
         });
-        await loadTeacherKpiFromServer();
-      } catch (_) {}
+        kpiStateCache = {
+          day_key: res.day_key || kpiStateCache.day_key,
+          completed_keys: Array.isArray(res.completed_keys) ? res.completed_keys : nextKeys,
+          points_earned: Number(res.points_earned) || 0,
+          max_points: Number(res.max_points) || 100
+        };
+        renderKpiTasks();
+        renderTeacherKpiSummaryRow();
+        if (task) {
+          showToast(!exists ? `+${task.points} KPI ball saqlandi! 🎉` : `-${task.points} KPI ball olib tashlandi`);
+        }
+      } catch (err) {
+        kpiStateCache.completed_keys = prevKeys;
+        renderKpiTasks();
+        renderTeacherKpiSummaryRow();
+        showToast(err.message || 'KPI saqlashda xatolik');
+      } finally {
+        isTogglingKpi = false;
+      }
     }
 
     function updateKpiCountdown() {
       const timerEl = document.getElementById('kpiResetTimer');
       if (!timerEl) return;
-
-      const { state } = getKpiState();
-      const diff = Math.max(0, Number(state.expiresAt) - Date.now());
-      if (diff === 0) {
-        getKpiState();
-        renderKpiTasks();
-        renderTeacherKpiLeaderboard();
-      }
+      const diff = getNext24hResetMs();
       const hrs = String(Math.floor(diff / 3600000)).padStart(2, '0');
       const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
       const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
@@ -2099,7 +2081,7 @@
     }
 
     renderKpiTasks();
-    renderTeacherKpiLeaderboard();
+    renderTeacherKpiSummaryRow();
     updateKpiCountdown();
     setInterval(updateKpiCountdown, 1000);
 
@@ -2555,6 +2537,17 @@
         if (avatarEl) avatarEl.src = getPhotoSrc(tch);
         document.getElementById('settingsTeacherInfo').textContent =
           `${displayName} • Login: ${tch.username || '-'} • Tel: ${tch.phone || '-'}`;
+
+        if (data.kpi) {
+          kpiStateCache = {
+            day_key: data.kpi.day_key || '',
+            completed_keys: Array.isArray(data.kpi.completed_keys) ? data.kpi.completed_keys : [],
+            points_earned: Number(data.kpi.points_earned) || 0,
+            max_points: Number(data.kpi.max_points) || 100
+          };
+          renderKpiTasks();
+          renderTeacherKpiSummaryRow();
+        }
 
         studentsCache = Array.isArray(data.students) ? data.students : [];
         groupsSummaryCache = Array.isArray(data.groupsSummary) ? data.groupsSummary : [];
