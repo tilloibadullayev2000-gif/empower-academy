@@ -51,6 +51,22 @@ const ACADEMY_LEVELS = [
 const DEFAULT_LEVEL = 'Starter';
 const DEFAULT_GROUP_CODE = '1001';
 
+const DAILY_KPI_TASKS = [
+  { key: 'group_progress', title: "Guruh o'zlashtirish ko'rsatkichi", points: 15 },
+  { key: 'student_activity', title: "O'quvchilar faolligi", points: 10 },
+  { key: 'lesson_plan', title: 'Dars rejasining bajarilishi', points: 15 },
+  { key: 'student_motivation', title: "O'quvchilarni rag'batlantirish", points: 15 },
+  { key: 'contests', title: 'Tanlov va bellashuvlar', points: 10 },
+  { key: 'top10_work', title: "TOP-10 o'quvchilar bilan ishlash", points: 10 },
+  { key: 'attendance_control', title: 'Guruh davomati nazorati', points: 10 },
+  { key: 'mock_skill_eval', title: 'MOCK TEST / Skill baholash', points: 15 }
+];
+
+function todayKeyTashkent() {
+  const d = new Date(Date.now() + 5 * 3600 * 1000);
+  return d.toISOString().slice(0, 10);
+}
+
 function normalizeLevel(val) {
   if (!val) return DEFAULT_LEVEL;
   const raw = String(val).trim();
@@ -387,6 +403,18 @@ async function initDb() {
       room_name TEXT DEFAULT '',
       note TEXT DEFAULT '',
       created_at TEXT
+    )
+  `);
+
+  await dbRun(`
+    CREATE TABLE IF NOT EXISTS teacher_kpi_daily (
+      id SERIAL PRIMARY KEY,
+      teacher_id INTEGER NOT NULL,
+      day_key TEXT NOT NULL,
+      completed_keys TEXT NOT NULL DEFAULT '[]',
+      points_earned INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT,
+      UNIQUE(teacher_id, day_key)
     )
   `);
 
@@ -749,7 +777,8 @@ app.post('/api/login', async (req, res) => {
 app.get('/api/admin/teachers', authMiddleware, adminOnly, async (req, res) => {
   try {
     await ensureUserExtraColumns();
-    const [teachers, schedules, students, evaluations, gradedMap] = await Promise.all([
+    const todayKey = todayKeyTashkent();
+    const [teachers, schedules, students, evaluations, gradedMap, kpiRows] = await Promise.all([
       dbAll(
         `SELECT id, full_name, username, phone, photo_url
          FROM users WHERE role = 'teacher' ORDER BY id DESC`
@@ -760,8 +789,13 @@ app.get('/api/admin/teachers', authMiddleware, adminOnly, async (req, res) => {
          FROM users WHERE role = 'student'`
       ),
       dbAll(`SELECT created_by, grammar, listening, reading, vocabulary, writing, speaking FROM skill_evaluations`),
-      getGradedSubmissionsByStudentMap()
+      getGradedSubmissionsByStudentMap(),
+      dbAll(`SELECT teacher_id, points_earned FROM teacher_kpi_daily WHERE day_key = ?`, [todayKey])
     ]);
+
+    const kpiMap = new Map(
+      kpiRows.map((r) => [Number(r.teacher_id), Math.min(100, Math.max(0, Number(r.points_earned) || 0))])
+    );
 
     const enrichedStudents = students.map((s) => {
       const scoreInfo = calcStudentOverallScore(s, gradedMap.get(s.id) || []);
@@ -800,14 +834,20 @@ app.get('/api/admin/teachers', authMiddleware, adminOnly, async (req, res) => {
           )
         : null;
 
-      let teacherScore = 0;
+      const kpiPoints = kpiMap.get(Number(t.id)) || 0;
+
+      let baseScore = 0;
       if (studentsAvgScore !== null && evalAvgScore !== null) {
-        teacherScore = Math.round(studentsAvgScore * 0.7 + evalAvgScore * 0.3);
+        baseScore = Math.round(studentsAvgScore * 0.7 + evalAvgScore * 0.3);
       } else if (studentsAvgScore !== null) {
-        teacherScore = studentsAvgScore;
+        baseScore = studentsAvgScore;
       } else if (evalAvgScore !== null) {
-        teacherScore = evalAvgScore;
+        baseScore = evalAvgScore;
       }
+
+      const teacherScore = baseScore > 0
+        ? Math.min(100, Math.round(baseScore * 0.7 + kpiPoints * 0.3))
+        : kpiPoints;
 
       return {
         ...t,
@@ -815,6 +855,8 @@ app.get('/api/admin/teachers', authMiddleware, adminOnly, async (req, res) => {
         students_count: myStudents.length,
         evaluations_count: myEvals.length,
         students_avg_score: studentsAvgScore ?? 0,
+        kpi_points: kpiPoints,
+        kpi_day_key: todayKey,
         avg_score: teacherScore
       };
     });
@@ -851,6 +893,7 @@ app.delete('/api/admin/teachers/:id', authMiddleware, adminOnly, async (req, res
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    await dbRun(`DELETE FROM teacher_kpi_daily WHERE teacher_id = ?`, [req.params.id], client);
     await dbRun(`DELETE FROM teacher_schedules WHERE teacher_id = ?`, [req.params.id], client);
     await dbRun(`DELETE FROM users WHERE id = ? AND role = 'teacher'`, [req.params.id], client);
     await client.query('COMMIT');
@@ -953,16 +996,127 @@ app.delete('/api/admin/teacher-schedules/:id', authMiddleware, adminOnly, async 
 });
 
 // ==========================================
-// O'QITUVCHI KABINETI API MARSHRUTLARI
+// O'QITUVCHI KABINETI API MARSHRUTLARI & 24 SOATLIK KPI
 // ==========================================
+
+app.get('/api/teacher/kpi', authMiddleware, teacherOrAdmin, async (req, res) => {
+  try {
+    const dayKey = todayKeyTashkent();
+    const row = await dbGet(
+      `SELECT completed_keys, points_earned, updated_at
+       FROM teacher_kpi_daily
+       WHERE teacher_id = ? AND day_key = ?`,
+      [req.user.id, dayKey]
+    );
+
+    let completed = [];
+    try {
+      completed = row ? JSON.parse(row.completed_keys || '[]') : [];
+    } catch (_) {
+      completed = [];
+    }
+
+    const validSet = new Set(DAILY_KPI_TASKS.map((t) => t.key));
+    const filteredCompleted = completed.filter((k) => validSet.has(k));
+    const earned = Math.min(
+      100,
+      DAILY_KPI_TASKS
+        .filter((t) => filteredCompleted.includes(t.key))
+        .reduce((sum, t) => sum + t.points, 0)
+    );
+
+    res.json({
+      day_key: dayKey,
+      max_points: 100,
+      points_earned: earned,
+      completed_keys: filteredCompleted,
+      tasks: DAILY_KPI_TASKS,
+      updated_at: row ? row.updated_at : null
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/teacher/kpi/toggle', authMiddleware, teacherOrAdmin, async (req, res) => {
+  try {
+    const { task_key, completed } = req.body || {};
+    const task = DAILY_KPI_TASKS.find((t) => t.key === task_key);
+    if (!task) {
+      return res.status(400).json({ error: 'Noto‘g‘ri KPI vazifa kaliti!' });
+    }
+
+    const dayKey = todayKeyTashkent();
+    const existing = await dbGet(
+      `SELECT completed_keys
+       FROM teacher_kpi_daily
+       WHERE teacher_id = ? AND day_key = ?`,
+      [req.user.id, dayKey]
+    );
+
+    let keys = [];
+    try {
+      keys = existing ? JSON.parse(existing.completed_keys || '[]') : [];
+    } catch (_) {
+      keys = [];
+    }
+
+    const set = new Set(keys);
+    const shouldCheck = completed !== undefined ? Boolean(completed) : !set.has(task_key);
+    if (shouldCheck) set.add(task_key);
+    else set.delete(task_key);
+
+    const nextKeys = Array.from(set);
+    const pointsEarned = Math.min(
+      100,
+      DAILY_KPI_TASKS
+        .filter((t) => nextKeys.includes(t.key))
+        .reduce((s, t) => s + t.points, 0)
+    );
+    const ts = nowFormatted();
+
+    await dbRun(
+      `INSERT INTO teacher_kpi_daily (teacher_id, day_key, completed_keys, points_earned, updated_at)
+       VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT (teacher_id, day_key)
+       DO UPDATE SET completed_keys = EXCLUDED.completed_keys,
+                     points_earned = EXCLUDED.points_earned,
+                     updated_at = EXCLUDED.updated_at`,
+      [req.user.id, dayKey, JSON.stringify(nextKeys), pointsEarned, ts]
+    );
+
+    res.json({
+      day_key: dayKey,
+      max_points: 100,
+      points_earned: pointsEarned,
+      completed_keys: nextKeys,
+      updated_at: ts
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
 app.get('/api/teacher/dashboard', authMiddleware, teacherOrAdmin, async (req, res) => {
   try {
     await ensureUserExtraColumns();
+    const dayKey = todayKeyTashkent();
     const teacher = await dbGet(
       `SELECT id, full_name, username, phone, photo_url FROM users WHERE id = ?`,
       [req.user.id]
     );
+    const kpiRow = await dbGet(
+      `SELECT completed_keys, points_earned, updated_at
+       FROM teacher_kpi_daily WHERE teacher_id = ? AND day_key = ?`,
+      [req.user.id, dayKey]
+    );
+    let completedKeys = [];
+    try {
+      completedKeys = kpiRow ? JSON.parse(kpiRow.completed_keys || '[]') : [];
+    } catch (_) {
+      completedKeys = [];
+    }
+
     const students = await dbAll(
       `SELECT id, full_name, username, level, group_name, photo_url,
               grammar, listening, reading, vocabulary, writing, speaking
@@ -1032,6 +1186,13 @@ app.get('/api/teacher/dashboard', authMiddleware, teacherOrAdmin, async (req, re
 
     res.json({
       teacher,
+      kpi: {
+        day_key: dayKey,
+        max_points: 100,
+        points_earned: Number(kpiRow ? kpiRow.points_earned : 0) || 0,
+        completed_keys: completedKeys,
+        tasks: DAILY_KPI_TASKS
+      },
       students: enrichedStudents,
       groupsSummary,
       lessons,
