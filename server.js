@@ -743,6 +743,169 @@ async function createAssignmentRecord(body) {
   );
 }
 
+// ==========================================
+// USTOZ KPI VAZIFASI HAQIQATDA BAJARILGANINI BAZADAN TEKSHIRISH
+// ==========================================
+async function verifyTeacherKpiTaskCompletion(user, taskKey, dayKey) {
+  if (user.role === 'admin') {
+    return { ok: true };
+  }
+
+  const teacher = await dbGet(
+    `SELECT id, full_name, username FROM users WHERE id = ?`,
+    [user.id]
+  );
+  if (!teacher) {
+    return { ok: false, reason: 'O‘qituvchi profili topilmadi!' };
+  }
+
+  const tFull = String(teacher.full_name || '').trim().toLowerCase();
+  const tUser = String(teacher.username || '').trim().toLowerCase();
+
+  // Ustozning biriktirilgan guruhlari
+  const mySchedules = await dbAll(
+    `SELECT group_name FROM teacher_schedules WHERE teacher_id = ?`,
+    [teacher.id]
+  );
+  const myGroupCodes = new Set();
+  mySchedules.forEach((sc) => {
+    parseGroupCodesList(sc.group_name).forEach((code) => myGroupCodes.add(code));
+  });
+
+  // Bugun olingan davomatlar
+  const todayAttendance = await dbAll(
+    `SELECT a.id, u.group_name
+     FROM attendance a
+     JOIN users u ON u.id = a.student_id
+     WHERE a.lesson_date = ?`,
+    [dayKey]
+  );
+  const myTodayAttendanceCount = myGroupCodes.size > 0
+    ? todayAttendance.filter((r) => parseGroupCodesList(r.group_name).some((c) => myGroupCodes.has(c))).length
+    : todayAttendance.length;
+
+  // Bugun ustoz qo'ygan skill baholari
+  const todayEvals = await dbAll(
+    `SELECT id, created_by FROM skill_evaluations WHERE SUBSTRING(created_at, 1, 10) = ?`,
+    [dayKey]
+  );
+  const myTodayEvalCount = todayEvals.filter((ev) => {
+    const by = String(ev.created_by || '').trim().toLowerCase();
+    return by && (by === tFull || by === tUser);
+  }).length;
+
+  // Bugun yuklangan darsliklar va berilgan vazifalar
+  const todayLessonsRow = await dbGet(
+    `SELECT COUNT(*) as cnt FROM lessons WHERE SUBSTRING(created_at, 1, 10) = ?`,
+    [dayKey]
+  );
+  const todayLessonsCount = Number(todayLessonsRow?.cnt || 0);
+
+  const todayAssignmentsRow = await dbGet(
+    `SELECT COUNT(*) as cnt FROM assignments WHERE SUBSTRING(created_at, 1, 10) = ?`,
+    [dayKey]
+  );
+  const todayAssignmentsCount = Number(todayAssignmentsRow?.cnt || 0);
+
+  // Baholangan uyga vazifalar soni
+  const gradedSubsRow = await dbGet(
+    `SELECT COUNT(*) as cnt FROM assignment_submissions WHERE grade IS NOT NULL`
+  );
+  const gradedSubsCount = Number(gradedSubsRow?.cnt || 0);
+
+  switch (taskKey) {
+    case 'attendance_control':
+      if (myTodayAttendanceCount === 0) {
+        return {
+          ok: false,
+          reason: 'Bugun hali davomat olinmagan! Avval "Davomat" bo‘limida bugungi davomatni saqlang.'
+        };
+      }
+      return { ok: true };
+
+    case 'mock_skill_eval':
+      if (myTodayEvalCount === 0) {
+        return {
+          ok: false,
+          reason: 'Bugun hali birorta o‘quvchiga ko‘nikma bahosi qo‘yilmagan! Avval "Ko‘nikmalar & Reyting" bo‘limida baho kiriting.'
+        };
+      }
+      return { ok: true };
+
+    case 'lesson_plan':
+      if (todayLessonsCount === 0 && todayAssignmentsCount === 0) {
+        return {
+          ok: false,
+          reason: 'Bugun hali darslik yuklanmagan yoki uyga vazifa yaratilmagan! Avval "Darsliklar" yoki "Vazifalar" bo‘limidan material qo‘shing.'
+        };
+      }
+      return { ok: true };
+
+    case 'student_motivation':
+      if (myTodayEvalCount === 0 && gradedSubsCount === 0) {
+        return {
+          ok: false,
+          reason: 'O‘quvchilarni rag‘batlantirish uchun avval uyga vazifa javobini baholang yoki ko‘nikma balli bering!'
+        };
+      }
+      return { ok: true };
+
+    case 'top10_work':
+      if (myTodayEvalCount === 0 && gradedSubsCount === 0) {
+        return {
+          ok: false,
+          reason: 'TOP-10 nazorati uchun avval o‘quvchi natijalarini baholang!'
+        };
+      }
+      return { ok: true };
+
+    case 'group_progress': {
+      const students = await dbAll(
+        `SELECT group_name, grammar, listening, reading, vocabulary, writing, speaking
+         FROM users WHERE role = 'student'`
+      );
+      const targetStudents = myGroupCodes.size > 0
+        ? students.filter((s) => parseGroupCodesList(s.group_name).some((c) => myGroupCodes.has(c)))
+        : students;
+
+      if (targetStudents.length === 0) {
+        return {
+          ok: false,
+          reason: 'Sizga biriktirilgan guruhda o‘quvchilar topilmadi!'
+        };
+      }
+      const avg = Math.round(
+        targetStudents.reduce((sum, s) => sum + calcSkillsAvg(s), 0) / targetStudents.length
+      );
+      if (avg < 50 && myTodayEvalCount === 0) {
+        return {
+          ok: false,
+          reason: `Guruh o‘rtacha ko‘rsatkichi ${avg}% (kamida 50% bo‘lishi yoki bugun baholash o‘tkazilgan bo‘lishi kerak).`
+        };
+      }
+      return { ok: true };
+    }
+
+    case 'student_activity':
+    case 'contests':
+      if (
+        myTodayAttendanceCount === 0 &&
+        myTodayEvalCount === 0 &&
+        todayLessonsCount === 0 &&
+        todayAssignmentsCount === 0
+      ) {
+        return {
+          ok: false,
+          reason: 'Bugun dars faolligi (davomat, baholash, darslik yoki vazifa) hali qayd etilmagan!'
+        };
+      }
+      return { ok: true };
+
+    default:
+      return { ok: false, reason: 'Noma’lum KPI vazifa!' };
+  }
+}
+
 app.get('/api/meta/levels', authMiddleware, async (req, res) => {
   res.json({ levels: ACADEMY_LEVELS });
 });
@@ -1063,8 +1226,19 @@ app.post('/api/teacher/kpi/toggle', authMiddleware, teacherOrAdmin, async (req, 
 
     const set = new Set(keys);
     const shouldCheck = completed !== undefined ? Boolean(completed) : !set.has(task_key);
-    if (shouldCheck) set.add(task_key);
-    else set.delete(task_key);
+
+    // Vazifani bajarilgan deb belgilashdan oldin bazadan real tekshirish
+    if (shouldCheck) {
+      const checkResult = await verifyTeacherKpiTaskCompletion(req.user, task_key, dayKey);
+      if (!checkResult.ok) {
+        return res.status(400).json({
+          error: checkResult.reason || 'Vazifa hali bajarilmagan!'
+        });
+      }
+      set.add(task_key);
+    } else {
+      set.delete(task_key);
+    }
 
     const nextKeys = Array.from(set);
     const pointsEarned = Math.min(
