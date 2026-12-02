@@ -54,6 +54,8 @@ const DEFAULT_GROUP_CODE = '1001';
 function normalizeLevel(val) {
   if (!val) return DEFAULT_LEVEL;
   const raw = String(val).trim();
+  if (raw.toUpperCase() === 'ALL') return 'ALL';
+
   const matched = ACADEMY_LEVELS.find(
     (item) => item.level.toLowerCase() === raw.toLowerCase()
   );
@@ -666,12 +668,41 @@ async function insertAttendanceRecords(lesson_date, records) {
 
 async function createLessonRecord(body) {
   const { title, level, material_url, description, file_base64, file_name } = body;
+  if (!title || !String(title).trim()) {
+    throw new Error('Darslik nomi majburiy!');
+  }
   const savedFileUrl = saveBase64File(file_base64, 'lesson', file_name);
-  const cleanLvl = (!level || String(level).toUpperCase() === 'ALL') ? 'ALL' : normalizeLevel(level);
+  const cleanLvl = normalizeLevel(level);
   await dbRun(
     `INSERT INTO lessons (title, level, material_url, file_url, file_name, description, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [title, cleanLvl, material_url || '', savedFileUrl || '', file_name || '', description || '', nowFormatted()]
+    [
+      String(title).trim(),
+      cleanLvl,
+      (material_url || '').trim(),
+      savedFileUrl || '',
+      (file_name || '').trim(),
+      (description || '').trim(),
+      nowFormatted()
+    ]
+  );
+}
+
+async function createAssignmentRecord(body) {
+  const { title, description, level, due_date } = body;
+  if (!title || !String(title).trim()) {
+    throw new Error('Vazifa nomi majburiy!');
+  }
+  const cleanLvl = normalizeLevel(level);
+  await dbRun(
+    `INSERT INTO assignments (title, description, level, due_date, created_at) VALUES (?, ?, ?, ?, ?)`,
+    [
+      String(title).trim(),
+      (description || '').trim(),
+      cleanLvl,
+      (due_date || '').trim(),
+      nowFormatted()
+    ]
   );
 }
 
@@ -871,8 +902,18 @@ app.get('/api/teacher/dashboard', authMiddleware, teacherOrAdmin, async (req, re
       };
     });
 
-    const lessons = await dbAll(`SELECT * FROM lessons ORDER BY id DESC`);
-    const assignments = await dbAll(`SELECT * FROM assignments ORDER BY id DESC`);
+    const lessonsRaw = await dbAll(`SELECT * FROM lessons ORDER BY id DESC`);
+    const lessons = lessonsRaw.map((l) => ({
+      ...l,
+      level: normalizeLevel(l.level)
+    }));
+
+    const assignmentsRaw = await dbAll(`SELECT * FROM assignments ORDER BY id DESC`);
+    const assignments = assignmentsRaw.map((a) => ({
+      ...a,
+      level: normalizeLevel(a.level)
+    }));
+
     const submissions = await dbAll(
       `SELECT sub.*, u.full_name, u.level, a.title as assignment_title
        FROM assignment_submissions sub
@@ -998,7 +1039,8 @@ app.get('/api/teacher/attendance', authMiddleware, teacherOrAdmin, async (req, r
 
 app.get('/api/teacher/lessons', authMiddleware, teacherOrAdmin, async (req, res) => {
   try {
-    res.json(await dbAll(`SELECT * FROM lessons ORDER BY id DESC`));
+    const rows = await dbAll(`SELECT * FROM lessons ORDER BY id DESC`);
+    res.json(rows.map((l) => ({ ...l, level: normalizeLevel(l.level) })));
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -1006,7 +1048,8 @@ app.get('/api/teacher/lessons', authMiddleware, teacherOrAdmin, async (req, res)
 
 app.get('/api/teacher/assignments', authMiddleware, teacherOrAdmin, async (req, res) => {
   try {
-    const assignments = await dbAll(`SELECT * FROM assignments ORDER BY id DESC`);
+    const assignmentsRaw = await dbAll(`SELECT * FROM assignments ORDER BY id DESC`);
+    const assignments = assignmentsRaw.map((a) => ({ ...a, level: normalizeLevel(a.level) }));
     const submissions = await dbAll(
       `SELECT sub.*, u.full_name, u.level, a.title as assignment_title
        FROM assignment_submissions sub
@@ -1072,21 +1115,16 @@ app.post('/api/teacher/lessons', authMiddleware, teacherOrAdmin, async (req, res
     await createLessonRecord(req.body);
     res.json({ message: 'Darslik yuklandi!' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(400).json({ error: err.message });
   }
 });
 
 app.post('/api/teacher/assignments', authMiddleware, teacherOrAdmin, async (req, res) => {
   try {
-    const { title, description, level, due_date } = req.body;
-    const cleanLvl = (!level || String(level).toUpperCase() === 'ALL') ? 'ALL' : normalizeLevel(level);
-    await dbRun(
-      `INSERT INTO assignments (title, description, level, due_date, created_at) VALUES (?, ?, ?, ?, ?)`,
-      [title, description, cleanLvl, due_date || '', nowFormatted()]
-    );
+    await createAssignmentRecord(req.body);
     res.json({ message: 'Vazifa yaratildi!' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(400).json({ error: err.message });
   }
 });
 
@@ -1627,7 +1665,8 @@ app.put('/api/admin/skills/:id', authMiddleware, adminOnly, async (req, res) => 
 
 app.get('/api/admin/lessons', authMiddleware, adminOnly, async (req, res) => {
   try {
-    res.json(await dbAll(`SELECT * FROM lessons ORDER BY id DESC`));
+    const rows = await dbAll(`SELECT * FROM lessons ORDER BY id DESC`);
+    res.json(rows.map((l) => ({ ...l, level: normalizeLevel(l.level) })));
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -1638,7 +1677,7 @@ app.post('/api/admin/lessons', authMiddleware, adminOnly, async (req, res) => {
     await createLessonRecord(req.body);
     res.json({ message: 'Darslik qo‘shildi' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(400).json({ error: err.message });
   }
 });
 
@@ -1662,7 +1701,7 @@ app.get('/api/announcements', authMiddleware, async (req, res) => {
 app.post('/api/admin/announcements', authMiddleware, adminOnly, async (req, res) => {
   try {
     const { title, message, target_level } = req.body;
-    const cleanLvl = (!target_level || String(target_level).toUpperCase() === 'ALL') ? 'ALL' : normalizeLevel(target_level);
+    const cleanLvl = normalizeLevel(target_level);
     await dbRun(
       `INSERT INTO announcements (title, message, target_level, created_at) VALUES (?, ?, ?, ?)`,
       [title, message, cleanLvl, nowFormatted()]
@@ -1717,7 +1756,8 @@ app.delete('/api/admin/schedules/:id', authMiddleware, adminOnly, async (req, re
 
 app.get('/api/admin/assignments', authMiddleware, adminOnly, async (req, res) => {
   try {
-    const assignments = await dbAll(`SELECT * FROM assignments ORDER BY id DESC`);
+    const assignmentsRaw = await dbAll(`SELECT * FROM assignments ORDER BY id DESC`);
+    const assignments = assignmentsRaw.map((a) => ({ ...a, level: normalizeLevel(a.level) }));
     const submissions = await dbAll(
       `SELECT sub.*, u.full_name, u.level, a.title as assignment_title
        FROM assignment_submissions sub
@@ -1733,15 +1773,10 @@ app.get('/api/admin/assignments', authMiddleware, adminOnly, async (req, res) =>
 
 app.post('/api/admin/assignments', authMiddleware, adminOnly, async (req, res) => {
   try {
-    const { title, description, level, due_date } = req.body;
-    const cleanLvl = (!level || String(level).toUpperCase() === 'ALL') ? 'ALL' : normalizeLevel(level);
-    await dbRun(
-      `INSERT INTO assignments (title, description, level, due_date, created_at) VALUES (?, ?, ?, ?, ?)`,
-      [title, description, cleanLvl, due_date || '', nowFormatted()]
-    );
+    await createAssignmentRecord(req.body);
     res.json({ message: 'Vazifa yaratildi' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(400).json({ error: err.message });
   }
 });
 
