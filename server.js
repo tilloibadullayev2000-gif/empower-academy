@@ -89,6 +89,13 @@ function normalizeGroupCode(val, levelName = '') {
   return found ? found.defaultGroup : DEFAULT_GROUP_CODE;
 }
 
+function parseGroupCodesList(groupStr) {
+  return String(groupStr || '')
+    .split(',')
+    .map((g) => g.trim().toLowerCase())
+    .filter(Boolean);
+}
+
 const SKILL_KEYS = ['grammar', 'listening', 'reading', 'vocabulary', 'writing', 'speaking'];
 const SKILL_LABELS = {
   grammar: 'Grammar',
@@ -648,8 +655,10 @@ function teacherOrAdmin(req, res, next) {
 async function verifyAdminPassword(userId, password) {
   const admin = await dbGet(`SELECT * FROM users WHERE id = ?`, [userId]);
   if (!admin) throw new Error('Admin topilmadi');
-  if (String(password || '').trim() === CLOSE_MONTH_DELETE_PASSWORD) return admin;
-  if (bcrypt.compareSync(String(password || ''), admin.password)) return admin;
+  const cleanPass = String(password || '').trim();
+  if (!cleanPass) throw new Error('Parol kiritilmadi!');
+  if (cleanPass === CLOSE_MONTH_DELETE_PASSWORD) return admin;
+  if (bcrypt.compareSync(cleanPass, admin.password)) return admin;
   throw new Error('Parol noto‘g‘ri!');
 }
 
@@ -734,17 +743,83 @@ app.post('/api/login', async (req, res) => {
 });
 
 // ==========================================
-// ADMIN: O'QITUVCHILAR
+// ADMIN: O'QITUVCHILAR VA USTOZ BALLARI
 // ==========================================
 
 app.get('/api/admin/teachers', authMiddleware, adminOnly, async (req, res) => {
   try {
     await ensureUserExtraColumns();
-    const rows = await dbAll(
-      `SELECT id, full_name, username, phone, photo_url
-       FROM users WHERE role = 'teacher' ORDER BY id DESC`
-    );
-    res.json(rows);
+    const [teachers, schedules, students, evaluations, gradedMap] = await Promise.all([
+      dbAll(
+        `SELECT id, full_name, username, phone, photo_url
+         FROM users WHERE role = 'teacher' ORDER BY id DESC`
+      ),
+      dbAll(`SELECT teacher_id, group_name, level FROM teacher_schedules`),
+      dbAll(
+        `SELECT id, full_name, level, group_name, grammar, listening, reading, vocabulary, writing, speaking
+         FROM users WHERE role = 'student'`
+      ),
+      dbAll(`SELECT created_by, grammar, listening, reading, vocabulary, writing, speaking FROM skill_evaluations`),
+      getGradedSubmissionsByStudentMap()
+    ]);
+
+    const enrichedStudents = students.map((s) => {
+      const scoreInfo = calcStudentOverallScore(s, gradedMap.get(s.id) || []);
+      return {
+        ...s,
+        groupCodes: parseGroupCodesList(s.group_name),
+        overallScore: scoreInfo.overallScore
+      };
+    });
+
+    const result = teachers.map((t) => {
+      const mySchedules = schedules.filter((sc) => Number(sc.teacher_id) === Number(t.id));
+      const myGroupSet = new Set();
+      mySchedules.forEach((sc) => {
+        parseGroupCodesList(sc.group_name).forEach((code) => myGroupSet.add(code));
+      });
+
+      const myStudents = enrichedStudents.filter((st) =>
+        st.groupCodes.some((code) => myGroupSet.has(code))
+      );
+
+      const studentsAvgScore = myStudents.length > 0
+        ? Math.round(myStudents.reduce((acc, st) => acc + st.overallScore, 0) / myStudents.length)
+        : null;
+
+      const tFull = String(t.full_name || '').trim().toLowerCase();
+      const tUser = String(t.username || '').trim().toLowerCase();
+      const myEvals = evaluations.filter((ev) => {
+        const by = String(ev.created_by || '').trim().toLowerCase();
+        return by && (by === tFull || by === tUser);
+      });
+
+      const evalAvgScore = myEvals.length > 0
+        ? Math.round(
+            myEvals.reduce((acc, ev) => acc + calcSkillsAvg(ev), 0) / myEvals.length
+          )
+        : null;
+
+      let teacherScore = 0;
+      if (studentsAvgScore !== null && evalAvgScore !== null) {
+        teacherScore = Math.round(studentsAvgScore * 0.7 + evalAvgScore * 0.3);
+      } else if (studentsAvgScore !== null) {
+        teacherScore = studentsAvgScore;
+      } else if (evalAvgScore !== null) {
+        teacherScore = evalAvgScore;
+      }
+
+      return {
+        ...t,
+        groups_list: Array.from(myGroupSet),
+        students_count: myStudents.length,
+        evaluations_count: myEvals.length,
+        students_avg_score: studentsAvgScore ?? 0,
+        avg_score: teacherScore
+      };
+    });
+
+    res.json(result);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -773,12 +848,18 @@ app.post('/api/admin/teachers', authMiddleware, adminOnly, async (req, res) => {
 });
 
 app.delete('/api/admin/teachers/:id', authMiddleware, adminOnly, async (req, res) => {
+  const client = await pool.connect();
   try {
-    await dbRun(`DELETE FROM teacher_schedules WHERE teacher_id = ?`, [req.params.id]);
-    await dbRun(`DELETE FROM users WHERE id = ? AND role = 'teacher'`, [req.params.id]);
+    await client.query('BEGIN');
+    await dbRun(`DELETE FROM teacher_schedules WHERE teacher_id = ?`, [req.params.id], client);
+    await dbRun(`DELETE FROM users WHERE id = ? AND role = 'teacher'`, [req.params.id], client);
+    await client.query('COMMIT');
     res.json({ message: 'O‘qituvchi o‘chirildi' });
   } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
     res.status(500).json({ error: err.message });
+  } finally {
+    client.release();
   }
 });
 
@@ -1236,12 +1317,15 @@ app.post('/api/admin/close-month', authMiddleware, adminOnly, async (req, res) =
   try {
     const {
       month_key,
+      password,
       reset_skills = true,
       charge_fee = true,
       clear_month_attendance = true,
       clear_lessons = true,
       clear_assignments = true
     } = req.body || {};
+
+    await verifyAdminPassword(req.user.id, password);
 
     if (!month_key || !/^\d{4}-\d{2}$/.test(String(month_key).trim())) {
       return res.status(400).json({
@@ -1378,7 +1462,8 @@ app.post('/api/admin/close-month', authMiddleware, adminOnly, async (req, res) =
     });
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {});
-    res.status(500).json({ error: err.message });
+    const status = err.message === 'Parol noto‘g‘ri!' ? 403 : 500;
+    res.status(status).json({ error: err.message });
   } finally {
     client.release();
   }
@@ -1406,7 +1491,8 @@ app.post('/api/admin/clear-history', authMiddleware, adminOnly, async (req, res)
       assignments: `DELETE FROM assignments`,
       submissions: `DELETE FROM assignment_submissions`,
       announcements: `DELETE FROM announcements`,
-      schedules: `DELETE FROM schedules`
+      schedules: `DELETE FROM schedules`,
+      clear_logs: `DELETE FROM history_clear_logs`
     };
 
     if (!allowedSections[section]) {
@@ -1415,10 +1501,13 @@ app.post('/api/admin/clear-history', authMiddleware, adminOnly, async (req, res)
 
     const admin = await verifyAdminPassword(req.user.id, password);
     await dbRun(allowedSections[section]);
-    await dbRun(
-      `INSERT INTO history_clear_logs (section_key, cleared_by, cleared_at) VALUES (?, ?, ?)`,
-      [section, admin.full_name || admin.username, nowFormatted()]
-    );
+
+    if (section !== 'clear_logs') {
+      await dbRun(
+        `INSERT INTO history_clear_logs (section_key, cleared_by, cleared_at) VALUES (?, ?, ?)`,
+        [section, admin.full_name || admin.username, nowFormatted()]
+      );
+    }
 
     res.json({ message: 'Tarix muvaffaqiyatli tozalandi!' });
   } catch (err) {
@@ -1538,16 +1627,22 @@ app.put('/api/admin/students/:id', authMiddleware, adminOnly, async (req, res) =
 });
 
 app.delete('/api/admin/students/:id', authMiddleware, adminOnly, async (req, res) => {
+  const client = await pool.connect();
   try {
     const id = req.params.id;
-    await dbRun(`DELETE FROM skill_evaluations WHERE student_id = ?`, [id]);
-    await dbRun(`DELETE FROM attendance WHERE student_id = ?`, [id]);
-    await dbRun(`DELETE FROM transactions WHERE student_id = ?`, [id]);
-    await dbRun(`DELETE FROM assignment_submissions WHERE student_id = ?`, [id]);
-    await dbRun(`DELETE FROM users WHERE id = ? AND role = 'student'`, [id]);
+    await client.query('BEGIN');
+    await dbRun(`DELETE FROM skill_evaluations WHERE student_id = ?`, [id], client);
+    await dbRun(`DELETE FROM attendance WHERE student_id = ?`, [id], client);
+    await dbRun(`DELETE FROM transactions WHERE student_id = ?`, [id], client);
+    await dbRun(`DELETE FROM assignment_submissions WHERE student_id = ?`, [id], client);
+    await dbRun(`DELETE FROM users WHERE id = ? AND role = 'student'`, [id], client);
+    await client.query('COMMIT');
     res.json({ message: 'O‘quvchi o‘chirildi' });
   } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
     res.status(500).json({ error: err.message });
+  } finally {
+    client.release();
   }
 });
 
@@ -1781,13 +1876,19 @@ app.post('/api/admin/assignments', authMiddleware, adminOnly, async (req, res) =
 });
 
 app.delete('/api/admin/assignments/:id', authMiddleware, adminOnly, async (req, res) => {
+  const client = await pool.connect();
   try {
     const id = req.params.id;
-    await dbRun(`DELETE FROM assignment_submissions WHERE assignment_id = ?`, [id]);
-    await dbRun(`DELETE FROM assignments WHERE id = ?`, [id]);
+    await client.query('BEGIN');
+    await dbRun(`DELETE FROM assignment_submissions WHERE assignment_id = ?`, [id], client);
+    await dbRun(`DELETE FROM assignments WHERE id = ?`, [id], client);
+    await client.query('COMMIT');
     res.json({ message: 'Topshiriq o‘chirildi' });
   } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
     res.status(500).json({ error: err.message });
+  } finally {
+    client.release();
   }
 });
 
