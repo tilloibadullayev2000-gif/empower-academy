@@ -694,6 +694,10 @@
       background: linear-gradient(90deg, rgba(6, 78, 59, 0.78), rgba(23, 37, 74, 0.94));
       border-color: #22c55e;
     }
+    .kpi-task-item.loading {
+      opacity: 0.65;
+      pointer-events: none;
+    }
     .kpi-task-left {
       display: flex;
       align-items: center;
@@ -1925,7 +1929,7 @@
       points_earned: 0,
       max_points: 100
     };
-    let isTogglingKpi = false;
+    let activeTogglingKey = null;
 
     function getNext24hResetMs() {
       const now = new Date();
@@ -1940,16 +1944,19 @@
       return Math.max(0, nextResetRealMs - Date.now());
     }
 
+    function calculateEarnedKpiPoints(completedKeys, maxPoints = 100) {
+      const keys = Array.isArray(completedKeys) ? completedKeys : [];
+      const sum = DEFAULT_KPI_TASKS
+        .filter(t => keys.includes(t.key))
+        .reduce((s, t) => s + Number(t.points || 0), 0);
+      return Math.min(Number(maxPoints) || 100, sum);
+    }
+
     function renderKpiTasks() {
       const listEl = document.getElementById('kpiTaskList');
       const completedKeys = Array.isArray(kpiStateCache.completed_keys) ? kpiStateCache.completed_keys : [];
       const maxPoints = Number(kpiStateCache.max_points) || 100;
-      const earnedPoints = Math.min(
-        maxPoints,
-        DEFAULT_KPI_TASKS
-          .filter(t => completedKeys.includes(t.key))
-          .reduce((s, t) => s + t.points, 0)
-      );
+      const earnedPoints = calculateEarnedKpiPoints(completedKeys, maxPoints);
 
       const badgeEl = document.getElementById('kpiDailyPointsBadge');
       if (badgeEl) badgeEl.textContent = `⭐ Bugun: ${earnedPoints} / ${maxPoints} ball`;
@@ -1960,8 +1967,9 @@
       if (!listEl) return;
       listEl.innerHTML = DEFAULT_KPI_TASKS.map(t => {
         const isDone = completedKeys.includes(t.key);
+        const isLoading = activeTogglingKey === t.key;
         return `
-          <div class="kpi-task-item ${isDone ? 'completed' : ''}" onclick="toggleKpiTask('${t.key}')">
+          <div class="kpi-task-item ${isDone ? 'completed' : ''} ${isLoading ? 'loading' : ''}" onclick="toggleKpiTask('${t.key}')">
             <div class="kpi-task-left">
               <span class="kpi-check-circle">${isDone ? '✓' : ''}</span>
               <div>
@@ -1982,12 +1990,7 @@
       const avatarSrc = document.getElementById('teacherHeaderAvatar')?.src || '/logo.jpg';
       const completedKeys = Array.isArray(kpiStateCache.completed_keys) ? kpiStateCache.completed_keys : [];
       const maxPoints = Number(kpiStateCache.max_points) || 100;
-      const pts = Math.min(
-        maxPoints,
-        DEFAULT_KPI_TASKS
-          .filter(t => completedKeys.includes(t.key))
-          .reduce((s, t) => s + t.points, 0)
-      );
+      const pts = calculateEarnedKpiPoints(completedKeys, maxPoints);
 
       const badge = pts >= 70
         ? '<span class="badge-ok">Juda faol</span>'
@@ -2014,11 +2017,13 @@
     async function loadTeacherKpiFromServer() {
       try {
         const data = await api('/api/teacher/kpi');
+        const maxPoints = Number(data.max_points) || 100;
+        const keys = Array.isArray(data.completed_keys) ? data.completed_keys : [];
         kpiStateCache = {
           day_key: data.day_key || '',
-          completed_keys: Array.isArray(data.completed_keys) ? data.completed_keys : [],
-          points_earned: Number(data.points_earned) || 0,
-          max_points: Number(data.max_points) || 100
+          completed_keys: keys,
+          points_earned: calculateEarnedKpiPoints(keys, maxPoints),
+          max_points: maxPoints
         };
       } catch (err) {
         console.warn('KPI load error:', err.message);
@@ -2028,45 +2033,50 @@
     }
 
     async function toggleKpiTask(taskKey) {
-      if (isTogglingKpi) return;
-      isTogglingKpi = true;
-      const task = DEFAULT_KPI_TASKS.find(t => t.key === taskKey);
-      const prevKeys = [...(kpiStateCache.completed_keys || [])];
-      const exists = prevKeys.includes(taskKey);
-      const nextKeys = exists ? prevKeys.filter(k => k !== taskKey) : [...prevKeys, taskKey];
-
-      // Optimistic UI
-      kpiStateCache = {
-        ...kpiStateCache,
-        completed_keys: nextKeys,
-        points_earned: Math.min(100, DEFAULT_KPI_TASKS.filter(t => nextKeys.includes(t.key)).reduce((s, t) => s + t.points, 0))
-      };
+      if (activeTogglingKey) return;
+      activeTogglingKey = taskKey;
       renderKpiTasks();
-      renderTeacherKpiSummaryRow();
+
+      const task = DEFAULT_KPI_TASKS.find(t => t.key === taskKey);
+      const currentKeys = Array.isArray(kpiStateCache.completed_keys) ? [...kpiStateCache.completed_keys] : [];
+      const exists = currentKeys.includes(taskKey);
+      const targetCompleted = !exists;
 
       try {
         const res = await api('/api/teacher/kpi/toggle', 'POST', {
           task_key: taskKey,
-          completed: !exists
+          completed: targetCompleted
         });
+
+        const nextKeys = Array.isArray(res.completed_keys)
+          ? res.completed_keys
+          : (targetCompleted ? [...new Set([...currentKeys, taskKey])] : currentKeys.filter(k => k !== taskKey));
+
+        const maxPoints = Number(res.max_points) || Number(kpiStateCache.max_points) || 100;
+        const earnedPoints = calculateEarnedKpiPoints(nextKeys, maxPoints);
+
         kpiStateCache = {
           day_key: res.day_key || kpiStateCache.day_key,
-          completed_keys: Array.isArray(res.completed_keys) ? res.completed_keys : nextKeys,
-          points_earned: Number(res.points_earned) || 0,
-          max_points: Number(res.max_points) || 100
+          completed_keys: nextKeys,
+          points_earned: earnedPoints,
+          max_points: maxPoints
         };
-        renderKpiTasks();
-        renderTeacherKpiSummaryRow();
+
         if (task) {
-          showToast(!exists ? `+${task.points} KPI ball saqlandi! 🎉` : `-${task.points} KPI ball olib tashlandi`);
+          const actuallyCompleted = nextKeys.includes(taskKey);
+          showToast(
+            actuallyCompleted
+              ? `+${task.points} KPI ball tasdiqlandi! 🎉`
+              : `-${task.points} KPI ball olib tashlandi`
+          );
         }
       } catch (err) {
-        kpiStateCache.completed_keys = prevKeys;
+        await loadTeacherKpiFromServer();
+        showToast(err.message || 'Vazifa holatini o‘zgartirib bo‘lmadi');
+      } finally {
+        activeTogglingKey = null;
         renderKpiTasks();
         renderTeacherKpiSummaryRow();
-        showToast(err.message || 'KPI saqlashda xatolik');
-      } finally {
-        isTogglingKpi = false;
       }
     }
 
@@ -2539,11 +2549,13 @@
           `${displayName} • Login: ${tch.username || '-'} • Tel: ${tch.phone || '-'}`;
 
         if (data.kpi) {
+          const maxPts = Number(data.kpi.max_points) || 100;
+          const keys = Array.isArray(data.kpi.completed_keys) ? data.kpi.completed_keys : [];
           kpiStateCache = {
             day_key: data.kpi.day_key || '',
-            completed_keys: Array.isArray(data.kpi.completed_keys) ? data.kpi.completed_keys : [],
-            points_earned: Number(data.kpi.points_earned) || 0,
-            max_points: Number(data.kpi.max_points) || 100
+            completed_keys: keys,
+            points_earned: calculateEarnedKpiPoints(keys, maxPts),
+            max_points: maxPts
           };
           renderKpiTasks();
           renderTeacherKpiSummaryRow();
