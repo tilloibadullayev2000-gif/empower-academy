@@ -2916,7 +2916,36 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    const failedPhotoUrls = new Set();
+
+    function safeAvatarUrl(rawUrl) {
+      if (!rawUrl || typeof rawUrl !== 'string') return '/logo.jpg';
+      const trimmed = rawUrl.trim();
+      if (!trimmed) return '/logo.jpg';
+      if (failedPhotoUrls.has(trimmed)) return '/logo.jpg';
+      if (trimmed.startsWith('data:image') || trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('/')) {
+        return trimmed;
+      }
+      return `data:image/jpeg;base64,${trimmed}`;
+    }
+
+    function onAvatarImgError(imgEl, originalSrc) {
+      if (originalSrc) {
+        failedPhotoUrls.add(String(originalSrc).trim());
+      }
+      if (!imgEl || imgEl.dataset.logoApplied) return;
+      imgEl.dataset.logoApplied = '1';
+      imgEl.src = '/logo.jpg';
+    }
+
+    function renderAvatarImg(rawUrl, altText, className) {
+      const safeSrc = safeAvatarUrl(rawUrl);
+      const rawAttr = escapeHtml(rawUrl || '');
+      return `<img src="${escapeHtml(safeSrc)}" alt="${escapeHtml(altText || '')}" class="${escapeHtml(className)}" onerror="onAvatarImgError(this, '${rawAttr}')" />`;
     }
 
     let pendingCloseMonthData = null;
@@ -3226,8 +3255,18 @@
           ...(options.headers || {})
         }
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Xatolik');
+      let data = {};
+      try {
+        data = await res.json();
+      } catch (_) {
+        data = {};
+      }
+      if (res.status === 401) {
+        localStorage.clear();
+        window.location.href = '/index.html';
+        throw new Error('Sessiya tugagan (401)');
+      }
+      if (!res.ok) throw new Error(data.error || `Xatolik (${res.status})`);
       return data;
     }
 
@@ -3501,9 +3540,7 @@
           const avg = calcAvg(s);
           const mClass = idx === 0 ? 'm-1' : (idx === 1 ? 'm-2' : (idx === 2 ? 'm-3' : ''));
           const badge = idx < 3 ? `<span class="medal ${mClass}">${idx + 1}</span>` : `<b>${idx + 1}</b>`;
-          const avatarHtml = s.photo_url
-            ? `<img src="${escapeHtml(s.photo_url)}" alt="${escapeHtml(s.full_name)}" class="rank-st-avatar" />`
-            : `<span class="rank-st-avatar" style="display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;">${escapeHtml((s.full_name || 'S')[0].toUpperCase())}</span>`;
+          const avatarHtml = renderAvatarImg(s.photo_url, s.full_name, 'rank-st-avatar');
           return `
             <tr>
               <td>${badge}</td>
@@ -3641,9 +3678,7 @@
         return;
       }
       tbody.innerHTML = teachersCache.map(t => {
-        const avatarHtml = t.photo_url
-          ? `<img src="${escapeHtml(t.photo_url)}" alt="${escapeHtml(t.full_name)}" class="st-avatar" />`
-          : `<span class="st-avatar" style="display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;">${escapeHtml((t.full_name || 'T')[0].toUpperCase())}</span>`;
+        const avatarHtml = renderAvatarImg(t.photo_url, t.full_name, 'st-avatar');
 
         const groupsStr = Array.isArray(t.groups_list) && t.groups_list.length > 0
           ? t.groups_list.join(', ')
@@ -3884,9 +3919,7 @@
 
       document.getElementById('studentsTableBody').innerHTML = filtered.map(s => {
         const isLow = Number(s.balance) < Number(s.monthly_fee);
-        const avatarHtml = s.photo_url
-          ? `<img src="${escapeHtml(s.photo_url)}" alt="${escapeHtml(s.full_name)}" class="st-avatar" />`
-          : `<span class="st-avatar" style="display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;">${escapeHtml((s.full_name || 'S')[0].toUpperCase())}</span>`;
+        const avatarHtml = renderAvatarImg(s.photo_url, s.full_name, 'st-avatar');
         return `
           <tr>
             <td>#${s.id}</td>
@@ -4020,7 +4053,7 @@
         document.getElementById('yearlyTopStudentScore').textContent = `${topYearly.yearly_avg}%`;
         const matchedTop = studentsCache.find(st => Number(st.id) === Number(topYearly.student_id));
         if (matchedTop && matchedTop.photo_url) {
-          topPhotoEl.src = matchedTop.photo_url;
+          topPhotoEl.src = safeAvatarUrl(matchedTop.photo_url);
           topPhotoEl.style.display = 'block';
           topLetterEl.style.display = 'none';
         } else {
@@ -4034,7 +4067,7 @@
           document.getElementById('yearlyTopStudentName').textContent = `🔥 ${liveLeader.full_name} (${liveLeader.level})`;
           document.getElementById('yearlyTopStudentScore').textContent = `${calcAvg(liveLeader)}%`;
           if (liveLeader.photo_url) {
-            topPhotoEl.src = liveLeader.photo_url;
+            topPhotoEl.src = safeAvatarUrl(liveLeader.photo_url);
             topPhotoEl.style.display = 'block';
             topLetterEl.style.display = 'none';
           } else {
@@ -4134,7 +4167,7 @@
       const editPrev = document.getElementById('editPhotoPreview');
       const editCloud = document.getElementById('editCloudIco');
       if (st.photo_url) {
-        editPrev.src = st.photo_url;
+        editPrev.src = safeAvatarUrl(st.photo_url);
         editPrev.style.display = 'block';
         if (editCloud) editCloud.style.display = 'none';
       } else {
