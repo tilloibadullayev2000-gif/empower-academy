@@ -5,6 +5,13 @@ const jwt = require('jsonwebtoken');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const {
+  startEmpowerBot,
+  notifyAttendanceChange,
+  notifyBalanceChange,
+  notifySkillsUpdated,
+  notifyHomeworkGraded
+} = require('./bot');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -270,6 +277,7 @@ function clampScore(val) {
 async function ensureUserExtraColumns() {
   await dbRun(`ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_url TEXT`).catch(() => {});
   await dbRun(`ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT`).catch(() => {});
+  await dbRun(`ALTER TABLE users ADD COLUMN IF NOT EXISTS parent_chat_id TEXT`).catch(() => {});
 }
 
 async function initDb() {
@@ -284,6 +292,7 @@ async function initDb() {
       group_name TEXT DEFAULT '1001',
       phone TEXT,
       photo_url TEXT,
+      parent_chat_id TEXT,
       balance DOUBLE PRECISION DEFAULT 0,
       monthly_fee DOUBLE PRECISION DEFAULT 500000,
       grammar INTEGER DEFAULT 0,
@@ -700,6 +709,7 @@ async function insertAttendanceRecords(lesson_date, records) {
       `INSERT INTO attendance (student_id, lesson_date, status) VALUES (?, ?, ?)`,
       [r.student_id, lesson_date, r.status]
     );
+    await notifyAttendanceChange(dbAll, r.student_id, lesson_date, r.status).catch(() => {});
   }
 }
 
@@ -743,9 +753,6 @@ async function createAssignmentRecord(body) {
   );
 }
 
-// ==========================================
-// USTOZ KPI VAZIFASI HAQIQATDA BAJARILGANINI BAZADAN TEKSHIRISH
-// ==========================================
 async function verifyTeacherKpiTaskCompletion(user, taskKey, dayKey) {
   if (user.role === 'admin') {
     return { ok: true };
@@ -762,7 +769,6 @@ async function verifyTeacherKpiTaskCompletion(user, taskKey, dayKey) {
   const tFull = String(teacher.full_name || '').trim().toLowerCase();
   const tUser = String(teacher.username || '').trim().toLowerCase();
 
-  // Ustozning biriktirilgan guruhlari
   const mySchedules = await dbAll(
     `SELECT group_name FROM teacher_schedules WHERE teacher_id = ?`,
     [teacher.id]
@@ -772,7 +778,6 @@ async function verifyTeacherKpiTaskCompletion(user, taskKey, dayKey) {
     parseGroupCodesList(sc.group_name).forEach((code) => myGroupCodes.add(code));
   });
 
-  // Bugun olingan davomatlar
   const todayAttendance = await dbAll(
     `SELECT a.id, u.group_name
      FROM attendance a
@@ -784,7 +789,6 @@ async function verifyTeacherKpiTaskCompletion(user, taskKey, dayKey) {
     ? todayAttendance.filter((r) => parseGroupCodesList(r.group_name).some((c) => myGroupCodes.has(c))).length
     : todayAttendance.length;
 
-  // Bugun ustoz qo'ygan skill baholari
   const todayEvals = await dbAll(
     `SELECT id, created_by FROM skill_evaluations WHERE SUBSTRING(created_at, 1, 10) = ?`,
     [dayKey]
@@ -794,7 +798,6 @@ async function verifyTeacherKpiTaskCompletion(user, taskKey, dayKey) {
     return by && (by === tFull || by === tUser);
   }).length;
 
-  // Bugun yuklangan darsliklar va berilgan vazifalar
   const todayLessonsRow = await dbGet(
     `SELECT COUNT(*) as cnt FROM lessons WHERE SUBSTRING(created_at, 1, 10) = ?`,
     [dayKey]
@@ -807,7 +810,6 @@ async function verifyTeacherKpiTaskCompletion(user, taskKey, dayKey) {
   );
   const todayAssignmentsCount = Number(todayAssignmentsRow?.cnt || 0);
 
-  // Baholangan uyga vazifalar soni
   const gradedSubsRow = await dbGet(
     `SELECT COUNT(*) as cnt FROM assignment_submissions WHERE grade IS NOT NULL`
   );
@@ -1227,7 +1229,6 @@ app.post('/api/teacher/kpi/toggle', authMiddleware, teacherOrAdmin, async (req, 
     const set = new Set(keys);
     const shouldCheck = completed !== undefined ? Boolean(completed) : !set.has(task_key);
 
-    // Vazifani bajarilgan deb belgilashdan oldin bazadan real tekshirish
     if (shouldCheck) {
       const checkResult = await verifyTeacherKpiTaskCompletion(req.user, task_key, dayKey);
       if (!checkResult.ok) {
@@ -1506,6 +1507,7 @@ app.put('/api/teacher/skills/:id', authMiddleware, teacherOrAdmin, async (req, r
       req.body,
       req.user.full_name || req.user.username || 'teacher'
     );
+    await notifySkillsUpdated(dbAll, req.params.id, averages).catch(() => {});
     res.json({ message: 'Yangi baho qo‘shildi va o‘rtacha ball hisoblandi!', averages });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1547,10 +1549,13 @@ app.post('/api/teacher/assignments', authMiddleware, teacherOrAdmin, async (req,
 app.put('/api/teacher/submissions/:id/grade', authMiddleware, teacherOrAdmin, async (req, res) => {
   try {
     const { grade, teacher_feedback } = req.body;
+    const cleanGrade = clampScore(grade);
+    const fb = teacher_feedback || '';
     await dbRun(
       `UPDATE assignment_submissions SET grade = ?, teacher_feedback = ? WHERE id = ?`,
-      [clampScore(grade), teacher_feedback || '', req.params.id]
+      [cleanGrade, fb, req.params.id]
     );
+    await notifyHomeworkGraded(dbAll, req.params.id, cleanGrade, fb).catch(() => {});
     res.json({ message: 'Vazifa baholandi!' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1995,6 +2000,7 @@ app.post('/api/admin/balance', authMiddleware, adminOnly, async (req, res) => {
       `INSERT INTO transactions (student_id, amount, type, description, created_at) VALUES (?, ?, ?, ?, ?)`,
       [student_id, numAmount, type, description || (type === 'deposit' ? 'Hisob to‘ldirildi' : 'Oylik dars to‘lovi yechildi'), nowFormatted()]
     );
+    await notifyBalanceChange(dbAll, student_id, type, numAmount).catch(() => {});
     res.json({ message: 'Balans yangilandi' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -2087,6 +2093,7 @@ app.put('/api/admin/skills/:id', authMiddleware, adminOnly, async (req, res) => 
       req.body,
       req.user.full_name || req.user.username || 'admin'
     );
+    await notifySkillsUpdated(dbAll, req.params.id, averages).catch(() => {});
     res.json({ message: 'Yangi baho qo‘shildi va o‘rtacha ball hisoblandi!', averages });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -2230,10 +2237,13 @@ app.delete('/api/admin/assignments/:id', authMiddleware, adminOnly, async (req, 
 app.put('/api/admin/submissions/:id/grade', authMiddleware, adminOnly, async (req, res) => {
   try {
     const { grade, teacher_feedback } = req.body;
+    const cleanGrade = clampScore(grade);
+    const fb = teacher_feedback || '';
     await dbRun(
       `UPDATE assignment_submissions SET grade = ?, teacher_feedback = ? WHERE id = ?`,
-      [clampScore(grade), teacher_feedback || '', req.params.id]
+      [cleanGrade, fb, req.params.id]
     );
+    await notifyHomeworkGraded(dbAll, req.params.id, cleanGrade, fb).catch(() => {});
     res.json({ message: 'Vazifa baholandi' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -2492,6 +2502,7 @@ app.get('/api/student/dashboard', authMiddleware, async (req, res) => {
 
 initDb()
   .then(() => {
+    startEmpowerBot({ dbGet, dbRun, dbAll });
     app.listen(PORT, () => {
       console.log(`Server PostgreSQL bilan ishga tushdi: http://localhost:${PORT}`);
     });
