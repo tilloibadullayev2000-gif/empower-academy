@@ -1218,6 +1218,92 @@
     .m-2 { background: #e2e8f0; color: #475569; }
     .m-3 { background: #ffedd5; color: #c2410c; }
 
+    /* Sinf bo'yicha davomat va kunlik tarix uslublari */
+    .att-toolbar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 14px 0 14px;
+      align-items: end;
+    }
+    .att-actions-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .btn-outline-soft {
+      background: var(--input-bg);
+      color: var(--heading);
+      border: 1.5px solid rgba(148, 163, 184, 0.45);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .btn-outline-soft:hover {
+      border-color: #2563eb;
+    }
+    .day-group-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .day-group-card {
+      background: var(--input-bg);
+      border: 1.5px solid rgba(148, 163, 184, 0.32);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .day-group-header {
+      padding: 13px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    .day-group-header:hover {
+      background: rgba(37, 99, 235, 0.05);
+    }
+    .day-group-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--heading);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .day-group-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .day-group-body {
+      display: none;
+      padding: 0 16px 14px;
+      border-top: 1px solid var(--row-border);
+    }
+    .day-group-card.open .day-group-body {
+      display: block;
+    }
+    .day-group-body table {
+      margin-top: 8px;
+    }
+    .day-group-body th, .day-group-body td {
+      padding: 8px 8px;
+      font-size: 12.5px;
+    }
+
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
       display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px;
@@ -1243,6 +1329,7 @@
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
       .quick-actions-grid { grid-template-columns: repeat(2, 1fr); }
       .bottom-form-row { grid-template-columns: 1fr; }
+      .att-toolbar-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 820px) {
       .app-shell { flex-direction: column; }
@@ -1928,20 +2015,37 @@
         </div>
       </div>
 
-      <!-- 4. DAVOMAT -->
+      <!-- 4. DAVOMAT (FAQAT SHU QISM YANGILANDI) -->
       <div id="attendanceTab" class="section" data-ny-theme="attendance">
         <div class="card">
-          <div class="ny-section-ribbon">❄️ Yangi Yil — Qishki davomat</div>
-          <h2 data-i18n="bulkAttTitle">Birvarakayiga davomat olish</h2>
-          <div class="grid-2" style="margin:14px 0 12px;">
-            <div class="form-group">
-              <label data-i18n="lblDate">Sana</label>
+          <div class="ny-section-ribbon">🏫 Sinf bo‘yicha davomat</div>
+          <h2>Sinf / Guruh bo‘yicha davomat olish</h2>
+          <div class="form-hero-sub">Avval sinf (guruh) va sanani tanlang — faqat shu sinf o‘quvchilari chiqadi</div>
+
+          <div class="att-toolbar-grid">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="attClassSelect">Sinf / Guruh</label>
+              <select id="attClassSelect">
+                <option value="ALL">Barcha sinflar</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="bulkAttDate" data-i18n="lblDate">Sana</label>
               <input type="date" id="bulkAttDate" />
             </div>
-            <div class="form-group" style="display:flex; align-items:flex-end;">
-              <button type="button" class="btn-success" id="saveBulkAttBtn" data-i18n="btnSaveBulk">Barchasini birga saqlash</button>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <button type="button" class="btn-success" id="saveBulkAttBtn" style="width:100%;" data-i18n="btnSaveBulk">Sinf davomatini saqlash</button>
             </div>
           </div>
+
+          <div class="att-actions-row">
+            <button type="button" class="btn-outline-soft" id="markAllPresentBtn">✅ Barchasini Present</button>
+            <button type="button" class="btn-outline-soft" id="markAllAbsentBtn">❌ Barchasini Absent</button>
+            <span id="attClassCountBadge" class="badge-ok" style="margin-left:auto;">0 ta o‘quvchi</span>
+          </div>
+
           <table>
             <thead><tr><th>Student</th><th>Group</th><th>Level</th><th>Status</th></tr></thead>
             <tbody id="bulkAttendanceBody"></tbody>
@@ -1949,43 +2053,24 @@
         </div>
 
         <div class="card">
-          <div class="ny-section-ribbon">📝 Yakka davomat</div>
-          <h2 data-i18n="singleAttTitle">Bitta o‘quvchiga davomat</h2>
-          <form id="attendanceForm" style="margin-top:14px;">
-            <div class="grid-3">
-              <div class="form-group"><label data-i18n="lblSelectStudent">O‘quvchini tanlang</label><select id="attStudentSelect"></select></div>
-              <div class="form-group"><label data-i18n="lblDate">Sana</label><input type="date" id="attDate" required /></div>
-              <div class="form-group">
-                <label data-i18n="lblStatus">Holati</label>
-                <select id="attStatus">
-                  <option value="present">Present</option>
-                  <option value="absent">Absent</option>
-                  <option value="excused">Excused</option>
-                </select>
-              </div>
-            </div>
-            <div class="form-submit-row">
-              <button type="submit" class="btn-save-gradient">
-                <span>➤</span>
-                <span data-i18n="btnSave">Saqlash</span>
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <div class="card">
-          <div class="ny-section-ribbon">📋 Davomat jurnali</div>
+          <div class="ny-section-ribbon">📅 Kunlik davomat tarixi</div>
           <div class="card-header-flex">
-            <h2 data-i18n="attHistoryTitle">Oxirgi davomat yozuvlari</h2>
+            <div>
+              <h2>Davomat tarixi (Kun bo‘yicha ixcham)</h2>
+              <div class="form-hero-sub">Kun qatorini bossangiz, o‘sha kundagi o‘quvchilar ro‘yxati ochiladi</div>
+            </div>
             <div class="filter-bar">
+              <input type="date" id="attHistoryDateFilter" title="Sana bo‘yicha filter" />
+              <select id="attHistoryGroupFilter" title="Guruh bo‘yicha filter">
+                <option value="ALL">Barcha guruhlar</option>
+              </select>
+              <button type="button" class="btn-outline-soft" id="resetAttHistoryFilterBtn" style="padding:8px 12px;">Tozalash</button>
               <button type="button" class="btn-excel" id="exportAttendanceExcelBtn" data-i18n="btnExcel">Excel (.xls) yuklash</button>
               <button type="button" class="btn-clear-hist" onclick="openClearModal('attendance')" data-i18n="btnClearHistory">Tarixni tozalash</button>
             </div>
           </div>
-          <table>
-            <thead><tr><th>Date</th><th>Student</th><th>Group</th><th>Status</th></tr></thead>
-            <tbody id="attendanceAdminBody"></tbody>
-          </table>
+
+          <div id="dailyAttendanceHistoryList" class="day-group-list"></div>
         </div>
       </div>
 
@@ -2964,6 +3049,7 @@
     let monthlyChartInstance = null;
     let yearlyChartInstance = null;
     let teachersScoreChartInstance = null;
+    const expandedAttendanceDays = new Set();
 
     const REFRESH_INTERVALS = [15, 20, 30, 40, 50, 60, 120, 240];
     const savedInterval = Number(localStorage.getItem('adminRefreshInterval'));
@@ -3032,7 +3118,7 @@
         btnExcel: 'Excel (.xls) yuklash', btnClearHistory: 'Tarixni tozalash', balanceFormTitle: 'Balansni to‘ldirish yoki yechish',
         lblSelectStudent: 'O‘quvchini tanlang', lblTxType: 'Amal turi', lblAmount: 'Summa (so‘m)', lblDesc: 'Izoh',
         btnSave: 'Saqlash', txHistoryTitle: 'Oxirgi buxgalteriya operatsiyalari', bulkAttTitle: 'Birvarakayiga davomat olish',
-        lblDate: 'Sana', btnSaveBulk: 'Barchasini birga saqlash', singleAttTitle: 'Bitta o‘quvchiga davomat',
+        lblDate: 'Sana', btnSaveBulk: 'Sinf davomatini saqlash', singleAttTitle: 'Bitta o‘quvchiga davomat',
         lblStatus: 'Holati', attHistoryTitle: 'Oxirgi davomat yozuvlari', skillsFormTitle: 'Bilim ballarini yangilash (0 - 100)',
         lblSelectedPreview: 'TANLANGAN O‘QUVCHI KO‘RSATKICHI', rankingTableTitle: 'O‘quvchilar bilim reytingi va o‘rtacha ballar jadvali',
         addLessonTitle: 'Yangi darslik qo‘shish', lblTitle: 'Nomi / Sarlavha', lblFile: 'Darslik fayli (PDF, DOC, rasm yoki audio)', lblUrl: 'Havola (URL)',
@@ -3072,8 +3158,8 @@
         btnAddStudent: 'Save', allStudentsTitle: 'All Students List',
         btnExcel: 'Export Excel (.xls)', btnClearHistory: 'Clear History', balanceFormTitle: 'Deposit or Charge Balance',
         lblSelectStudent: 'Select Student', lblTxType: 'Action Type', lblAmount: 'Amount (UZS)', lblDesc: 'Note',
-        btnSave: 'Save', txHistoryTitle: 'Recent Finance Transactions', bulkAttTitle: 'Bulk Attendance (All Students)',
-        lblDate: 'Date', btnSaveBulk: 'Save All Attendance', singleAttTitle: 'Single Student Attendance',
+        btnSave: 'Save', txHistoryTitle: 'Recent Finance Transactions', bulkAttTitle: 'Class Attendance',
+        lblDate: 'Date', btnSaveBulk: 'Save Class Attendance', singleAttTitle: 'Single Student Attendance',
         lblStatus: 'Status', attHistoryTitle: 'Recent Attendance History', skillsFormTitle: 'Update Skill Scores (0 - 100)',
         lblSelectedPreview: 'SELECTED STUDENT PREVIEW', rankingTableTitle: 'Student Skill Ranking & Average Table',
         addLessonTitle: 'Add New Lesson', lblTitle: 'Title', lblFile: 'Upload File', lblUrl: 'Link (URL)',
@@ -3113,8 +3199,8 @@
         btnAddStudent: 'Сохранить', allStudentsTitle: 'Список всех учеников',
         btnExcel: 'Скачать Excel (.xls)', btnClearHistory: 'Очистить историю', balanceFormTitle: 'Пополнение или списание баланса',
         lblSelectStudent: 'Выберите ученика', lblTxType: 'Тип операции', lblAmount: 'Сумма (сум)', lblDesc: 'Примечание',
-        btnSave: 'Сохранить', txHistoryTitle: 'Последние финансовые операции', bulkAttTitle: 'Массовая посещаемость',
-        lblDate: 'Дата', btnSaveBulk: 'Сохранить все сразу', singleAttTitle: 'Посещаемость одного ученика',
+        btnSave: 'Сохранить', txHistoryTitle: 'Последние финансовые операции', bulkAttTitle: 'Посещаемость по классу',
+        lblDate: 'Дата', btnSaveBulk: 'Сохранить посещаемость класса', singleAttTitle: 'Посещаемость одного ученика',
         lblStatus: 'Статус', attHistoryTitle: 'История посещаемости', skillsFormTitle: 'Обновление баллов (0 - 100)',
         lblSelectedPreview: 'ПОКАЗАТЕЛИ ВЫБРАННОГО УЧЕНИКА', rankingTableTitle: 'Рейтинг учеников и средние баллы',
         addLessonTitle: 'Добавить новый урок', lblTitle: 'Название / Заголовок', lblFile: 'Загрузить файл', lblUrl: 'Ссылка (URL)',
@@ -3297,7 +3383,6 @@
     });
 
     const todayStr = new Date().toISOString().split('T')[0];
-    document.getElementById('attDate').value = todayStr;
     document.getElementById('bulkAttDate').value = todayStr;
     document.getElementById('closeMonthInput').value = new Date().toISOString().slice(0, 7);
 
@@ -3457,6 +3542,205 @@
       }
     }
 
+    // =========================================================
+    // SINF BO'YICHA DAVOMAT VA KUNLIK IXCHAM TARIX FUNKSIYALARI
+    // =========================================================
+    function getUniqueStudentGroups() {
+      const set = new Set();
+      studentsCache.forEach(s => {
+        String(s.group_name || '')
+          .split(',')
+          .map(g => g.trim())
+          .filter(Boolean)
+          .forEach(g => set.add(g));
+      });
+      return Array.from(set).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    }
+
+    function syncAttendanceClassSelectors() {
+      const groups = getUniqueStudentGroups();
+      const classSel = document.getElementById('attClassSelect');
+      const histGroupSel = document.getElementById('attHistoryGroupFilter');
+
+      if (classSel) {
+        const prev = classSel.value;
+        classSel.innerHTML =
+          `<option value="ALL">Barcha sinflar (${studentsCache.length})</option>` +
+          groups.map(g => {
+            const cnt = studentsCache.filter(s =>
+              String(s.group_name || '').split(',').map(x => x.trim()).includes(g)
+            ).length;
+            return `<option value="${escapeHtml(g)}">Sinf / Guruh ${escapeHtml(g)} (${cnt} ta)</option>`;
+          }).join('');
+        if (prev === 'ALL' || groups.includes(prev)) {
+          classSel.value = prev;
+        } else if (groups.length > 0) {
+          classSel.value = groups[0];
+        }
+      }
+
+      if (histGroupSel) {
+        const prevHist = histGroupSel.value;
+        histGroupSel.innerHTML =
+          `<option value="ALL">Barcha guruhlar</option>` +
+          groups.map(g => `<option value="${escapeHtml(g)}">Guruh ${escapeHtml(g)}</option>`).join('');
+        if (prevHist === 'ALL' || groups.includes(prevHist)) {
+          histGroupSel.value = prevHist;
+        }
+      }
+    }
+
+    function renderClassAttendanceRows() {
+      const tbody = document.getElementById('bulkAttendanceBody');
+      const badge = document.getElementById('attClassCountBadge');
+      if (!tbody) return;
+
+      const selectedGroup = document.getElementById('attClassSelect')?.value || 'ALL';
+      const list = selectedGroup === 'ALL'
+        ? studentsCache
+        : studentsCache.filter(s =>
+            String(s.group_name || '').split(',').map(x => x.trim()).includes(selectedGroup)
+          );
+
+      if (badge) {
+        badge.textContent = selectedGroup === 'ALL'
+          ? `Barcha sinflar: ${list.length} ta o‘quvchi`
+          : `Guruh ${selectedGroup}: ${list.length} ta o‘quvchi`;
+      }
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Tanlangan sinfda o‘quvchilar topilmadi</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(s => `
+        <tr>
+          <td><b>${escapeHtml(s.full_name)}</b></td>
+          <td><b>${escapeHtml(s.group_name || '-')}</b></td>
+          <td>${escapeHtml(s.level || '-')}</td>
+          <td>
+            <select class="bulk-att-select" data-student-id="${s.id}" style="width:140px; padding:6px 10px;">
+              <option value="present" selected>present</option>
+              <option value="absent">absent</option>
+              <option value="excused">excused</option>
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderDailyAttendanceHistory() {
+      const container = document.getElementById('dailyAttendanceHistoryList');
+      if (!container) return;
+
+      const dateFilter = (document.getElementById('attHistoryDateFilter')?.value || '').trim();
+      const groupFilter = document.getElementById('attHistoryGroupFilter')?.value || 'ALL';
+
+      const filtered = attCache.filter(a => {
+        const matchDate = !dateFilter || String(a.lesson_date || '').startsWith(dateFilter);
+        const aGroup = String(a.group_name || '').trim();
+        const matchGroup = groupFilter === 'ALL' || aGroup.split(',').map(x => x.trim()).includes(groupFilter);
+        return matchDate && matchGroup;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div style="text-align:center; color:var(--muted); padding:18px;">Tanlangan sana/guruh bo‘yicha davomat yozuvlari topilmadi</div>`;
+        return;
+      }
+
+      const dayMap = new Map();
+      filtered.forEach(item => {
+        const dKey = String(item.lesson_date || 'Noma’lum sana').slice(0, 10);
+        if (!dayMap.has(dKey)) {
+          dayMap.set(dKey, {
+            date: dKey,
+            records: [],
+            present: 0,
+            absent: 0,
+            excused: 0,
+            groups: new Set()
+          });
+        }
+        const entry = dayMap.get(dKey);
+        entry.records.push(item);
+        const st = String(item.status || '').toLowerCase();
+        if (st === 'present') entry.present += 1;
+        else if (st === 'excused') entry.excused += 1;
+        else entry.absent += 1;
+        if (item.group_name) {
+          String(item.group_name).split(',').map(g => g.trim()).filter(Boolean).forEach(g => entry.groups.add(g));
+        }
+      });
+
+      const days = Array.from(dayMap.values()).sort((a, b) => b.date.localeCompare(a.date));
+
+      container.innerHTML = days.map(d => {
+        const isOpen = expandedAttendanceDays.has(d.date);
+        const groupsText = Array.from(d.groups).join(', ') || '-';
+        const rowsHtml = d.records.map(r => `
+          <tr>
+            <td><b>${escapeHtml(r.full_name)}</b></td>
+            <td>${escapeHtml(r.group_name || '-')}</td>
+            <td><span class="${r.status === 'present' ? 'badge-ok' : 'badge-low'}">${escapeHtml(r.status)}</span></td>
+          </tr>
+        `).join('');
+
+        return `
+          <div class="day-group-card ${isOpen ? 'open' : ''}" data-day-key="${escapeHtml(d.date)}">
+            <div class="day-group-header" onclick="toggleDayAttendanceGroup('${escapeHtml(d.date)}')">
+              <div class="day-group-title">
+                <span>📅 ${escapeHtml(d.date)}</span>
+                <span class="badge-ok">Guruh: ${escapeHtml(groupsText)}</span>
+                <span style="font-size:12px; color:var(--muted);">${d.records.length} ta yozuv</span>
+              </div>
+              <div class="day-group-stats">
+                <span class="badge-ok">Keldi: ${d.present}</span>
+                <span class="badge-low">Kelmadi: ${d.absent}</span>
+                ${d.excused > 0 ? `<span class="btn-fee">Sababli: ${d.excused}</span>` : ''}
+                <span style="color:var(--muted);">${isOpen ? '▲ Yopish' : '▼ Ochish'}</span>
+              </div>
+            </div>
+            <div class="day-group-body">
+              <table>
+                <thead><tr><th>Student</th><th>Group</th><th>Status</th></tr></thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleDayAttendanceGroup(dayKey) {
+      if (expandedAttendanceDays.has(dayKey)) {
+        expandedAttendanceDays.delete(dayKey);
+      } else {
+        expandedAttendanceDays.add(dayKey);
+      }
+      renderDailyAttendanceHistory();
+    }
+
+    document.getElementById('attClassSelect')?.addEventListener('change', renderClassAttendanceRows);
+    document.getElementById('attHistoryDateFilter')?.addEventListener('change', renderDailyAttendanceHistory);
+    document.getElementById('attHistoryGroupFilter')?.addEventListener('change', renderDailyAttendanceHistory);
+    document.getElementById('resetAttHistoryFilterBtn')?.addEventListener('click', () => {
+      const df = document.getElementById('attHistoryDateFilter');
+      const gf = document.getElementById('attHistoryGroupFilter');
+      if (df) df.value = '';
+      if (gf) gf.value = 'ALL';
+      renderDailyAttendanceHistory();
+    });
+
+    document.getElementById('markAllPresentBtn')?.addEventListener('click', () => {
+      document.querySelectorAll('.bulk-att-select').forEach(sel => { sel.value = 'present'; });
+      showToast('Barchasi Present qilindi');
+    });
+
+    document.getElementById('markAllAbsentBtn')?.addEventListener('click', () => {
+      document.querySelectorAll('.bulk-att-select').forEach(sel => { sel.value = 'absent'; });
+      showToast('Barchasi Absent qilindi');
+    });
+
     async function loadAllAdminData() {
       try {
         const [
@@ -3513,25 +3797,14 @@
         renderTeacherSchedules();
 
         const optionsHtml = students.map(s => `<option value="${s.id}">${escapeHtml(s.full_name)} (${escapeHtml(s.group_name || '-')} — ${escapeHtml(s.level || 'Starter')})</option>`).join('');
-        ['finStudentSelect', 'attStudentSelect', 'skStudentSelect'].forEach(id => {
+        ['finStudentSelect', 'skStudentSelect'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.innerHTML = optionsHtml;
         });
 
-        document.getElementById('bulkAttendanceBody').innerHTML = students.map(s => `
-          <tr>
-            <td><b>${escapeHtml(s.full_name)}</b></td>
-            <td>${escapeHtml(s.group_name || '-')}</td>
-            <td>${escapeHtml(s.level)}</td>
-            <td>
-              <select class="bulk-att-select" data-student-id="${s.id}" style="width:140px; padding:6px 10px;">
-                <option value="present" selected>Present</option>
-                <option value="absent">Absent</option>
-                <option value="excused">Excused</option>
-              </select>
-            </td>
-          </tr>
-        `).join('');
+        syncAttendanceClassSelectors();
+        renderClassAttendanceRows();
+        renderDailyAttendanceHistory();
 
         updateSkillPreview();
 
@@ -3577,15 +3850,6 @@
             <td>${t.type === 'deposit' ? '<span class="badge-ok">+ Deposit</span>' : '<span class="badge-low">- Charge</span>'}</td>
             <td><b>${Number(t.amount).toLocaleString()} so‘m</b></td>
             <td>${escapeHtml(t.description || '-')}</td>
-          </tr>
-        `).join('');
-
-        document.getElementById('attendanceAdminBody').innerHTML = atts.map(a => `
-          <tr>
-            <td>${escapeHtml(a.lesson_date)}</td>
-            <td><b>${escapeHtml(a.full_name)}</b></td>
-            <td>${escapeHtml(a.group_name || '-')}</td>
-            <td><span class="${a.status === 'present' ? 'badge-ok' : 'badge-low'}">${escapeHtml(a.status)}</span></td>
           </tr>
         `).join('');
 
@@ -4314,23 +4578,13 @@
       const lesson_date = document.getElementById('bulkAttDate').value;
       const selects = document.querySelectorAll('.bulk-att-select');
       const records = Array.from(selects).map(sel => ({ student_id: Number(sel.dataset.studentId), status: sel.value }));
+      if (!lesson_date || records.length === 0) {
+        showToast('Sana yoki o‘quvchilar ro‘yxati bo‘sh!');
+        return;
+      }
       try {
         const res = await api('/api/admin/attendance/bulk', { method: 'POST', body: JSON.stringify({ lesson_date, records }) });
-        showToast(res.message); loadAllAdminData();
-      } catch (err) { showToast(err.message); }
-    });
-
-    document.getElementById('attendanceForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      try {
-        const res = await api('/api/admin/attendance', {
-          method: 'POST',
-          body: JSON.stringify({
-            student_id: Number(document.getElementById('attStudentSelect').value),
-            lesson_date: document.getElementById('attDate').value,
-            status: document.getElementById('attStatus').value
-          })
-        });
+        expandedAttendanceDays.add(lesson_date);
         showToast(res.message); loadAllAdminData();
       } catch (err) { showToast(err.message); }
     });
