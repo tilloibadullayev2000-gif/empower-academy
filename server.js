@@ -1903,35 +1903,65 @@ app.get('/api/admin/students', authMiddleware, adminOnly, async (req, res) => {
 });
 
 app.post('/api/admin/students', authMiddleware, adminOnly, async (req, res) => {
+  const client = await pool.connect();
   try {
     const {
       full_name, username, password, level, group_name, monthly_fee,
       photo_base64, photo_url, avatar_url, photo_name
     } = req.body;
+
+    if (!full_name || !username || !password) {
+      return res.status(400).json({ error: 'Ism, login va parol majburiy!' });
+    }
+
     await ensureUserExtraColumns();
-    const hashed = bcrypt.hashSync(password, 10);
+    const hashed = bcrypt.hashSync(String(password), 10);
     const savedPhotoUrl = saveBase64File(photo_base64 || photo_url || avatar_url, 'student', photo_name);
     const normLevel = normalizeLevel(level);
     const normGroup = normalizeGroupCode(group_name, normLevel);
+    const feeAmount = Math.max(0, Number(monthly_fee) || 500000);
+    const ts = nowFormatted();
+
+    await client.query('BEGIN');
 
     const result = await dbRun(
-      `INSERT INTO users (full_name, username, password, role, level, group_name, monthly_fee, photo_url, created_at)
-       VALUES (?, ?, ?, 'student', ?, ?, ?, ?, ?) RETURNING id`,
+      `INSERT INTO users (full_name, username, password, role, level, group_name, balance, monthly_fee, photo_url, created_at)
+       VALUES (?, ?, ?, 'student', ?, ?, ?, ?, ?, ?) RETURNING id`,
       [
-        full_name,
-        username,
+        String(full_name).trim(),
+        String(username).trim(),
         hashed,
         normLevel,
         normGroup,
-        monthly_fee || 500000,
+        feeAmount,
+        feeAmount,
         savedPhotoUrl,
-        nowFormatted()
-      ]
+        ts
+      ],
+      client
     );
 
-    res.json({ message: 'O‘quvchi qo‘shildi', id: result.lastID, photo_url: savedPhotoUrl });
+    const newStudentId = result.lastID;
+    if (feeAmount > 0 && newStudentId) {
+      await dbRun(
+        `INSERT INTO transactions (student_id, amount, type, description, created_at)
+         VALUES (?, ?, 'deposit', ?, ?)`,
+        [newStudentId, feeAmount, `Ro‘yxatdan o‘tishda oylik to‘lov (${normGroup})`, ts],
+        client
+      );
+    }
+
+    await client.query('COMMIT');
+    res.json({
+      message: 'O‘quvchi qo‘shildi va to‘lov balans hamda kassaga kiritildi!',
+      id: newStudentId,
+      photo_url: savedPhotoUrl
+    });
   } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
     res.status(400).json({ error: 'Bu login band yoki ma’lumot xato: ' + err.message });
+  } finally {
+    client.release();
   }
 });
 
