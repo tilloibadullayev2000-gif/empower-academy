@@ -961,6 +961,85 @@
     th, td { padding: 11px 10px; text-align: left; font-size: 13px; border-bottom: 1px solid var(--row-border); vertical-align: middle; }
     th { color: var(--muted); font-weight: 700; }
 
+    /* KUN BO'YICHA IXCHAM TARIX (ACCORDION) */
+    .history-day-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .history-day-card {
+      background: var(--input-bg);
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .history-day-card:hover {
+      border-color: rgba(255, 215, 0, 0.65);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+    .history-day-header {
+      padding: 13px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .history-day-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .history-date-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--heading);
+    }
+    .history-group-pill {
+      background: #dcfce7;
+      color: #15803d;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    body.dark .history-group-pill {
+      background: rgba(22, 163, 74, 0.25);
+      color: #4ade80;
+    }
+    .history-count-meta {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .history-day-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .history-toggle-lbl {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--heading);
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.14);
+    }
+    .history-day-body {
+      display: none;
+      padding: 0 16px 14px;
+      border-top: 1px solid var(--row-border);
+    }
+    .history-day-card.open .history-day-body {
+      display: block;
+    }
+
     .settings-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -1382,20 +1461,55 @@
 
       <!-- 2. DAVOMAT -->
       <div id="attendanceTab" class="section" data-ny-theme="attendance">
+        <!-- 1) BITTA O'QUVCHINI ALOHIDA BELGILASH -->
         <div class="card">
           <div class="form-hero-header">
             <div>
-              <div class="ny-section-ribbon">❄️ Birvarakayiga davomat</div>
-              <h2>Guruh yoki daraja bo‘yicha davomat olish</h2>
-              <div class="form-hero-sub">Sanani tanlang, holatlarni belgilang va bir tugma bilan saqlang</div>
+              <div class="ny-section-ribbon">👤 Yakka tartibda davomat</div>
+              <h2>Bitta o‘quvchini belgilash</h2>
+              <div class="form-hero-sub">Kechikkan yoki yakka tartibda kelgan o‘quvchini tezkor belgilang</div>
+            </div>
+          </div>
+
+          <form id="singleAttForm">
+            <div class="grid-3" style="align-items:end;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="singleAttStudent">O‘quvchini tanlang</label>
+                <select id="singleAttStudent" required></select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="singleAttDate">Sana</label>
+                <input type="date" id="singleAttDate" required />
+              </div>
+              <div class="form-group" style="margin-bottom:0; display:flex; gap:8px;">
+                <select id="singleAttStatus" style="max-width:150px;">
+                  <option value="present">Present (Keldi)</option>
+                  <option value="absent">Absent (Kelmadi)</option>
+                  <option value="excused">Excused (Sababli)</option>
+                </select>
+                <button type="submit" class="btn-primary" style="white-space:nowrap;">Saqlash</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- 2) SINF / GURUH VA DARAJA BO'YICHA DAVOMAT -->
+        <div class="card">
+          <div class="form-hero-header">
+            <div>
+              <div class="ny-section-ribbon">❄️ Sinf / Guruh bo‘yicha davomat</div>
+              <h2>Sinf / Guruh yoki daraja bo‘yicha davomat olish</h2>
+              <div class="form-hero-sub">Avval sinf (guruh) yoki darajani tanlang — faqat shu o‘quvchilar chiqadi</div>
             </div>
             <div class="calligraphy-note" aria-hidden="true">Intizom — muvaffaqiyat garovi... ✦</div>
           </div>
 
           <div class="grid-3" style="margin-bottom:14px; align-items:end;">
             <div class="form-group" style="margin-bottom:0;">
-              <label for="bulkAttDate">Dars sanasi</label>
-              <input type="date" id="bulkAttDate" />
+              <label for="attGroupFilter">Sinf / Guruh</label>
+              <select id="attGroupFilter">
+                <option value="ALL">Barcha sinf / guruhlar</option>
+              </select>
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label for="attLevelFilter">Daraja bo‘yicha filtr</label>
@@ -1410,10 +1524,19 @@
                 <option value="Prime">Prime</option>
               </select>
             </div>
-            <div class="form-group" style="margin-bottom:0; display:flex; gap:8px;">
-              <button type="button" class="btn-primary" id="markAllPresentBtn" style="padding:10px 12px; font-size:12px;">Barchani Present</button>
-              <button type="button" class="btn-success" id="saveBulkAttBtn">Saqlash</button>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="bulkAttDate">Dars sanasi</label>
+              <input type="date" id="bulkAttDate" />
             </div>
+          </div>
+
+          <div class="card-header-flex" style="margin-bottom:10px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-primary" id="markAllPresentBtn" style="padding:8px 13px; font-size:12px;">✅ Barchasini Present</button>
+              <button type="button" class="btn-select" id="markAllAbsentBtn" style="padding:8px 13px; font-size:12px;">❌ Barchasini Absent</button>
+              <button type="button" class="btn-success" id="saveBulkAttBtn" style="padding:8px 18px; font-size:13px;">Sinf davomatini saqlash</button>
+            </div>
+            <div id="bulkAttCountBadge" style="font-size:12px; font-weight:800; color:#059669;">Jami: 0 ta o‘quvchi</div>
           </div>
 
           <table>
@@ -1424,18 +1547,24 @@
           </table>
         </div>
 
+        <!-- 3) KUN BO'YICHA IXCHAM DAVOMAT TARIXI -->
         <div class="card">
-          <div class="ny-section-ribbon">📋 Davomat tarixi</div>
+          <div class="ny-section-ribbon">🗓️ Kunlik davomat tarixi</div>
           <div class="card-header-flex">
-            <h2>Oxirgi davomat yozuvlari</h2>
-            <button type="button" class="btn-excel" id="exportAttendanceExcelBtn">Excel (.xls) yuklash</button>
+            <div>
+              <h2>Davomat tarixi (Kun bo‘yicha ixcham)</h2>
+              <div class="form-hero-sub">Kun qatorini bossangiz, o‘sha kundagi o‘quvchilar ro‘yxati ochiladi</div>
+            </div>
+            <div class="filter-bar">
+              <input type="date" id="attHistDateFilter" title="Sana bo‘yicha qidirish" />
+              <select id="attHistGroupFilter">
+                <option value="ALL">Barcha guruhlar</option>
+              </select>
+              <button type="button" class="btn-select" id="attHistClearBtn" style="padding:9px 12px; font-size:12px;">Tozalash</button>
+              <button type="button" class="btn-excel" id="exportAttendanceExcelBtn">Excel (.xls) yuklash</button>
+            </div>
           </div>
-          <table>
-            <thead>
-              <tr><th>Sana</th><th>O‘quvchi</th><th>Guruh</th><th>Daraja</th><th>Holat</th></tr>
-            </thead>
-            <tbody id="attendanceHistoryBody"></tbody>
-          </table>
+          <div id="attendanceDailyAccordion" class="history-day-list"></div>
         </div>
       </div>
 
@@ -1496,16 +1625,18 @@
         </div>
 
         <div class="card">
-          <div class="ny-section-ribbon">🕒 Qo‘yilgan baholar tarixi</div>
-          <h2>Oxirgi baholash yozuvlari</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Vaqt</th><th>O‘quvchi</th><th>Grammar</th><th>Listening</th><th>Reading</th><th>Vocab</th><th>Writing</th><th>Speaking</th><th>Ustoz</th>
-              </tr>
-            </thead>
-            <tbody id="skillEvaluationsBody"></tbody>
-          </table>
+          <div class="ny-section-ribbon">🗓️ Kunlik baholar tarixi</div>
+          <div class="card-header-flex">
+            <div>
+              <h2>Qo‘yilgan baholar tarixi (Kun bo‘yicha ixcham)</h2>
+              <div class="form-hero-sub">Kun qatorini bossangiz, o‘sha kungi baholash yozuvlari ochiladi</div>
+            </div>
+            <div class="filter-bar">
+              <input type="date" id="skillHistDateFilter" title="Sana bo‘yicha qidirish" />
+              <button type="button" class="btn-select" id="skillHistClearBtn" style="padding:9px 12px; font-size:12px;">Tozalash</button>
+            </div>
+          </div>
+          <div id="skillEvaluationsAccordion" class="history-day-list"></div>
         </div>
       </div>
 
@@ -1543,25 +1674,33 @@
         </div>
 
         <div class="card">
-          <div class="ny-section-ribbon">📌 Berilgan vazifalar</div>
-          <h2>Faol uyga vazifalar</h2>
-          <table>
-            <thead>
-              <tr><th>#</th><th>Nomi</th><th>Izoh</th><th>Daraja</th><th>Muddat</th><th>Yaratilgan</th></tr>
-            </thead>
-            <tbody id="assignmentsListBody"></tbody>
-          </table>
+          <div class="ny-section-ribbon">🗓️ Kunlik vazifalar tarixi</div>
+          <div class="card-header-flex">
+            <div>
+              <h2>Berilgan vazifalar tarixi (Kun bo‘yicha ixcham)</h2>
+              <div class="form-hero-sub">Kun qatorini bossangiz, o‘sha kuni berilgan vazifalar ochiladi</div>
+            </div>
+            <div class="filter-bar">
+              <input type="date" id="asHistDateFilter" title="Sana bo‘yicha qidirish" />
+              <button type="button" class="btn-select" id="asHistClearBtn" style="padding:9px 12px; font-size:12px;">Tozalash</button>
+            </div>
+          </div>
+          <div id="assignmentsDailyAccordion" class="history-day-list"></div>
         </div>
 
         <div class="card">
-          <div class="ny-section-ribbon">✅ Javoblarni tekshirish va baholash</div>
-          <h2>O‘quvchilar yuborgan javoblar</h2>
-          <table>
-            <thead>
-              <tr><th>O‘quvchi</th><th>Vazifa</th><th>Javob matni</th><th>Havola</th><th>Baho (0-100)</th><th>Izoh</th><th>Amal</th></tr>
-            </thead>
-            <tbody id="submissionsBody"></tbody>
-          </table>
+          <div class="ny-section-ribbon">✅ Kunlik javoblar va baholash</div>
+          <div class="card-header-flex">
+            <div>
+              <h2>O‘quvchilar yuborgan javoblar (Kun bo‘yicha ixcham)</h2>
+              <div class="form-hero-sub">Kun qatorini bossangiz, o‘sha kun kelgan javoblarni tekshirib baholashingiz mumkin</div>
+            </div>
+            <div class="filter-bar">
+              <input type="date" id="subHistDateFilter" title="Sana bo‘yicha qidirish" />
+              <button type="button" class="btn-select" id="subHistClearBtn" style="padding:9px 12px; font-size:12px;">Tozalash</button>
+            </div>
+          </div>
+          <div id="submissionsDailyAccordion" class="history-day-list"></div>
         </div>
       </div>
 
@@ -1613,14 +1752,18 @@
         </div>
 
         <div class="card">
-          <div class="ny-section-ribbon">📂 Yuklangan materiallar</div>
-          <h2>Darsliklar ro‘yxati</h2>
-          <table>
-            <thead>
-              <tr><th>#</th><th>Nomi</th><th>Daraja</th><th>Izoh</th><th>Fayl / Havola</th></tr>
-            </thead>
-            <tbody id="lessonsListBody"></tbody>
-          </table>
+          <div class="ny-section-ribbon">🗓️ Kunlik darsliklar tarixi</div>
+          <div class="card-header-flex">
+            <div>
+              <h2>Yuklangan darsliklar ro‘yxati (Kun bo‘yicha ixcham)</h2>
+              <div class="form-hero-sub">Kun qatorini bossangiz, o‘sha kuni yuklangan darsliklar ochiladi</div>
+            </div>
+            <div class="filter-bar">
+              <input type="date" id="lesHistDateFilter" title="Sana bo‘yicha qidirish" />
+              <button type="button" class="btn-select" id="lesHistClearBtn" style="padding:9px 12px; font-size:12px;">Tozalash</button>
+            </div>
+          </div>
+          <div id="lessonsDailyAccordion" class="history-day-list"></div>
         </div>
       </div>
 
@@ -1864,6 +2007,30 @@
       return String(str ?? '')
         .replace(/&/g, '&amp;').replace(/</g, '&lt;')
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function extractDateOnly(rawVal) {
+      if (!rawVal) return 'Noma’lum sana';
+      const s = String(rawVal).trim();
+      const isoMatch = s.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (isoMatch) return isoMatch[1];
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        return d.toISOString().slice(0, 10);
+      }
+      return s.slice(0, 10) || 'Noma’lum sana';
+    }
+
+    const openAccordionKeys = new Set();
+    function toggleHistoryAccordion(cardEl, key) {
+      if (!cardEl) return;
+      const isOpen = cardEl.classList.toggle('open');
+      const lbl = cardEl.querySelector('.history-toggle-lbl');
+      if (lbl) lbl.textContent = isOpen ? '▲ Yopish' : '▼ Ochish';
+      if (key) {
+        if (isOpen) openAccordionKeys.add(key);
+        else openAccordionKeys.delete(key);
+      }
     }
 
     let toastTimer = null;
@@ -2126,7 +2293,7 @@
     setInterval(async () => {
       if (document.hidden || isRefreshing) return;
       const tag = document.activeElement ? document.activeElement.tagName : '';
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       remainingRefreshSec -= 1;
       if (remainingRefreshSec <= 0) {
         remainingRefreshSec = currentRefreshSec;
@@ -2136,7 +2303,9 @@
       syncRefreshUi();
     }, 1000);
 
-    document.getElementById('bulkAttDate').value = new Date().toISOString().slice(0, 10);
+    const todayStr = new Date().toISOString().slice(0, 10);
+    document.getElementById('bulkAttDate').value = todayStr;
+    document.getElementById('singleAttDate').value = todayStr;
 
     document.getElementById('lesFile').addEventListener('change', (e) => {
       const file = e.target.files[0];
@@ -2271,13 +2440,89 @@
       downloadExcelXls('oquvchilar_natijalari.xls', ['#', 'Full Name', 'Level', 'Group', 'Grammar', 'Listening', 'Reading', 'Vocabulary', 'Writing', 'Speaking', 'Overall Avg'], rows);
     });
 
+    /* DAVOMAT: GURUHLAR RO'YXATINI TO'LDIRISH VA YAKKA/SINFLIK DAVOMAT */
+    function populateAttendanceSelectors() {
+      const singleSel = document.getElementById('singleAttStudent');
+      if (singleSel) {
+        const prev = singleSel.value;
+        singleSel.innerHTML = (studentsCache || []).map(s =>
+          `<option value="${s.id}">${escapeHtml(s.full_name)} (Guruh: ${escapeHtml(s.group_name || '-')} • ${escapeHtml(s.level || '-')})</option>`
+        ).join('') || '<option value="">O‘quvchilar yo‘q</option>';
+        if (prev && studentsCache.some(s => String(s.id) === String(prev))) singleSel.value = prev;
+      }
+
+      const groupCounts = {};
+      (studentsCache || []).forEach(s => {
+        const g = (s.group_name || '').trim();
+        if (g) groupCounts[g] = (groupCounts[g] || 0) + 1;
+      });
+      const sortedGroups = Object.keys(groupCounts).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+      const attGroupSel = document.getElementById('attGroupFilter');
+      if (attGroupSel) {
+        const prevG = attGroupSel.value || 'ALL';
+        attGroupSel.innerHTML = `<option value="ALL">Barcha sinf / guruhlar (${studentsCache.length} ta)</option>` +
+          sortedGroups.map(g => `<option value="${escapeHtml(g)}">Sinf / Guruh ${escapeHtml(g)} (${groupCounts[g]} ta)</option>`).join('');
+        if (prevG === 'ALL' || sortedGroups.includes(prevG)) attGroupSel.value = prevG;
+      }
+
+      const histGroupSel = document.getElementById('attHistGroupFilter');
+      if (histGroupSel) {
+        const prevHG = histGroupSel.value || 'ALL';
+        const allGroups = new Set([...sortedGroups]);
+        (attendanceHistoryCache || []).forEach(a => {
+          if (a.group_name) allGroups.add(String(a.group_name).trim());
+        });
+        const merged = Array.from(allGroups).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+        histGroupSel.innerHTML = `<option value="ALL">Barcha guruhlar</option>` +
+          merged.map(g => `<option value="${escapeHtml(g)}">Guruh: ${escapeHtml(g)}</option>`).join('');
+        if (prevHG === 'ALL' || merged.includes(prevHG)) histGroupSel.value = prevHG;
+      }
+    }
+
+    document.getElementById('singleAttForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const student_id = Number(document.getElementById('singleAttStudent').value);
+      const lesson_date = document.getElementById('singleAttDate').value;
+      const status = document.getElementById('singleAttStatus').value;
+      if (!student_id || !lesson_date) return showToast('O‘quvchi va sanani tanlang!');
+      try {
+        await api('/api/teacher/attendance/bulk', 'POST', {
+          lesson_date,
+          records: [{ student_id, status }]
+        });
+        showToast('Bitta o‘quvchi davomati saqlandi! ✅');
+        await loadAttendanceHistory();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
     function renderBulkAttendance() {
+      const grp = document.getElementById('attGroupFilter')?.value || 'ALL';
       const lvl = document.getElementById('attLevelFilter')?.value || 'ALL';
-      const list = (studentsCache || []).filter(s => lvl === 'ALL' || s.level === lvl);
+      const list = (studentsCache || []).filter(s => {
+        const matchG = grp === 'ALL' || String(s.group_name || '').trim() === grp;
+        const matchL = lvl === 'ALL' || s.level === lvl;
+        return matchG && matchL;
+      });
+
+      const badge = document.getElementById('bulkAttCountBadge');
+      if (badge) {
+        badge.textContent = grp === 'ALL'
+          ? `Jami: ${list.length} ta o‘quvchi`
+          : `Guruh ${grp}: ${list.length} ta o‘quvchi`;
+      }
+
       document.getElementById('bulkAttendanceBody').innerHTML = list.map(s => `
         <tr>
-          <td><b>${escapeHtml(s.full_name || '-')}</b></td>
-          <td>${escapeHtml(s.group_name || '-')}</td>
+          <td>
+            <span class="st-name-cell">
+              <img src="${escapeHtml(getPhotoSrc(s))}" alt="" class="st-avatar" onerror="this.src='/logo.jpg'" />
+              <b>${escapeHtml(s.full_name || '-')}</b>
+            </span>
+          </td>
+          <td><b>${escapeHtml(s.group_name || '-')}</b></td>
           <td>${escapeHtml(s.level || '-')}</td>
           <td>
             <select class="bulk-att-select" data-student-id="${s.id}" style="max-width:170px;">
@@ -2287,13 +2532,18 @@
             </select>
           </td>
         </tr>
-      `).join('') || '<tr><td colspan="4">O‘quvchilar yo‘q</td></tr>';
+      `).join('') || '<tr><td colspan="4">Tanlangan sinf/darajada o‘quvchilar yo‘q</td></tr>';
     }
 
+    document.getElementById('attGroupFilter')?.addEventListener('change', renderBulkAttendance);
     document.getElementById('attLevelFilter')?.addEventListener('change', renderBulkAttendance);
     document.getElementById('markAllPresentBtn')?.addEventListener('click', () => {
       document.querySelectorAll('.bulk-att-select').forEach(sel => { sel.value = 'present'; });
       showToast('Barchasi Present qilib belgilandi');
+    });
+    document.getElementById('markAllAbsentBtn')?.addEventListener('click', () => {
+      document.querySelectorAll('.bulk-att-select').forEach(sel => { sel.value = 'absent'; });
+      showToast('Barchasi Absent qilib belgilandi');
     });
 
     document.getElementById('saveBulkAttBtn')?.addEventListener('click', async () => {
@@ -2306,23 +2556,109 @@
       if (records.length === 0) return showToast('Davomat uchun o‘quvchi topilmadi');
       try {
         await api('/api/teacher/attendance/bulk', 'POST', { lesson_date, records });
-        showToast('Davomat saqlandi!');
+        showToast('Sinf davomati saqlandi! 🎉');
         await loadAttendanceHistory();
       } catch (err) { showToast(err.message); }
+    });
+
+    /* KUN BO'YICHA IXCHAM DAVOMAT TARIXI */
+    function renderAttendanceDailyAccordion() {
+      const container = document.getElementById('attendanceDailyAccordion');
+      if (!container) return;
+
+      const filterDate = document.getElementById('attHistDateFilter')?.value || '';
+      const filterGroup = document.getElementById('attHistGroupFilter')?.value || 'ALL';
+
+      const filtered = (attendanceHistoryCache || []).filter(a => {
+        const dStr = extractDateOnly(a.lesson_date);
+        const matchD = !filterDate || dStr === filterDate;
+        const matchG = filterGroup === 'ALL' || String(a.group_name || '').trim() === filterGroup;
+        return matchD && matchG;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="padding:14px; color:var(--muted); font-weight:700;">Davomat yozuvlari topilmadi</div>';
+        return;
+      }
+
+      const byDate = {};
+      filtered.forEach(a => {
+        const dKey = extractDateOnly(a.lesson_date);
+        if (!byDate[dKey]) byDate[dKey] = [];
+        byDate[dKey].push(a);
+      });
+
+      const dates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
+
+      container.innerHTML = dates.map(dKey => {
+        const items = byDate[dKey];
+        const groups = Array.from(new Set(items.map(x => x.group_name).filter(Boolean)));
+        const presentCnt = items.filter(x => String(x.status).toLowerCase() === 'present').length;
+        const absentCnt = items.filter(x => String(x.status).toLowerCase() === 'absent').length;
+        const excusedCnt = items.filter(x => String(x.status).toLowerCase() === 'excused').length;
+        const accKey = `att_${dKey}`;
+        const isOpen = openAccordionKeys.has(accKey);
+
+        const rowsHtml = items.map(a => {
+          const stLower = String(a.status || '').toLowerCase();
+          const badge = stLower === 'present'
+            ? '<span class="badge-ok">Present</span>'
+            : stLower === 'absent'
+              ? '<span class="badge-low">Absent</span>'
+              : '<span class="badge-warn">Excused</span>';
+          return `
+            <tr>
+              <td><b>${escapeHtml(a.full_name || '-')}</b></td>
+              <td>${escapeHtml(a.group_name || '-')}</td>
+              <td>${escapeHtml(a.level || '-')}</td>
+              <td>${badge}</td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <div class="history-day-card ${isOpen ? 'open' : ''}">
+            <div class="history-day-header" onclick="toggleHistoryAccordion(this.parentElement, '${accKey}')">
+              <div class="history-day-left">
+                <span class="history-date-title">🗓️ ${escapeHtml(dKey)}</span>
+                ${groups.length ? `<span class="history-group-pill">Guruh: ${escapeHtml(groups.join(', '))}</span>` : ''}
+                <span class="history-count-meta">${items.length} ta yozuv</span>
+              </div>
+              <div class="history-day-right">
+                <span class="badge-ok">Keldi: ${presentCnt}</span>
+                <span class="badge-low">Kelmadi: ${absentCnt}</span>
+                ${excusedCnt > 0 ? `<span class="badge-warn">Sababli: ${excusedCnt}</span>` : ''}
+                <span class="history-toggle-lbl">${isOpen ? '▲ Yopish' : '▼ Ochish'}</span>
+              </div>
+            </div>
+            <div class="history-day-body">
+              <table>
+                <thead>
+                  <tr><th>O‘quvchi</th><th>Guruh</th><th>Daraja</th><th>Holat</th></tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('attHistDateFilter')?.addEventListener('change', renderAttendanceDailyAccordion);
+    document.getElementById('attHistGroupFilter')?.addEventListener('change', renderAttendanceDailyAccordion);
+    document.getElementById('attHistClearBtn')?.addEventListener('click', () => {
+      const dInp = document.getElementById('attHistDateFilter');
+      const gSel = document.getElementById('attHistGroupFilter');
+      if (dInp) dInp.value = '';
+      if (gSel) gSel.value = 'ALL';
+      renderAttendanceDailyAccordion();
     });
 
     async function loadAttendanceHistory() {
       try {
         attendanceHistoryCache = await api('/api/teacher/attendance');
-        document.getElementById('attendanceHistoryBody').innerHTML = (attendanceHistoryCache || []).slice(0, 60).map(a => `
-          <tr>
-            <td>${escapeHtml(a.lesson_date || '-')}</td>
-            <td><b>${escapeHtml(a.full_name || '-')}</b></td>
-            <td>${escapeHtml(a.group_name || '-')}</td>
-            <td>${escapeHtml(a.level || '-')}</td>
-            <td>${escapeHtml(a.status || '-')}</td>
-          </tr>
-        `).join('') || '<tr><td colspan="5">Davomat yozuvlari yo‘q</td></tr>';
+        populateAttendanceSelectors();
+        renderAttendanceDailyAccordion();
       } catch (err) { console.error(err); }
     }
 
@@ -2331,6 +2667,7 @@
       downloadExcelXls('davomat_jurnali.xls', ['Date', 'Student', 'Group', 'Level', 'Status'], rows);
     });
 
+    /* KO'NIKMALAR & REYTING + KUN BO'YICHA BAHOLAR TARIXI */
     function updateLiveSkillPreview() {
       const id = Number(document.getElementById('skStudentSelect')?.value);
       const st = studentsCache.find(x => x.id === id);
@@ -2382,6 +2719,84 @@
       } catch (err) { showToast(err.message); }
     });
 
+    function renderSkillEvaluationsDailyAccordion() {
+      const container = document.getElementById('skillEvaluationsAccordion');
+      if (!container) return;
+
+      const filterDate = document.getElementById('skillHistDateFilter')?.value || '';
+      const filtered = (skillEvalsCache || []).filter(ev => {
+        const dStr = extractDateOnly(ev.created_at);
+        return !filterDate || dStr === filterDate;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="padding:14px; color:var(--muted); font-weight:700;">Baholar tarixi topilmadi</div>';
+        return;
+      }
+
+      const byDate = {};
+      filtered.forEach(ev => {
+        const dKey = extractDateOnly(ev.created_at);
+        if (!byDate[dKey]) byDate[dKey] = [];
+        byDate[dKey].push(ev);
+      });
+
+      const dates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
+
+      container.innerHTML = dates.map(dKey => {
+        const items = byDate[dKey];
+        const accKey = `skill_${dKey}`;
+        const isOpen = openAccordionKeys.has(accKey);
+
+        const avgDay = Math.round(items.reduce((sum, ev) => {
+          const sAvg = ((Number(ev.grammar)||0)+(Number(ev.listening)||0)+(Number(ev.reading)||0)+(Number(ev.vocabulary)||0)+(Number(ev.writing)||0)+(Number(ev.speaking)||0)) / 6;
+          return sum + sAvg;
+        }, 0) / items.length);
+
+        const rowsHtml = items.map(ev => `
+          <tr>
+            <td>${escapeHtml(ev.created_at || '-')}</td>
+            <td><b>${escapeHtml(ev.full_name || '-')}</b></td>
+            <td>${ev.grammar ?? 0}%</td><td>${ev.listening ?? 0}%</td><td>${ev.reading ?? 0}%</td>
+            <td>${ev.vocabulary ?? 0}%</td><td>${ev.writing ?? 0}%</td><td>${ev.speaking ?? 0}%</td>
+            <td>${escapeHtml(ev.created_by || '-')}</td>
+          </tr>
+        `).join('');
+
+        return `
+          <div class="history-day-card ${isOpen ? 'open' : ''}">
+            <div class="history-day-header" onclick="toggleHistoryAccordion(this.parentElement, '${accKey}')">
+              <div class="history-day-left">
+                <span class="history-date-title">🗓️ ${escapeHtml(dKey)}</span>
+                <span class="history-group-pill">${items.length} ta baholash</span>
+              </div>
+              <div class="history-day-right">
+                <span class="badge-ok">O‘rtacha: ${avgDay}%</span>
+                <span class="history-toggle-lbl">${isOpen ? '▲ Yopish' : '▼ Ochish'}</span>
+              </div>
+            </div>
+            <div class="history-day-body">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Vaqt</th><th>O‘quvchi</th><th>Grammar</th><th>Listening</th><th>Reading</th><th>Vocab</th><th>Writing</th><th>Speaking</th><th>Ustoz</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('skillHistDateFilter')?.addEventListener('change', renderSkillEvaluationsDailyAccordion);
+    document.getElementById('skillHistClearBtn')?.addEventListener('click', () => {
+      const inp = document.getElementById('skillHistDateFilter');
+      if (inp) inp.value = '';
+      renderSkillEvaluationsDailyAccordion();
+    });
+
     function renderSkillsAndEvaluations() {
       const ranked = [...studentsCache].sort((a, b) => (b.avg_score || 0) - (a.avg_score || 0));
       document.getElementById('skillsRankingBody').innerHTML = ranked.map((s, idx) => {
@@ -2405,17 +2820,10 @@
         `;
       }).join('') || '<tr><td colspan="11">Ma’lumot yo‘q</td></tr>';
 
-      document.getElementById('skillEvaluationsBody').innerHTML = (skillEvalsCache || []).slice(0, 40).map(ev => `
-        <tr>
-          <td>${escapeHtml(ev.created_at || '-')}</td>
-          <td><b>${escapeHtml(ev.full_name || '-')}</b></td>
-          <td>${ev.grammar ?? 0}%</td><td>${ev.listening ?? 0}%</td><td>${ev.reading ?? 0}%</td>
-          <td>${ev.vocabulary ?? 0}%</td><td>${ev.writing ?? 0}%</td><td>${ev.speaking ?? 0}%</td>
-          <td>${escapeHtml(ev.created_by || '-')}</td>
-        </tr>
-      `).join('') || '<tr><td colspan="9">Baholar tarixi yo‘q</td></tr>';
+      renderSkillEvaluationsDailyAccordion();
     }
 
+    /* VAZIFALAR & JAVOBLAR (KUN BO'YICHA IXCHAM TARIX) */
     document.getElementById('assignmentForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
@@ -2443,30 +2851,144 @@
     }
 
     function renderAssignmentsAndSubmissions() {
-      document.getElementById('assignmentsListBody').innerHTML = (assignmentsCache || []).map(a => `
-        <tr>
-          <td>#${a.id}</td>
-          <td><b>${escapeHtml(a.title)}</b></td>
-          <td>${escapeHtml(a.description || '-')}</td>
-          <td><b>${escapeHtml(a.level || 'ALL')}</b></td>
-          <td>${escapeHtml(a.due_date || '-')}</td>
-          <td>${escapeHtml(a.created_at || '-')}</td>
-        </tr>
-      `).join('') || '<tr><td colspan="6">Hali vazifalar yo‘q</td></tr>';
+      const asContainer = document.getElementById('assignmentsDailyAccordion');
+      if (asContainer) {
+        const filterDate = document.getElementById('asHistDateFilter')?.value || '';
+        const filteredAs = (assignmentsCache || []).filter(a => {
+          const dStr = extractDateOnly(a.created_at || a.due_date);
+          return !filterDate || dStr === filterDate;
+        });
 
-      document.getElementById('submissionsBody').innerHTML = (submissionsCache || []).map(sub => `
-        <tr>
-          <td><b>${escapeHtml(sub.full_name || '-')}</b></td>
-          <td>${escapeHtml(sub.assignment_title || '-')}</td>
-          <td>${escapeHtml(sub.answer_text || '-')}</td>
-          <td>${sub.answer_url ? `<a href="${escapeHtml(sub.answer_url)}" target="_blank">Havola</a>` : '-'}</td>
-          <td><input type="number" id="gradeInp_${sub.id}" value="${sub.grade ?? ''}" min="0" max="100" style="width:78px; padding:6px;" /></td>
-          <td><input type="text" id="fbInp_${sub.id}" value="${escapeHtml(sub.teacher_feedback || '')}" placeholder="Izoh..." style="width:150px; padding:6px;" /></td>
-          <td><button type="button" class="btn-primary" style="padding:6px 12px; font-size:12px;" onclick="gradeSubmission(${sub.id})">Saqlash</button></td>
-        </tr>
-      `).join('') || '<tr><td colspan="7">Hali javoblar kelmagan</td></tr>';
+        if (filteredAs.length === 0) {
+          asContainer.innerHTML = '<div style="padding:14px; color:var(--muted); font-weight:700;">Hali vazifalar yo‘q</div>';
+        } else {
+          const byDate = {};
+          filteredAs.forEach(a => {
+            const dKey = extractDateOnly(a.created_at || a.due_date);
+            if (!byDate[dKey]) byDate[dKey] = [];
+            byDate[dKey].push(a);
+          });
+          const dates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
+
+          asContainer.innerHTML = dates.map(dKey => {
+            const items = byDate[dKey];
+            const accKey = `as_${dKey}`;
+            const isOpen = openAccordionKeys.has(accKey);
+            const rowsHtml = items.map(a => `
+              <tr>
+                <td>#${a.id}</td>
+                <td><b>${escapeHtml(a.title)}</b></td>
+                <td>${escapeHtml(a.description || '-')}</td>
+                <td><b>${escapeHtml(a.level || 'ALL')}</b></td>
+                <td>${escapeHtml(a.due_date || '-')}</td>
+              </tr>
+            `).join('');
+
+            return `
+              <div class="history-day-card ${isOpen ? 'open' : ''}">
+                <div class="history-day-header" onclick="toggleHistoryAccordion(this.parentElement, '${accKey}')">
+                  <div class="history-day-left">
+                    <span class="history-date-title">🗓️ ${escapeHtml(dKey)}</span>
+                    <span class="history-group-pill">${items.length} ta vazifa</span>
+                  </div>
+                  <div class="history-day-right">
+                    <span class="history-toggle-lbl">${isOpen ? '▲ Yopish' : '▼ Ochish'}</span>
+                  </div>
+                </div>
+                <div class="history-day-body">
+                  <table>
+                    <thead>
+                      <tr><th>#</th><th>Nomi</th><th>Izoh</th><th>Daraja</th><th>Muddat</th></tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                  </table>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      const subContainer = document.getElementById('submissionsDailyAccordion');
+      if (subContainer) {
+        const filterDate = document.getElementById('subHistDateFilter')?.value || '';
+        const filteredSub = (submissionsCache || []).filter(sub => {
+          const dStr = extractDateOnly(sub.submitted_at || sub.created_at || sub.updated_at);
+          return !filterDate || dStr === filterDate;
+        });
+
+        if (filteredSub.length === 0) {
+          subContainer.innerHTML = '<div style="padding:14px; color:var(--muted); font-weight:700;">Hali javoblar kelmagan</div>';
+        } else {
+          const byDate = {};
+          filteredSub.forEach(sub => {
+            const dKey = extractDateOnly(sub.submitted_at || sub.created_at || sub.updated_at);
+            if (!byDate[dKey]) byDate[dKey] = [];
+            byDate[dKey].push(sub);
+          });
+          const dates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
+
+          subContainer.innerHTML = dates.map(dKey => {
+            const items = byDate[dKey];
+            const gradedCnt = items.filter(s => s.grade !== null && s.grade !== undefined && String(s.grade).trim() !== '').length;
+            const pendingCnt = items.length - gradedCnt;
+            const accKey = `sub_${dKey}`;
+            const isOpen = openAccordionKeys.has(accKey) || pendingCnt > 0;
+
+            const rowsHtml = items.map(sub => `
+              <tr>
+                <td><b>${escapeHtml(sub.full_name || '-')}</b></td>
+                <td>${escapeHtml(sub.assignment_title || '-')}</td>
+                <td>${escapeHtml(sub.answer_text || '-')}</td>
+                <td>${sub.answer_url ? `<a href="${escapeHtml(sub.answer_url)}" target="_blank">Havola</a>` : '-'}</td>
+                <td><input type="number" id="gradeInp_${sub.id}" value="${sub.grade ?? ''}" min="0" max="100" style="width:78px; padding:6px;" /></td>
+                <td><input type="text" id="fbInp_${sub.id}" value="${escapeHtml(sub.teacher_feedback || '')}" placeholder="Izoh..." style="width:150px; padding:6px;" /></td>
+                <td><button type="button" class="btn-primary" style="padding:6px 12px; font-size:12px;" onclick="gradeSubmission(${sub.id})">Saqlash</button></td>
+              </tr>
+            `).join('');
+
+            return `
+              <div class="history-day-card ${isOpen ? 'open' : ''}">
+                <div class="history-day-header" onclick="toggleHistoryAccordion(this.parentElement, '${accKey}')">
+                  <div class="history-day-left">
+                    <span class="history-date-title">🗓️ ${escapeHtml(dKey)}</span>
+                    <span class="history-count-meta">${items.length} ta javob</span>
+                  </div>
+                  <div class="history-day-right">
+                    <span class="badge-ok">Baholangan: ${gradedCnt}</span>
+                    ${pendingCnt > 0 ? `<span class="badge-warn">Kutilmoqda: ${pendingCnt}</span>` : ''}
+                    <span class="history-toggle-lbl">${isOpen ? '▲ Yopish' : '▼ Ochish'}</span>
+                  </div>
+                </div>
+                <div class="history-day-body">
+                  <table>
+                    <thead>
+                      <tr><th>O‘quvchi</th><th>Vazifa</th><th>Javob matni</th><th>Havola</th><th>Baho (0-100)</th><th>Izoh</th><th>Amal</th></tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                  </table>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
     }
 
+    document.getElementById('asHistDateFilter')?.addEventListener('change', renderAssignmentsAndSubmissions);
+    document.getElementById('asHistClearBtn')?.addEventListener('click', () => {
+      const inp = document.getElementById('asHistDateFilter');
+      if (inp) inp.value = '';
+      renderAssignmentsAndSubmissions();
+    });
+    document.getElementById('subHistDateFilter')?.addEventListener('change', renderAssignmentsAndSubmissions);
+    document.getElementById('subHistClearBtn')?.addEventListener('click', () => {
+      const inp = document.getElementById('subHistDateFilter');
+      if (inp) inp.value = '';
+      renderAssignmentsAndSubmissions();
+    });
+
+    /* DARSLIKLAR (KUN BO'YICHA IXCHAM TARIX) */
     document.getElementById('lessonForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
@@ -2495,21 +3017,79 @@
     });
 
     function renderLessons() {
-      document.getElementById('lessonsListBody').innerHTML = (lessonsCache || []).map(l => {
-        const linkHtml = l.file_url
-          ? `<a href="${escapeHtml(l.file_url)}" target="_blank">${escapeHtml(l.file_name || 'Faylni ochish')}</a>`
-          : (l.material_url ? `<a href="${escapeHtml(l.material_url)}" target="_blank">Havolani ochish</a>` : '-');
+      const container = document.getElementById('lessonsDailyAccordion');
+      if (!container) return;
+
+      const filterDate = document.getElementById('lesHistDateFilter')?.value || '';
+      const filtered = (lessonsCache || []).filter(l => {
+        const dStr = extractDateOnly(l.created_at);
+        return !filterDate || dStr === filterDate;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="padding:14px; color:var(--muted); font-weight:700;">Darsliklar topilmadi</div>';
+        return;
+      }
+
+      const byDate = {};
+      filtered.forEach(l => {
+        const dKey = extractDateOnly(l.created_at);
+        if (!byDate[dKey]) byDate[dKey] = [];
+        byDate[dKey].push(l);
+      });
+
+      const dates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
+
+      container.innerHTML = dates.map(dKey => {
+        const items = byDate[dKey];
+        const accKey = `les_${dKey}`;
+        const isOpen = openAccordionKeys.has(accKey);
+
+        const rowsHtml = items.map(l => {
+          const linkHtml = l.file_url
+            ? `<a href="${escapeHtml(l.file_url)}" target="_blank">${escapeHtml(l.file_name || 'Faylni ochish')}</a>`
+            : (l.material_url ? `<a href="${escapeHtml(l.material_url)}" target="_blank">Havolani ochish</a>` : '-');
+          return `
+            <tr>
+              <td>#${l.id}</td>
+              <td><b>${escapeHtml(l.title)}</b></td>
+              <td><b>${escapeHtml(l.level || 'ALL')}</b></td>
+              <td>${escapeHtml(l.description || '-')}</td>
+              <td>${linkHtml}</td>
+            </tr>
+          `;
+        }).join('');
+
         return `
-          <tr>
-            <td>#${l.id}</td>
-            <td><b>${escapeHtml(l.title)}</b></td>
-            <td><b>${escapeHtml(l.level || 'ALL')}</b></td>
-            <td>${escapeHtml(l.description || '-')}</td>
-            <td>${linkHtml}</td>
-          </tr>
+          <div class="history-day-card ${isOpen ? 'open' : ''}">
+            <div class="history-day-header" onclick="toggleHistoryAccordion(this.parentElement, '${accKey}')">
+              <div class="history-day-left">
+                <span class="history-date-title">🗓️ ${escapeHtml(dKey)}</span>
+                <span class="history-group-pill">${items.length} ta darslik</span>
+              </div>
+              <div class="history-day-right">
+                <span class="history-toggle-lbl">${isOpen ? '▲ Yopish' : '▼ Ochish'}</span>
+              </div>
+            </div>
+            <div class="history-day-body">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Nomi</th><th>Daraja</th><th>Izoh</th><th>Fayl / Havola</th></tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
         `;
-      }).join('') || '<tr><td colspan="5">Darsliklar yo‘q</td></tr>';
+      }).join('');
     }
+
+    document.getElementById('lesHistDateFilter')?.addEventListener('change', renderLessons);
+    document.getElementById('lesHistClearBtn')?.addEventListener('click', () => {
+      const inp = document.getElementById('lesHistDateFilter');
+      if (inp) inp.value = '';
+      renderLessons();
+    });
 
     function renderSchedules() {
       document.getElementById('myTeacherSchedulesBody').innerHTML = (teacherSchedulesCache || []).map((sc, idx) => {
@@ -2592,6 +3172,7 @@
           fillSkillsInputs();
         }
 
+        populateAttendanceSelectors();
         renderHomeSummary();
         renderStudentsTable();
         renderBulkAttendance();
