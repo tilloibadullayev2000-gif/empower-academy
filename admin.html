@@ -27,7 +27,7 @@
       --muted: #94a3b8;
       --border: rgba(255, 215, 0, 0.35);
       --input-bg: rgba(22, 32, 51, 0.95);
-      --row-border: #1e293b;
+      --row-border: #1e29b;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif; }
 
@@ -1218,7 +1218,6 @@
     .m-2 { background: #e2e8f0; color: #475569; }
     .m-3 { background: #ffedd5; color: #c2410c; }
 
-    /* Sinf bo'yicha davomat va kunlik tarix uslublari */
     .att-toolbar-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -2015,7 +2014,7 @@
         </div>
       </div>
 
-      <!-- 4. DAVOMAT (FAQAT SHU QISM YANGILANDI) -->
+      <!-- 4. DAVOMAT -->
       <div id="attendanceTab" class="section" data-ny-theme="attendance">
         <div class="card">
           <div class="ny-section-ribbon">🏫 Sinf bo‘yicha davomat</div>
@@ -2050,6 +2049,31 @@
             <thead><tr><th>Student</th><th>Group</th><th>Level</th><th>Status</th></tr></thead>
             <tbody id="bulkAttendanceBody"></tbody>
           </table>
+        </div>
+
+        <div class="card">
+          <div class="ny-section-ribbon">👤 Bir odamni belgilash</div>
+          <h2 data-i18n="singleAttTitle">Bitta o‘quvchiga davomat</h2>
+          <form id="singleAttForm" style="margin-top:14px;">
+            <div class="grid-3">
+              <div class="form-group"><label data-i18n="lblSelectStudent">O‘quvchini tanlang</label><select id="singleAttStudent"></select></div>
+              <div class="form-group"><label data-i18n="lblDate">Sana</label><input type="date" id="singleAttDate" /></div>
+              <div class="form-group">
+                <label data-i18n="lblStatus">Holati</label>
+                <select id="singleAttStatus">
+                  <option value="present">present</option>
+                  <option value="absent">absent</option>
+                  <option value="excused">excused</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-submit-row">
+              <button type="submit" class="btn-save-gradient">
+                <span>➤</span>
+                <span data-i18n="btnSave">Saqlash</span>
+              </button>
+            </div>
+          </form>
         </div>
 
         <div class="card">
@@ -3384,6 +3408,7 @@
 
     const todayStr = new Date().toISOString().split('T')[0];
     document.getElementById('bulkAttDate').value = todayStr;
+    document.getElementById('singleAttDate').value = todayStr;
     document.getElementById('closeMonthInput').value = new Date().toISOString().slice(0, 7);
 
     function calcAvg(s) {
@@ -3542,9 +3567,6 @@
       }
     }
 
-    // =========================================================
-    // SINF BO'YICHA DAVOMAT VA KUNLIK IXCHAM TARIX FUNKSIYALARI
-    // =========================================================
     function getUniqueStudentGroups() {
       const set = new Set();
       studentsCache.forEach(s => {
@@ -3797,7 +3819,7 @@
         renderTeacherSchedules();
 
         const optionsHtml = students.map(s => `<option value="${s.id}">${escapeHtml(s.full_name)} (${escapeHtml(s.group_name || '-')} — ${escapeHtml(s.level || 'Starter')})</option>`).join('');
-        ['finStudentSelect', 'skStudentSelect'].forEach(id => {
+        ['finStudentSelect', 'singleAttStudent', 'skStudentSelect'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.innerHTML = optionsHtml;
         });
@@ -4585,6 +4607,23 @@
       try {
         const res = await api('/api/admin/attendance/bulk', { method: 'POST', body: JSON.stringify({ lesson_date, records }) });
         expandedAttendanceDays.add(lesson_date);
+        showToast(res.message); loadAllAdminData();
+      } catch (err) { showToast(err.message); }
+    });
+
+    document.getElementById('singleAttForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const lessonDate = document.getElementById('singleAttDate').value;
+      try {
+        const res = await api('/api/admin/attendance', {
+          method: 'POST',
+          body: JSON.stringify({
+            student_id: Number(document.getElementById('singleAttStudent').value),
+            lesson_date: lessonDate,
+            status: document.getElementById('singleAttStatus').value
+          })
+        });
+        if (lessonDate) expandedAttendanceDays.add(lessonDate);
         showToast(res.message); loadAllAdminData();
       } catch (err) { showToast(err.message); }
     });
