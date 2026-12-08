@@ -1,13 +1,11 @@
 const bcrypt = require('bcryptjs');
 
-const BOT_TOKEN = (
-  process.env.TELEGRAM_BOT_TOKEN || '8799341728:AAFM36nmFkyal6vpzZvrntpSY4Tfo9z76Jw'
-).trim();
-const TG_API = `https://api.telegram.org/bot${BOT_TOKEN}`;
-// Saytingiz manzili (Mini App uchun keyingi bosqichda kerak bo'ladi)
+const BOT_TOKEN = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+const TG_API = BOT_TOKEN ? `https://api.telegram.org/bot${BOT_TOKEN}` : '';
 const WEB_APP_URL = (process.env.WEB_APP_URL || '').trim();
 
 async function tgRequest(method, payload) {
+  if (!TG_API) return null;
   try {
     const res = await fetch(`${TG_API}/${method}`, {
       method: 'POST',
@@ -34,7 +32,6 @@ function getMainKeyboard() {
     [{ text: '👤 Mening profilim' }, { text: '🔌 Chiqish' }]
   ];
 
-  // Agar sayt manzili kiritilgan bo'lsa, Mini App tugmasini ham qo'shamiz
   if (WEB_APP_URL && WEB_APP_URL.startsWith('https://')) {
     keyboard.unshift([{ text: '🌐 Shaxsiy kabinetni ochish', web_app: { url: WEB_APP_URL } }]);
   }
@@ -47,7 +44,7 @@ function getMainKeyboard() {
 }
 
 async function sendParentMessage(chatId, htmlText, withKeyboard = false) {
-  if (!chatId) return;
+  if (!chatId || !TG_API) return;
   const payload = {
     chat_id: chatId,
     text: htmlText,
@@ -71,7 +68,7 @@ function formatStatusLabel(status) {
 // ==========================================
 
 async function notifyAttendanceChange(dbAll, studentId, lessonDate, status) {
-  if (!studentId) return;
+  if (!studentId || !TG_API) return;
   const rows = await dbAll(
     `SELECT id, full_name, level, group_name, parent_chat_id FROM users WHERE id = ? AND role = 'student'`,
     [studentId]
@@ -95,7 +92,7 @@ async function notifyAttendanceChange(dbAll, studentId, lessonDate, status) {
 }
 
 async function notifyBalanceChange(dbAll, studentId, type, amount) {
-  if (!studentId) return;
+  if (!studentId || !TG_API) return;
   const rows = await dbAll(
     `SELECT id, full_name, group_name, balance, parent_chat_id FROM users WHERE id = ? AND role = 'student'`,
     [studentId]
@@ -115,7 +112,7 @@ async function notifyBalanceChange(dbAll, studentId, type, amount) {
 }
 
 async function notifySkillsUpdated(dbAll, studentId, averages) {
-  if (!studentId) return;
+  if (!studentId || !TG_API) return;
   const rows = await dbAll(
     `SELECT id, full_name, group_name, parent_chat_id FROM users WHERE id = ? AND role = 'student'`,
     [studentId]
@@ -144,7 +141,7 @@ async function notifySkillsUpdated(dbAll, studentId, averages) {
 }
 
 async function notifyHomeworkGraded(dbAll, submissionId, grade, feedback) {
-  if (!submissionId) return;
+  if (!submissionId || !TG_API) return;
   const rows = await dbAll(
     `SELECT sub.student_id, a.title AS assignment_title, u.full_name, u.group_name, u.parent_chat_id
      FROM assignment_submissions sub
@@ -171,6 +168,11 @@ async function notifyHomeworkGraded(dbAll, submissionId, grade, feedback) {
 // ==========================================
 
 function startEmpowerBot({ dbGet, dbRun, dbAll }) {
+  if (!BOT_TOKEN) {
+    console.warn('DIQQAT: TELEGRAM_BOT_TOKEN topilmadi! Telegram bot ishga tushirilmadi.');
+    return;
+  }
+
   let offset = 0;
   let running = false;
 
@@ -186,7 +188,6 @@ function startEmpowerBot({ dbGet, dbRun, dbAll }) {
     const chatId = String(msg.chat.id);
     const text = msg.text.trim();
 
-    // 1. /start komandasi
     if (text === '/start') {
       const linked = await getLinkedStudents(chatId);
       if (linked.length > 0) {
@@ -209,7 +210,6 @@ function startEmpowerBot({ dbGet, dbRun, dbAll }) {
       return;
     }
 
-    // 2. Tizimdan chiqish (/unlink yoki tugma)
     if (text === '/unlink' || text === '/chiqish' || text === '🔌 Chiqish') {
       await dbRun(`UPDATE users SET parent_chat_id = NULL WHERE parent_chat_id = ?`, [chatId]);
       await tgRequest('sendMessage', {
@@ -221,9 +221,17 @@ function startEmpowerBot({ dbGet, dbRun, dbAll }) {
       return;
     }
 
-    // 3. Login va parol tekshiruvi
     const parts = text.split(/\s+/);
-    if (parts.length === 2 && !text.startsWith('📊') && !text.startsWith('💳') && !text.startsWith('🏆') && !text.startsWith('📝') && !text.startsWith('📅') && !text.startsWith('📢') && !text.startsWith('👤')) {
+    if (
+      parts.length === 2 &&
+      !text.startsWith('📊') &&
+      !text.startsWith('💳') &&
+      !text.startsWith('🏆') &&
+      !text.startsWith('📝') &&
+      !text.startsWith('📅') &&
+      !text.startsWith('📢') &&
+      !text.startsWith('👤')
+    ) {
       const [username, password] = parts;
       const student = await dbGet(
         `SELECT * FROM users WHERE username = ? AND role = 'student'`,
@@ -248,7 +256,6 @@ function startEmpowerBot({ dbGet, dbRun, dbAll }) {
       return;
     }
 
-    // Tizimga ulangan o'quvchilarni olish
     const students = await getLinkedStudents(chatId);
     if (students.length === 0) {
       await sendParentMessage(
@@ -258,11 +265,6 @@ function startEmpowerBot({ dbGet, dbRun, dbAll }) {
       return;
     }
 
-    // ==========================================
-    // MENYU TUGMALARI BO'YICHA JAVOBLAR
-    // ==========================================
-
-    // 📊 DAVOMAT
     if (text === '📊 Davomat') {
       for (const st of students) {
         const attList = await dbAll(
@@ -288,7 +290,6 @@ function startEmpowerBot({ dbGet, dbRun, dbAll }) {
       return;
     }
 
-    // 💳 BALANS
     if (text === '💳 Balans') {
       for (const st of students) {
         const trList = await dbAll(
@@ -318,7 +319,6 @@ function startEmpowerBot({ dbGet, dbRun, dbAll }) {
       return;
     }
 
-    // 🏆 BAHOLAR & REYTING
     if (text === '🏆 Baholar & Reyting') {
       const allStudents = await dbAll(
         `SELECT id, full_name, grammar, listening, reading, vocabulary, writing, speaking FROM users WHERE role = 'student'`
@@ -358,7 +358,6 @@ function startEmpowerBot({ dbGet, dbRun, dbAll }) {
       return;
     }
 
-    // 📝 UYGA VAZIFALAR
     if (text === '📝 Uyga vazifalar') {
       for (const st of students) {
         const assigns = await dbAll(
@@ -397,7 +396,6 @@ function startEmpowerBot({ dbGet, dbRun, dbAll }) {
       return;
     }
 
-    // 📅 DARS JADVALI
     if (text === '📅 Dars jadvali') {
       for (const st of students) {
         const schList = await dbAll(
@@ -418,7 +416,6 @@ function startEmpowerBot({ dbGet, dbRun, dbAll }) {
       return;
     }
 
-    // 📢 E'LONLAR
     if (text === '📢 E’lonlar') {
       const st = students[0];
       const anns = await dbAll(
@@ -439,7 +436,6 @@ function startEmpowerBot({ dbGet, dbRun, dbAll }) {
       return;
     }
 
-    // 👤 MENING PROFILIM
     if (text === '👤 Mening profilim') {
       let lines = `👤 <b>Ulangan o‘quvchi(lar) ma’lumoti:</b>\n\n`;
       for (const st of students) {
@@ -453,7 +449,6 @@ function startEmpowerBot({ dbGet, dbRun, dbAll }) {
       return;
     }
 
-    // Boshqa matn yozilsa
     await sendParentMessage(
       chatId,
       `Quyidagi menyu tugmalaridan birini tanlang 👇`,
