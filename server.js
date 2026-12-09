@@ -1951,9 +1951,11 @@ app.post('/api/admin/students', authMiddleware, adminOnly, async (req, res) => {
     const feeAmount = monthly_fee !== undefined && monthly_fee !== ''
       ? normalizeUzsAmount(monthly_fee, false)
       : 500000;
+
+    // To'lov qilmagan o'quvchi balansi oylik to'lovga teng minus (-) bilan boshlanadi
     const initBalance = balance !== undefined && balance !== ''
       ? normalizeUzsAmount(balance, true)
-      : feeAmount;
+      : -feeAmount;
     const ts = nowFormatted();
 
     await client.query('BEGIN');
@@ -1976,18 +1978,9 @@ app.post('/api/admin/students', authMiddleware, adminOnly, async (req, res) => {
     );
 
     const newStudentId = result.lastID;
-    if (initBalance > 0 && newStudentId) {
-      await dbRun(
-        `INSERT INTO transactions (student_id, amount, type, description, created_at)
-         VALUES (?, ?, 'deposit', ?, ?)`,
-        [newStudentId, initBalance, `Ro‘yxatdan o‘tishda oylik to‘lov (${normGroup})`, ts],
-        client
-      );
-    }
-
     await client.query('COMMIT');
     res.json({
-      message: 'O‘quvchi qo‘shildi va to‘lov balans hamda kassaga kiritildi!',
+      message: 'O‘quvchi ro‘yxatga olindi (balans minus bilan boshlandi)!',
       id: newStudentId,
       photo_url: savedPhotoUrl
     });
