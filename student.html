@@ -15,7 +15,12 @@
       --bg: #0b1120; --card: #111827; --text: #e2e8f0; --heading: #f8fafc;
       --muted: #94a3b8; --border: #1e293b; --input-bg: #1e293b; --row-border: #1e293b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
     body { background: var(--bg); color: var(--text); min-height: 100vh; transition: 0.25s; }
     .layout { display: flex; min-height: 100vh; }
 
@@ -199,6 +204,97 @@
       background: var(--input-bg); border: 1px solid var(--border); border-radius: 16px;
       padding: 16px; margin-bottom: 12px;
     }
+
+    /* CHAT STYLES */
+    .chat-box {
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 430px;
+      overflow: hidden;
+    }
+    .chat-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .chat-messages {
+      flex: 1;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    .chat-bubble {
+      max-width: 78%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .chat-bubble.me {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #3b5bfd, #2563eb);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-bubble.them {
+      align-self: flex-start;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--heading);
+      border-bottom-left-radius: 4px;
+    }
+    .chat-time { font-size: 10px; opacity: 0.75; margin-top: 4px; text-align: right; }
+    .chat-form {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--card);
+    }
+    .floating-chat-fab {
+      position: fixed;
+      right: 22px;
+      bottom: 74px;
+      z-index: 980;
+      background: linear-gradient(135deg, #3b5bfd, #2563eb);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35);
+    }
+    .floating-chat-panel {
+      position: fixed;
+      right: 22px;
+      bottom: 126px;
+      width: 330px;
+      max-width: calc(100vw - 32px);
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.25);
+      z-index: 990;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .floating-chat-panel.open { display: flex; }
+
     .toast {
       position: fixed; bottom: 24px; right: 24px; background: #0f172a; color: #fff;
       padding: 13px 20px; border-radius: 14px; font-size: 14px; font-weight: 600; display: none; z-index: 999;
@@ -239,6 +335,7 @@
         <button class="nav-item" data-page="schedulePage" data-i18n="navSchedule">Dars jadvali</button>
         <button class="nav-item" data-page="attendancePage" data-i18n="navAttendance">Davomatim</button>
         <button class="nav-item" data-page="financePage" data-i18n="navFinance">Buxgalteriyam</button>
+        <button class="nav-item" data-page="chatPage" data-i18n="navChat">💬 Chat</button>
       </div>
 
       <div class="sidebar-footer">
@@ -403,7 +500,46 @@
           <table><thead><tr><th data-i18n="thDate">Date</th><th data-i18n="thType">Type</th><th data-i18n="thAmount">Amount</th><th data-i18n="thNote">Note</th></tr></thead><tbody id="transactionsTableBody"></tbody></table>
         </div>
       </div>
+
+      <div id="chatPage" class="page-section">
+        <div class="card">
+          <div class="card-header-flex">
+            <h2 data-i18n="chatTitle">Ustoz va guruh bilan chat</h2>
+            <select id="studentChatChannel" style="max-width:240px; padding:8px 12px; font-size:13px;">
+              <option value="teacher">👨‍🏫 Ustozga yozish</option>
+              <option value="group">🏫 Guruh chati</option>
+              <option value="support">🎧 Markaz / Yordam</option>
+            </select>
+          </div>
+
+          <div class="chat-box">
+            <div class="chat-head">
+              <div id="studentChatSubtitle" style="font-size:13px; font-weight:700; color:var(--muted);">Ustoz bilan yozishma</div>
+              <button type="button" class="theme-btn" style="width:auto; padding:5px 10px; font-size:11px;" id="studentClearChatBtn">Tozalash</button>
+            </div>
+            <div class="chat-messages" id="studentChatMessages"></div>
+            <form class="chat-form" id="studentChatForm">
+              <input type="text" id="studentChatInput" placeholder="Xabar yozing..." autocomplete="off" required />
+              <button type="submit" class="btn-primary" data-i18n="btnSend">Yuborish</button>
+            </form>
+          </div>
+        </div>
+      </div>
     </main>
+  </div>
+
+  <!-- SUZUVCHI CHAT WIDGET -->
+  <button type="button" class="floating-chat-fab" id="stFloatChatBtn">💬 Chat</button>
+  <div class="floating-chat-panel" id="stFloatChatPanel">
+    <div class="chat-head" style="background:#0f172a; color:#fff; border-bottom:none;">
+      <span style="font-size:13px; font-weight:800;">💬 Tezkor chat</span>
+      <button type="button" id="stFloatChatClose" style="background:rgba(255,255,255,0.16); color:#fff; border:none; border-radius:7px; padding:3px 8px; cursor:pointer; font-weight:800;">✕</button>
+    </div>
+    <div class="chat-messages" id="stFloatChatMessages" style="max-height:220px; padding:10px;"></div>
+    <form class="chat-form" id="stFloatChatForm" style="padding:8px 10px;">
+      <input type="text" id="stFloatChatInput" placeholder="Xabar..." autocomplete="off" style="padding:8px 10px; font-size:12.5px;" required />
+      <button type="submit" class="btn-primary" style="padding:8px 12px; font-size:12px;">➤</button>
+    </form>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -428,7 +564,7 @@
     const i18n = {
       uz: {
         navOverview: 'Umumiy ko‘rsatkich', navLessons: 'Darsliklar bo‘limi', navAssignments: 'Vazifalarim',
-        navSchedule: 'Dars jadvali', navAttendance: 'Davomatim', navFinance: 'Buxgalteriyam', logout: 'Chiqish',
+        navSchedule: 'Dars jadvali', navAttendance: 'Davomatim', navFinance: 'Buxgalteriyam', navChat: '💬 Chat', logout: 'Chiqish',
         statAtt: 'Davomat ko‘rsatkichi', statAvg: 'O‘rtacha bilim balli', statSixSkills: '50% ko‘nikma + 50% vazifa',
         statRank: 'Reytingdagi o‘rnim', statBalance: 'Shaxsiy balansim', skillsTitle: 'Ko‘nikmalar tahlili',
         topTitle: 'Top o‘quvchilar', thName: 'Ism', thScore: 'Ball', thLevel: 'Daraja',
@@ -441,13 +577,14 @@
         thGrade: 'Baho', thFeedback: 'Izoh', scheduleTitle: 'Haftalik dars jadvali', thGroup: 'Guruh',
         thDays: 'Kunlar', thTime: 'Vaqt', thRoom: 'Xona / Ustoz', attPageTitle: 'Davomat tarixim',
         thDate: 'Sana', thStatus: 'Holat', financePageTitle: 'To‘lovlar va balans tarixi', thType: 'Turi',
-        thAmount: 'Summa', thNote: 'Izoh', alreadySubmitted: '✓ 1 marta yuborildi, endi yuborolmaysiz',
+        thAmount: 'Summa', thNote: 'Izoh', chatTitle: 'Ustoz va guruh bilan chat',
+        alreadySubmitted: '✓ 1 marta yuborildi, endi yuborolmaysiz',
         ansPlaceholder: 'Javob matni...', urlPlaceholder: 'Havola (ixtiyoriy)', btnSend: 'Yuborish',
         currency: 'so‘m', levelPrefix: 'Daraja', langSaved: 'Til saqlandi', sentOk: 'Javob yuborildi!'
       },
       en: {
         navOverview: 'Overview', navLessons: 'Lessons', navAssignments: 'Assignments',
-        navSchedule: 'Schedule', navAttendance: 'Attendance', navFinance: 'Finance', logout: 'Logout',
+        navSchedule: 'Schedule', navAttendance: 'Attendance', navFinance: 'Finance', navChat: '💬 Chat', logout: 'Logout',
         statAtt: 'Attendance Rate', statAvg: 'Average Skill Score', statSixSkills: '50% skills + 50% homework',
         statRank: 'My Rank', statBalance: 'My Balance', skillsTitle: 'Skills Analysis',
         topTitle: 'Top Students', thName: 'Name', thScore: 'Score', thLevel: 'Level',
@@ -460,13 +597,14 @@
         thGrade: 'Grade', thFeedback: 'Feedback', scheduleTitle: 'Weekly Class Schedule', thGroup: 'Group',
         thDays: 'Days', thTime: 'Time', thRoom: 'Room / Teacher', attPageTitle: 'Attendance History',
         thDate: 'Date', thStatus: 'Status', financePageTitle: 'Payments & Balance History', thType: 'Type',
-        thAmount: 'Amount', thNote: 'Note', alreadySubmitted: '✓ Submitted once, you cannot submit again',
+        thAmount: 'Amount', thNote: 'Note', chatTitle: 'Chat with Teacher & Group',
+        alreadySubmitted: '✓ Submitted once, you cannot submit again',
         ansPlaceholder: 'Answer text...', urlPlaceholder: 'Link (optional)', btnSend: 'Submit',
         currency: 'UZS', levelPrefix: 'Level', langSaved: 'Language saved', sentOk: 'Answer submitted!'
       },
       ru: {
         navOverview: 'Обзор', navLessons: 'Уроки', navAssignments: 'Задания',
-        navSchedule: 'Расписание', navAttendance: 'Посещаемость', navFinance: 'Финансы', logout: 'Выход',
+        navSchedule: 'Расписание', navAttendance: 'Посещаемость', navFinance: 'Финансы', navChat: '💬 Чат', logout: 'Выход',
         statAtt: 'Посещаемость', statAvg: 'Средний балл', statSixSkills: '50% навыки + 50% ДЗ',
         statRank: 'Моё место', statBalance: 'Мой баланс', skillsTitle: 'Анализ навыков',
         topTitle: 'Топ учеников', thName: 'Имя', thScore: 'Балл', thLevel: 'Уровень',
@@ -479,7 +617,8 @@
         thGrade: 'Оценка', thFeedback: 'Комментарий', scheduleTitle: 'Расписание занятий', thGroup: 'Группа',
         thDays: 'Дни', thTime: 'Время', thRoom: 'Кабинет / Преподаватель', attPageTitle: 'История посещаемости',
         thDate: 'Дата', thStatus: 'Статус', financePageTitle: 'История оплат и баланса', thType: 'Тип',
-        thAmount: 'Сумма', thNote: 'Примечание', alreadySubmitted: '✓ Отправлено 1 раз, повторно отправить нельзя',
+        thAmount: 'Сумма', thNote: 'Примечание', chatTitle: 'Чат с учителем и группой',
+        alreadySubmitted: '✓ Отправлено 1 раз, повторно отправить нельзя',
         ansPlaceholder: 'Текст ответа...', urlPlaceholder: 'Ссылка (необязательно)', btnSend: 'Отправить',
         currency: 'сум', levelPrefix: 'Уровень', langSaved: 'Язык сохранён', sentOk: 'Ответ отправлен!'
       }
@@ -787,6 +926,91 @@
         if (btnEl) btnEl.disabled = false;
       }
     }
+
+    /* ================= CHAT LOGIC ================= */
+    const ST_CHAT_KEY = 'empower_student_chat_v1';
+    let stChatStore = (() => {
+      try { return JSON.parse(localStorage.getItem(ST_CHAT_KEY) || '{}'); }
+      catch (_) { return {}; }
+    })();
+    let activeStChannel = 'teacher';
+
+    function saveStChatStore() {
+      try { localStorage.setItem(ST_CHAT_KEY, JSON.stringify(stChatStore)); } catch (_) {}
+    }
+
+    function renderStudentChat() {
+      const subMap = {
+        teacher: 'Ustoz bilan to‘g‘ridan-to‘g‘ri yozishma',
+        group: 'Guruhdoshlar va ustoz umumiy chati',
+        support: 'Empower Academy yordam markazi'
+      };
+      const subEl = document.getElementById('studentChatSubtitle');
+      if (subEl) subEl.textContent = subMap[activeStChannel] || 'Chat';
+
+      const msgs = Array.isArray(stChatStore[activeStChannel]) ? stChatStore[activeStChannel] : [];
+      const html = msgs.length
+        ? msgs.map(m => `
+            <div class="chat-bubble ${m.sender === 'me' ? 'me' : 'them'}">
+              <div>${escapeHtml(m.text)}</div>
+              <div class="chat-time">${escapeHtml(m.time || '')}</div>
+            </div>
+          `).join('')
+        : '<div style="margin:auto; text-align:center; color:var(--muted); font-size:13px; font-weight:700;">Hali xabarlar yo‘q. Xabar yuboring!</div>';
+
+      const mainBox = document.getElementById('studentChatMessages');
+      if (mainBox) { mainBox.innerHTML = html; mainBox.scrollTop = mainBox.scrollHeight; }
+
+      const floatBox = document.getElementById('stFloatChatMessages');
+      if (floatBox) { floatBox.innerHTML = html; floatBox.scrollTop = floatBox.scrollHeight; }
+    }
+
+    async function sendStudentChat(rawText) {
+      const text = String(rawText || '').trim();
+      if (!text) return;
+      const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      if (!Array.isArray(stChatStore[activeStChannel])) stChatStore[activeStChannel] = [];
+      stChatStore[activeStChannel].push({ sender: 'me', text, time: nowTime });
+      saveStChatStore();
+      renderStudentChat();
+
+      try {
+        await api('/api/student/chat/send', 'POST', { channel: activeStChannel, message: text });
+      } catch (_) {}
+    }
+
+    document.getElementById('studentChatChannel')?.addEventListener('change', (e) => {
+      activeStChannel = e.target.value;
+      renderStudentChat();
+    });
+    document.getElementById('studentClearChatBtn')?.addEventListener('click', () => {
+      stChatStore[activeStChannel] = [];
+      saveStChatStore();
+      renderStudentChat();
+      showToast('Chat tozalandi');
+    });
+    document.getElementById('studentChatForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('studentChatInput');
+      const v = inp.value;
+      inp.value = '';
+      await sendStudentChat(v);
+    });
+    const stFloatPanel = document.getElementById('stFloatChatPanel');
+    document.getElementById('stFloatChatBtn')?.addEventListener('click', () => {
+      stFloatPanel?.classList.toggle('open');
+      renderStudentChat();
+    });
+    document.getElementById('stFloatChatClose')?.addEventListener('click', () => {
+      stFloatPanel?.classList.remove('open');
+    });
+    document.getElementById('stFloatChatForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('stFloatChatInput');
+      const v = inp.value;
+      inp.value = '';
+      await sendStudentChat(v);
+    });
 
     function renderDashboard(data) {
       const st = data.student || data.profile || data.user || {};
@@ -1131,6 +1355,7 @@
       showToast(tr('langSaved'));
     });
 
+    renderStudentChat();
     restartStAutoSync();
     loadDashboard(false);
 
