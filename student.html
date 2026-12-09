@@ -42,6 +42,15 @@
     }
     .profile-name { font-size: 16px; font-weight: 700; color: var(--heading); }
     .profile-level { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .avatar-upload-btn {
+      margin-top: 10px; padding: 6px 12px; border-radius: 10px;
+      border: 1px solid #3b5bfd; background: rgba(59, 91, 253, 0.08);
+      color: #2563eb; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    body.dark .avatar-upload-btn { color: #93c5fd; border-color: #60a5fa; }
+    .avatar-locked-note {
+      margin-top: 8px; font-size: 11px; font-weight: 700; color: var(--muted);
+    }
 
     .mini-avatar {
       width: 28px; height: 28px; border-radius: 50%; object-fit: cover;
@@ -223,6 +232,9 @@
           </div>
           <div class="profile-name" id="studentName">Student</div>
           <div class="profile-level" id="studentLevel">Level: B1</div>
+          <input type="file" id="studentPhotoInput" accept="image/*" style="display:none;" />
+          <button type="button" class="avatar-upload-btn" id="studentPhotoUploadBtn">📷 Rasm qo‘yish (1 marta)</button>
+          <div class="avatar-locked-note" id="studentPhotoLockedNote" style="display:none;">✓ Rasm 1 marta qo‘yilgan</div>
         </div>
 
         <button class="nav-item active" data-page="overviewPage" data-i18n="navOverview">Umumiy ko‘rsatkich</button>
@@ -593,6 +605,54 @@
       return data;
     }
 
+    const photoUploadBtn = document.getElementById('studentPhotoUploadBtn');
+    const photoFileInput = document.getElementById('studentPhotoInput');
+
+    if (photoUploadBtn && photoFileInput) {
+      photoUploadBtn.addEventListener('click', () => {
+        if (photoUploadBtn.disabled) return;
+        photoFileInput.click();
+      });
+
+      photoFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          photoUploadBtn.disabled = true;
+          try {
+            await api('/api/student/photo', 'POST', {
+              photo_base64: reader.result,
+              photo_name: file.name
+            });
+            showToast('Profil rasmi 1 marta muvaffaqiyatli qo‘yildi!');
+            await loadDashboard(false);
+          } catch (err) {
+            showToast(err.message);
+            photoUploadBtn.disabled = false;
+          } finally {
+            photoFileInput.value = '';
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updatePhotoLockUI(locked) {
+      const btn = document.getElementById('studentPhotoUploadBtn');
+      const note = document.getElementById('studentPhotoLockedNote');
+      if (!btn || !note) return;
+      if (locked) {
+        btn.style.display = 'none';
+        btn.disabled = true;
+        note.style.display = 'block';
+      } else {
+        btn.style.display = 'inline-block';
+        btn.disabled = false;
+        note.style.display = 'none';
+      }
+    }
+
     let radarChartInstance = null;
     let weeklyChartInstance = null;
     let studentMonthlyChartInstance = null;
@@ -769,6 +829,7 @@
       document.getElementById('studentLevel').textContent = `${tr('levelPrefix')}: ${myLevel || '-'} | ${st.group_name || myRankEntry?.group_name || ''}`;
       document.getElementById('avatarLetter').textContent = (st.full_name || myRankEntry?.full_name || 'S').charAt(0).toUpperCase();
       renderStudentProfilePhoto(st, myRankEntry);
+      updatePhotoLockUI(Boolean(st.photo_locked || st.photo_url));
 
       const attSum = data.attendanceSummary || { percent: 0, presentCount: 0, totalCount: 0 };
       document.getElementById('attPercent').textContent = (attSum.percent || 0) + '%';
