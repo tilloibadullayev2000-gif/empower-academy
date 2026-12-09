@@ -4827,48 +4827,42 @@
     });
 
     async function deleteSkillEvaluation(evalId) {
-      if (!confirm('Ushbu baholash yozuvini o‘chirmoqchimisiz?')) return;
+      if (!confirm('Ushbu qo‘yilgan bahoni o‘chirmoqchimisiz?')) return;
       try {
-        const res = await api(`/api/admin/skill-evaluations/${evalId}`, { method: 'DELETE' });
-        showToast(res.message); loadAllAdminData();
+        await api(`/api/admin/skill-evaluations/${evalId}`, { method: 'DELETE' });
+        showToast('Baholash yozuvi o‘chirildi!');
+        loadAllAdminData();
       } catch (err) { showToast(err.message); }
     }
 
     document.getElementById('lessonForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const fileInput = document.getElementById('lesFile');
-      const file = fileInput.files[0];
+      const fileObj = document.getElementById('lesFile').files[0];
       let file_base64 = null, file_name = null;
-      if (file) {
-        if (file.size > 6 * 1024 * 1024) {
-          showToast('Fayl hajmi 6MB dan oshmasligi kerak!');
-          return;
-        }
-        file_base64 = await fileToBase64(file);
-        file_name = file.name;
+      if (fileObj) {
+        if (fileObj.size > 10 * 1024 * 1024) { showToast('Fayl hajmi 10MB dan oshmasligi kerak!'); return; }
+        file_base64 = await fileToBase64(fileObj);
+        file_name = fileObj.name;
       }
-
       try {
         const res = await api('/api/admin/lessons', {
           method: 'POST',
           body: JSON.stringify({
             title: document.getElementById('lesTitle').value,
             level: document.getElementById('lesLevel').value,
-            description: document.getElementById('lesDesc').value,
             material_url: document.getElementById('lesUrl').value,
-            file_base64,
-            file_name
+            description: document.getElementById('lesDesc').value,
+            file_base64, file_name
           })
         });
-        showToast(res.message);
-        e.target.reset();
+        showToast(res.message); e.target.reset();
         document.getElementById('lesLevel').value = 'ALL';
-        const badgeEl = document.getElementById('lesFileBadge');
-        const cloudEl = document.getElementById('lesCloudIco');
-        const nameEl = document.getElementById('lesFileName');
-        if (badgeEl) badgeEl.style.display = 'none';
-        if (cloudEl) cloudEl.style.display = 'inline-flex';
-        if (nameEl) nameEl.textContent = 'Fayl yuklash yoki tanlash';
+        const lName = document.getElementById('lesFileName');
+        const lCloud = document.getElementById('lesCloudIco');
+        const lBadge = document.getElementById('lesFileBadge');
+        if (lName) lName.textContent = 'Fayl yuklash yoki tanlash';
+        if (lCloud) lCloud.style.display = 'inline-flex';
+        if (lBadge) lBadge.style.display = 'none';
         loadAllAdminData();
       } catch (err) { showToast(err.message); }
     });
@@ -4891,23 +4885,27 @@
           })
         });
         expandedGroupsBySection.assignments.add(todayStr);
-        showToast(res.message); e.target.reset(); document.getElementById('asLevel').value = 'ALL'; loadAllAdminData();
+        showToast(res.message); e.target.reset();
+        document.getElementById('asLevel').value = 'ALL';
+        loadAllAdminData();
       } catch (err) { showToast(err.message); }
     });
 
     async function deleteAssignment(id) {
-      if (!confirm('Topshiriqni o‘chirmoqchimisiz?')) return;
-      await api(`/api/admin/assignments/${id}`, { method: 'DELETE' });
-      showToast('Topshiriq o‘chirildi!'); loadAllAdminData();
+      if (!confirm('Ushbu topshiriqni o‘chirmoqchimisiz?')) return;
+      try {
+        await api(`/api/admin/assignments/${id}`, { method: 'DELETE' });
+        showToast('Topshiriq o‘chirildi!');
+        loadAllAdminData();
+      } catch (err) { showToast(err.message); }
     }
 
-    async function gradeSubmission(id) {
-      const grade = document.getElementById(`grade_${id}`).value;
-      const teacher_feedback = document.getElementById(`fb_${id}`).value;
+    async function gradeSubmission(subId) {
+      const grade = Number(document.getElementById(`grade_${subId}`).value);
+      const teacher_feedback = document.getElementById(`fb_${subId}`).value;
       try {
-        const res = await api(`/api/admin/submissions/${id}/grade`, {
-          method: 'PUT',
-          body: JSON.stringify({ grade: Number(grade), teacher_feedback })
+        const res = await api(`/api/admin/submissions/${subId}/grade`, {
+          method: 'PUT', body: JSON.stringify({ grade, teacher_feedback })
         });
         showToast(res.message); loadAllAdminData();
       } catch (err) { showToast(err.message); }
@@ -4915,45 +4913,37 @@
 
     document.getElementById('announcementForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      try {
-        const res = await api('/api/admin/announcements', {
-          method: 'POST',
-          body: JSON.stringify({
-            title: document.getElementById('annTitle').value,
-            target_level: document.getElementById('annLevel').value,
-            message: document.getElementById('annMsg').value
-          })
-        });
-        showToast(res.message); e.target.reset(); document.getElementById('annLevel').value = 'ALL'; loadAllAdminData();
-      } catch (err) { showToast(err.message); }
+      await api('/api/admin/announcements', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: document.getElementById('annTitle').value,
+          target_level: document.getElementById('annLevel').value,
+          message: document.getElementById('annMsg').value
+        })
+      });
+      showToast('E’lon joylandi!'); e.target.reset();
+      document.getElementById('annLevel').value = 'ALL';
+      loadAllAdminData();
     });
-
-    async function deleteAnn(id) {
-      await api(`/api/admin/announcements/${id}`, { method: 'DELETE' });
-      showToast('E’lon o‘chirildi!'); loadAllAdminData();
-    }
+    async function deleteAnn(id) { await api(`/api/admin/announcements/${id}`, { method: 'DELETE' }); loadAllAdminData(); }
 
     document.getElementById('scheduleForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      try {
-        const res = await api('/api/admin/schedules', {
-          method: 'POST',
-          body: JSON.stringify({
-            group_name: document.getElementById('schGroup').value,
-            level: document.getElementById('schLevel').value,
-            day_of_week: document.getElementById('schDay').value,
-            lesson_time: document.getElementById('schTime').value,
-            room_or_teacher: document.getElementById('schRoom').value
-          })
-        });
-        showToast(res.message); e.target.reset(); document.getElementById('schLevel').value = 'Starter'; loadAllAdminData();
-      } catch (err) { showToast(err.message); }
+      await api('/api/admin/schedules', {
+        method: 'POST',
+        body: JSON.stringify({
+          group_name: document.getElementById('schGroup').value,
+          level: document.getElementById('schLevel').value,
+          day_of_week: document.getElementById('schDay').value,
+          lesson_time: document.getElementById('schTime').value,
+          room_or_teacher: document.getElementById('schRoom').value
+        })
+      });
+      showToast('Jadval qo‘shildi!'); e.target.reset();
+      document.getElementById('schLevel').value = 'Starter';
+      loadAllAdminData();
     });
-
-    async function deleteSch(id) {
-      await api(`/api/admin/schedules/${id}`, { method: 'DELETE' });
-      showToast('Jadval o‘chirildi!'); loadAllAdminData();
-    }
+    async function deleteSch(id) { await api(`/api/admin/schedules/${id}`, { method: 'DELETE' }); loadAllAdminData(); }
 
     loadAllAdminData();
   </script>
