@@ -27,7 +27,43 @@ if (!fs.existsSync(UPLOADS_DIR)) {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
 
-app.use('/uploads', express.static(UPLOADS_DIR));
+// 1x1 shaffof PNG (zaxira rasm) — fayl diskda bo'lmasa 404 o'rniga shu qaytadi
+const TRANSPARENT_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64'
+);
+
+function sendFallbackAvatar(res) {
+  const candidates = [
+    path.join(FRONTEND_DIR, 'default-avatar.png'),
+    path.join(FRONTEND_DIR, 'default-avatar.jpg'),
+    path.join(FRONTEND_DIR, 'avatar.png'),
+    path.join(FRONTEND_DIR, 'logo.png'),
+    path.join(FRONTEND_DIR, 'logo.jpg')
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      return res.sendFile(candidate);
+    }
+  }
+  res.setHeader('Content-Type', 'image/png');
+  res.setHeader('Cache-Control', 'public, max-age=300');
+  return res.status(200).send(TRANSPARENT_PNG);
+}
+
+// /uploads uchun xavfsiz handler: fayl bor bo'lsa beradi, bo'lmasa 404 emas, zaxira rasm qaytaradi
+app.use('/uploads', (req, res) => {
+  const safeRel = path.normalize(req.path).replace(/^(\.\.[/\\])+/, '');
+  const fullPath = path.join(UPLOADS_DIR, safeRel);
+  if (!fullPath.startsWith(UPLOADS_DIR)) {
+    return sendFallbackAvatar(res);
+  }
+  if (fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
+    return res.sendFile(fullPath);
+  }
+  return sendFallbackAvatar(res);
+});
+
 app.use(express.static(FRONTEND_DIR));
 
 app.get('/mobile', (req, res) => {
