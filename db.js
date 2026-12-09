@@ -26,6 +26,7 @@ async function initPostgresDb() {
       group_name TEXT DEFAULT '1001',
       phone TEXT,
       photo_url TEXT,
+      photo_locked BOOLEAN DEFAULT FALSE,
       parent_chat_id TEXT,
       balance DOUBLE PRECISION DEFAULT 0,
       monthly_fee DOUBLE PRECISION DEFAULT 500000,
@@ -40,6 +41,7 @@ async function initPostgresDb() {
   `);
 
   await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_url TEXT`).catch(() => {});
+  await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_locked BOOLEAN DEFAULT FALSE`).catch(() => {});
   await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT`).catch(() => {});
   await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS parent_chat_id TEXT`).catch(() => {});
 
