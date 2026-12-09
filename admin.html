@@ -27,7 +27,7 @@
       --muted: #94a3b8;
       --border: rgba(255, 215, 0, 0.35);
       --input-bg: rgba(22, 32, 51, 0.95);
-      --row-border: #1e293b;
+      --row-border: #1e29b;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif; }
 
@@ -2932,15 +2932,17 @@
         lblSelectStudent: 'O‘quvchini tanlang', lblTxType: 'Amal turi', lblAmount: 'Summa (so‘m)', lblDesc: 'Izoh',
         btnSave: 'Saqlash', txHistoryTitle: 'Oxirgi buxgalteriya operatsiyalari (Kun bo‘yicha ixcham)', bulkAttTitle: 'Birvarakayiga davomat olish',
         lblDate: 'Sana', btnSaveBulk: 'Sinf davomatini saqlash', singleAttTitle: 'Bitta o‘quvchiga davomat',
-        lblStatus: 'Holati', attHistoryTitle: 'Oxirgi davomat yozuvlari', skillsFormTitle: 'Bilim ballarini yangilash (0 - 100)',
+        lblStatus: 'Holati', attHistoryTitle: 'Davomat tarixi', skillsFormTitle: 'Bilim ballarini yangilash (0 - 100)',
         lblSelectedPreview: 'TANLANGAN O‘QUVCHI KO‘RSATKICHI', rankingTableTitle: 'O‘quvchilar bilim reytingi va o‘rtacha ballar jadvali',
-        addLessonTitle: 'Yangi darslik qo‘shish', lblTitle: 'Nomi / Sarlavha', lblFile: 'Darslik fayli (PDF, DOC, rasm yoki audio)', lblUrl: 'Havola (URL)',
+        addLessonTitle: 'Yangi darslik qo‘shish', lblTitle: 'Nomi / Sarlavha', lblUrl: 'Havola (URL)', lblFile: 'Darslik fayli (PDF, DOC, rasm yoki audio)',
         lessonsHistoryTitle: 'Yuklangan darsliklar tarixi', addAssignmentTitle: 'Yangi uy vazifasi berish', lblDue: 'Muddat',
         assignmentsHistoryTitle: 'Yuborilgan topshiriqlar tarixi (Kun bo‘yicha ixcham)', submissionsHistoryTitle: 'O‘quvchilar yuborgan javoblar tarixi & baholash (Kun bo‘yicha ixcham)',
-        annTitle: 'E’lon joylash', lblMessage: 'Xabar matni', scheduleTitle: 'Haftalik dars jadvali', lblDay: 'Hafta kuni',
-        lblTime: 'Vaqt', lblRoom: 'Xona / Ustoz', clearLogsTitle: 'Tarixni tozalash auditi (Kun bo‘yicha ixcham)',
-        monthlyStatsTitle: 'Oylik statistika', monthlyBadge: 'Oylik', yearlyStatsTitle: 'Yillik statistika', yearlyBadge: 'Yillik',
-        flameTopLabel: '🔥 Yilning TOP-1 o‘quvchisi', chartLevels: 'Darajalar bo‘yicha o‘quvchilar', chartTop: 'Top o‘quvchilar reytingi',
+        annTitle: 'E’lon joylash', lblMessage: 'Xabar matni', scheduleTitle: 'Haftalik dars jadvali',
+        lblDay: 'Hafta kuni', lblTime: 'Vaqt', lblRoom: 'Xona / Ustoz',
+        clearLogsTitle: 'Tarixni tozalash auditi (Kun bo‘yicha ixcham)',
+        chartLevels: 'Darajalar bo‘yicha o‘quvchilar', chartTop: 'Top o‘quvchilar reytingi',
+        monthlyStatsTitle: 'Oylik statistika', monthlyBadge: 'Oylik', yearlyStatsTitle: 'Yillik statistika',
+        yearlyBadge: 'Yillik', flameTopLabel: '🔥 Yilning TOP-1 o‘quvchisi',
         closeMonthTitle: 'Oylik yakun (Закрытие месяца)',
         closeMonthDesc: 'Tanlangan oyni yopish: natijalarni arxivga saqlaydi, oylik to‘lovni balansdan yechadi (qarzdorlik yangilanadi), bilim ballari, davomat, darslik va vazifalarni yangi oyga yangilaydi.',
         lblCloseMonth: 'Yopiladigan oy (YYYY-MM)', optChargeFee: 'Oylik to‘lovni balansdan yechish',
@@ -2951,113 +2953,156 @@
         editModalTitle: 'O‘quvchi ma’lumotlarini tahrirlash', lblNewPass: 'Yangi parol (ixtiyoriy)',
         btnCancel: 'Bekor qilish', clearModalTitle: 'Tarixni tozalash (Parol talab qilinadi)',
         clearModalDesc: 'Ushbu bo‘lim tarixini tozalash uchun parolni kiriting:',
-        lblAdminPassword: 'Parol', btnConfirmClear: 'Tasdiqlash va tozalash',
-        noClosedMonthsLabel: 'Yopilgan oylar yo‘q'
+        lblAdminPassword: 'Parol', btnConfirmClear: 'Tasdiqlash va tozalash'
       },
       en: {
         logout: 'Logout', kpiTotalStudents: 'TOTAL STUDENTS', kpiActiveBase: '▲ Active student database',
-        kpiTotalIncome: 'TOTAL CASH INFLOW', kpiPaidNote: '▲ Received payments', kpiAvgScore: 'CENTER AVERAGE SCORE',
+        kpiTotalIncome: 'TOTAL CASH INFLOW', kpiPaidNote: '▲ Received payments', kpiAvgScore: 'ACADEMY AVG SCORE',
         kpiSkillsNote: '▲ Across all 6 skills', kpiLowBalance: 'LOW BALANCE STUDENTS', kpiLowNote: '▲ Payment reminder needed',
-        tabStudents: 'Students', tabTeachers: 'Teachers', tabFinance: 'Balance & Finance',
+        tabStudents: 'Students', tabTeachers: 'Teachers', tabFinance: 'Balance & Accounting',
         tabAttendance: 'Attendance', tabSkills: 'Skills & Ranking',
-        tabLessons: 'Lessons', tabAssignments: 'Assignments & Grading', tabExtra: 'Announcements & Schedule', tabAnalytics: 'Statistics',
+        tabLessons: 'Lessons', tabAssignments: 'Assignments & Grading', tabExtra: 'Announcements & Schedule', tabAnalytics: 'Analytics',
         tabCloseMonth: 'Close Month',
         addStudentTitle: 'Register New Student', addTeacherTitle: 'Add New Teacher',
-        btnAddTeacher: '+ Add Teacher', allTeachersTitle: 'All Teachers List & Scores',
+        btnAddTeacher: '+ Add Teacher', allTeachersTitle: 'All Teachers & Scores',
         lblFullName: 'Full Name', lblUsername: 'Username',
         lblPassword: 'Password', lblPhone: 'Phone Number', lblTeacherPhoto: 'Teacher Photo',
         lblLevel: 'Level', lblGroup: 'Group Code', lblFee: 'Monthly Fee (UZS)',
         lblPhoto: 'Student Photo (For Profile)',
         btnAddStudent: 'Save', allStudentsTitle: 'All Students List',
         btnExcel: 'Export Excel (.xls)', btnClearHistory: 'Clear History', balanceFormTitle: 'Deposit or Charge Balance',
-        lblSelectStudent: 'Select Student', lblTxType: 'Action Type', lblAmount: 'Amount (UZS)', lblDesc: 'Note',
-        btnSave: 'Save', txHistoryTitle: 'Recent Finance Transactions (By Date)', bulkAttTitle: 'Class Attendance',
+        lblSelectStudent: 'Select Student', lblTxType: 'Transaction Type', lblAmount: 'Amount (UZS)', lblDesc: 'Description',
+        btnSave: 'Save', txHistoryTitle: 'Recent Accounting Transactions (Grouped by Day)', bulkAttTitle: 'Bulk Attendance',
         lblDate: 'Date', btnSaveBulk: 'Save Class Attendance', singleAttTitle: 'Single Student Attendance',
-        lblStatus: 'Status', attHistoryTitle: 'Recent Attendance History', skillsFormTitle: 'Update Skill Scores (0 - 100)',
-        lblSelectedPreview: 'SELECTED STUDENT PREVIEW', rankingTableTitle: 'Student Skill Ranking & Average Table',
-        addLessonTitle: 'Add New Lesson', lblTitle: 'Title', lblFile: 'Upload File', lblUrl: 'Link (URL)',
+        lblStatus: 'Status', attHistoryTitle: 'Attendance History', skillsFormTitle: 'Update Skill Scores (0 - 100)',
+        lblSelectedPreview: 'SELECTED STUDENT PREVIEW', rankingTableTitle: 'Student Skills Ranking & Averages',
+        addLessonTitle: 'Add New Lesson', lblTitle: 'Title', lblUrl: 'Link (URL)', lblFile: 'Lesson File (PDF, DOC, Image or Audio)',
         lessonsHistoryTitle: 'Uploaded Lessons History', addAssignmentTitle: 'Create New Assignment', lblDue: 'Due Date',
-        assignmentsHistoryTitle: 'Sent Assignments History (By Date)', submissionsHistoryTitle: 'Student Submissions History & Grading (By Date)',
-        annTitle: 'Post Announcement', lblMessage: 'Message', scheduleTitle: 'Weekly Class Schedule', lblDay: 'Days',
-        lblTime: 'Time', lblRoom: 'Room / Teacher', clearLogsTitle: 'History Clear Audit Log (By Date)',
-        monthlyStatsTitle: 'Monthly Statistics', monthlyBadge: 'Monthly', yearlyStatsTitle: 'Yearly Statistics', yearlyBadge: 'Yearly',
-        flameTopLabel: '🔥 TOP-1 Student of the Year', chartLevels: 'Students by Level', chartTop: 'Top Students Ranking',
+        assignmentsHistoryTitle: 'Assignments History (Grouped by Day)', submissionsHistoryTitle: 'Student Submissions History & Grading (Grouped by Day)',
+        annTitle: 'Post Announcement', lblMessage: 'Message', scheduleTitle: 'Weekly Schedule',
+        lblDay: 'Day of Week', lblTime: 'Time', lblRoom: 'Room / Teacher',
+        clearLogsTitle: 'History Clear Audit Log (Grouped by Day)',
+        chartLevels: 'Students by Level', chartTop: 'Top Students Ranking',
+        monthlyStatsTitle: 'Monthly Statistics', monthlyBadge: 'Monthly', yearlyStatsTitle: 'Yearly Statistics',
+        yearlyBadge: 'Yearly', flameTopLabel: '🔥 TOP-1 Student of the Year',
         closeMonthTitle: 'Monthly Closing (Закрытие месяца)',
-        closeMonthDesc: 'Close selected month: archives results, deducts monthly fee, resets skills, attendance, lessons and assignments for the new month.',
-        lblCloseMonth: 'Month to close (YYYY-MM)', optChargeFee: 'Deduct monthly fee from balance',
+        closeMonthDesc: 'Closing the selected month: archives results, deducts monthly fee from balance (updates debt), resets skill scores, attendance, lessons & assignments for the new month.',
+        lblCloseMonth: 'Month to Close (YYYY-MM)', optChargeFee: 'Deduct monthly fee from balance',
         optResetSkills: 'Reset skill scores to 0', optClearAttendance: 'Start attendance fresh for new month',
         optClearLessons: 'Clear lessons', optClearAssignments: 'Clear assignments & submissions',
         btnCloseMonth: 'Close Month', closedMonthsArchive: 'Closed Months Archive',
-        perStudentMonthReportTitle: 'Per-Student Monthly Report (Attendance, Homework, Finance)',
-        editModalTitle: 'Edit Student Info', lblNewPass: 'New Password (optional)',
+        perStudentMonthReportTitle: 'Monthly Report per Student (Attendance, Homework, Balance)',
+        editModalTitle: 'Edit Student Details', lblNewPass: 'New Password (optional)',
         btnCancel: 'Cancel', clearModalTitle: 'Clear History (Password Required)',
-        clearModalDesc: 'Enter password to confirm clearing this section history:',
-        lblAdminPassword: 'Password', btnConfirmClear: 'Confirm & Clear',
-        noClosedMonthsLabel: 'No closed months yet'
+        clearModalDesc: 'Enter password to clear this section history:',
+        lblAdminPassword: 'Password', btnConfirmClear: 'Confirm & Clear'
       },
       ru: {
         logout: 'Выйти', kpiTotalStudents: 'ВСЕГО УЧЕНИКОВ', kpiActiveBase: '▲ Активная база учеников',
         kpiTotalIncome: 'ОБЩИЙ ПРИХОД КАССЫ', kpiPaidNote: '▲ Поступившие оплаты', kpiAvgScore: 'СРЕДНИЙ БАЛЛ ЦЕНТРА',
-        kpiSkillsNote: '▲ По всем 6 навыкам', kpiLowBalance: 'УЧЕНИКИ С НИЗКИМ БАЛАНСОМ', kpiLowNote: '▲ Требуется напоминание',
+        kpiSkillsNote: '▲ По всем 6 навыкам', kpiLowBalance: 'НИЗКИЙ БАЛАНС', kpiLowNote: '▲ Требуется напоминание',
         tabStudents: 'Ученики', tabTeachers: 'Учителя', tabFinance: 'Баланс и Бухгалтерия',
-        tabAttendance: 'Посещаемость', tabSkills: 'Знания и Рейтинг',
+        tabAttendance: 'Посещаемость', tabSkills: 'Навыки и Рейтинг',
         tabLessons: 'Уроки', tabAssignments: 'Задания и Оценки', tabExtra: 'Объявления и Расписание', tabAnalytics: 'Статистика',
-        tabCloseMonth: 'Закрытие месяца',
+        tabCloseMonth: 'Закрыть месяц',
         addStudentTitle: 'Регистрация нового ученика', addTeacherTitle: 'Добавить нового учителя',
-        btnAddTeacher: '+ Добавить учителя', allTeachersTitle: 'Список всех учителей и баллы',
-        lblFullName: 'Имя и Фамилия', lblUsername: 'Логин',
+        btnAddTeacher: '+ Добавить учителя', allTeachersTitle: 'Список учителей и баллы',
+        lblFullName: 'Имя Фамилия', lblUsername: 'Логин',
         lblPassword: 'Пароль', lblPhone: 'Номер телефона', lblTeacherPhoto: 'Фото учителя',
         lblLevel: 'Уровень', lblGroup: 'Код группы', lblFee: 'Ежемесячная оплата (сум)',
         lblPhoto: 'Фото ученика (для профиля)',
         btnAddStudent: 'Сохранить', allStudentsTitle: 'Список всех учеников',
         btnExcel: 'Скачать Excel (.xls)', btnClearHistory: 'Очистить историю', balanceFormTitle: 'Пополнение или списание баланса',
-        lblSelectStudent: 'Выберите ученика', lblTxType: 'Тип операции', lblAmount: 'Сумма (сум)', lblDesc: 'Примечание',
-        btnSave: 'Сохранить', txHistoryTitle: 'Последние финансовые операции (По дням)', bulkAttTitle: 'Посещаемость по классу',
+        lblSelectStudent: 'Выберите ученика', lblTxType: 'Тип операции', lblAmount: 'Сумма (сум)', lblDesc: 'Описание',
+        btnSave: 'Сохранить', txHistoryTitle: 'Последние операции бухгалтерии (По дням)', bulkAttTitle: 'Массовая посещаемость',
         lblDate: 'Дата', btnSaveBulk: 'Сохранить посещаемость класса', singleAttTitle: 'Посещаемость одного ученика',
-        lblStatus: 'Статус', attHistoryTitle: 'История посещаемости', skillsFormTitle: 'Обновление баллов (0 - 100)',
-        lblSelectedPreview: 'ПОКАЗАТЕЛИ ВЫБРАННОГО УЧЕНИКА', rankingTableTitle: 'Рейтинг учеников и средние баллы',
-        addLessonTitle: 'Добавить новый урок', lblTitle: 'Название / Заголовок', lblFile: 'Загрузить файл', lblUrl: 'Ссылка (URL)',
+        lblStatus: 'Статус', attHistoryTitle: 'История посещаемости', skillsFormTitle: 'Обновление баллов навыков (0 - 100)',
+        lblSelectedPreview: 'ПОКАЗАТЕЛИ ВЫБРАННОГО УЧЕНИКА', rankingTableTitle: 'Рейтинг навыков и средние баллы учеников',
+        addLessonTitle: 'Добавить новый урок', lblTitle: 'Название / Заголовок', lblUrl: 'Ссылка (URL)', lblFile: 'Файл урока (PDF, DOC, фото или аудио)',
         lessonsHistoryTitle: 'История загруженных уроков', addAssignmentTitle: 'Создать домашнее задание', lblDue: 'Срок сдачи',
-        assignmentsHistoryTitle: 'История отправленных заданий (По дням)', submissionsHistoryTitle: 'История ответов учеников и оценка (По дням)',
-        annTitle: 'Разместить объявление', lblMessage: 'Текст сообщения', scheduleTitle: 'Недельное расписание', lblDay: 'День недели',
-        lblTime: 'Время', lblRoom: 'Кабинет / Учитель', clearLogsTitle: 'Журнал очистки истории (По дням)',
-        monthlyStatsTitle: 'Месячная статистика', monthlyBadge: 'Месяц', yearlyStatsTitle: 'Годовая статистика', yearlyBadge: 'Год',
-        flameTopLabel: '🔥 ТОП-1 ученик года', chartLevels: 'Ученики по уровням', chartTop: 'Рейтинг лучших учеников',
-        closeMonthTitle: 'Закрытие месяца (Ежемесячный итог)',
-        closeMonthDesc: 'Закрытие выбранного месяца: сохраняет итоги в архив, списывает оплату с баланса, обнуляет баллы, посещаемость, уроки и задания.',
-        lblCloseMonth: 'Закрываемый месяц (ГГГГ-ММ)', optChargeFee: 'Списать ежемесячную оплату с баланса',
-        optResetSkills: 'Обнулить баллы знаний (до 0)', optClearAttendance: 'Начать посещаемость с нового месяца',
+        assignmentsHistoryTitle: 'История заданий (По дням)', submissionsHistoryTitle: 'История ответов учеников и оценка (По дням)',
+        annTitle: 'Опубликовать объявление', lblMessage: 'Текст сообщения', scheduleTitle: 'Расписание занятий',
+        lblDay: 'День недели', lblTime: 'Время', lblRoom: 'Кабинет / Учитель',
+        clearLogsTitle: 'Журнал очистки истории (По дням)',
+        chartLevels: 'Ученики по уровням', chartTop: 'Топ учеников',
+        monthlyStatsTitle: 'Месячная статистика', monthlyBadge: 'Месяц', yearlyStatsTitle: 'Годовая статистика',
+        yearlyBadge: 'Год', flameTopLabel: '🔥 ТОП-1 ученик года',
+        closeMonthTitle: 'Закрытие месяца',
+        closeMonthDesc: 'Закрытие выбранного месяца: сохраняет результаты в архив, списывает ежемесячную оплату с баланса (обновляет долг), сбрасывает баллы навыков, посещаемость, уроки и задания на новый месяц.',
+        lblCloseMonth: 'Закрываемый месяц (YYYY-MM)', optChargeFee: 'Списать ежемесячную оплату с баланса',
+        optResetSkills: 'Обнулить баллы навыков', optClearAttendance: 'Начать посещаемость заново в новом месяце',
         optClearLessons: 'Очистить уроки', optClearAssignments: 'Очистить задания и ответы',
         btnCloseMonth: 'Закрыть месяц', closedMonthsArchive: 'Архив закрытых месяцев',
-        perStudentMonthReportTitle: 'Отчет по каждому ученику за месяц (Посещаемость, ДЗ, Финансы)',
+        perStudentMonthReportTitle: 'Месячный отчёт по каждому ученику (Посещаемость, ДЗ, Баланс)',
         editModalTitle: 'Редактировать данные ученика', lblNewPass: 'Новый пароль (необязательно)',
-        btnCancel: 'Отмена', clearModalTitle: 'Очистить историю (Требуется пароль)',
-        clearModalDesc: 'Введите пароль для подтверждения очистки истории:',
-        lblAdminPassword: 'Пароль', btnConfirmClear: 'Подтвердить и очистить',
-        noClosedMonthsLabel: 'Нет закрытых месяцев'
+        btnCancel: 'Отмена', clearModalTitle: 'Очистка истории (Требуется пароль)',
+        clearModalDesc: 'Введите пароль для очистки истории этого раздела:',
+        lblAdminPassword: 'Пароль', btnConfirmClear: 'Подтвердить и очистить'
       }
     };
 
-    let currentLang = localStorage.getItem('lang') || 'uz';
-    document.getElementById('langSelect').value = currentLang;
-
-    function applyLanguage(lang) {
-      currentLang = lang;
-      localStorage.setItem('lang', lang);
+    function applyLang(lang) {
       const dict = i18n[lang] || i18n.uz;
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
         if (dict[key]) el.textContent = dict[key];
       });
+      localStorage.setItem('lang', lang);
     }
-    applyLanguage(currentLang);
-    document.getElementById('langSelect').addEventListener('change', (e) => applyLanguage(e.target.value));
+
+    const langSelect = document.getElementById('langSelect');
+    const savedLang = localStorage.getItem('lang') || 'uz';
+    langSelect.value = savedLang;
+    applyLang(savedLang);
+    langSelect.addEventListener('change', () => applyLang(langSelect.value));
 
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.style.display = 'block';
-      setTimeout(() => { t.style.display = 'none'; }, 3200);
+      setTimeout(() => { t.style.display = 'none'; }, 3000);
+    }
+
+    function activateSection(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.side-nav-item[data-sync-tab]').forEach(nav => {
+        nav.classList.toggle('active', nav.getAttribute('data-sync-tab') === tabId);
+      });
+
+      const tabBtn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+      if (tabBtn) tabBtn.classList.add('active');
+      const sec = document.getElementById(tabId);
+      if (sec) sec.classList.add('active');
+
+      if (tabId === 'analyticsTab') {
+        renderCharts(studentsCache, teachersCache, monthlyClosingsCache, yearlyLeadersCache);
+      }
+      if (tabId === 'closeMonthTab') {
+        renderMonthlyClosings(monthlyClosingsCache);
+        renderStudentMonthReports(studentReportsCache);
+      }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => activateSection(btn.getAttribute('data-tab')));
+    });
+
+    document.querySelectorAll('.side-nav-item[data-sync-tab]').forEach(nav => {
+      nav.addEventListener('click', () => activateSection(nav.getAttribute('data-sync-tab')));
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.clear();
+      window.location.href = '/index.html';
+    });
+
+    async function apiFetch(url, options = {}) {
+      const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...(options.headers || {}) };
+      const res = await fetch(url, { ...options, headers });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Xatolik yuz berdi');
+      return data;
     }
 
     function fileToBase64(file) {
@@ -3069,39 +3114,42 @@
       });
     }
 
-    function setupImagePreview(inputId, previewId, nameId, cloudIcoId) {
+    function bindPhotoPreview(inputId, previewId, nameId, cloudId) {
       const inp = document.getElementById(inputId);
-      const img = document.getElementById(previewId);
-      const nameEl = nameId ? document.getElementById(nameId) : null;
-      const cloudEl = cloudIcoId ? document.getElementById(cloudIcoId) : null;
-      if (!inp || !img) return;
-      inp.addEventListener('change', () => {
+      const prev = document.getElementById(previewId);
+      const nameEl = document.getElementById(nameId);
+      const cloudEl = cloudId ? document.getElementById(cloudId) : null;
+      if (!inp || !prev) return;
+      inp.addEventListener('change', async () => {
         const file = inp.files && inp.files[0];
         if (!file) {
-          img.style.display = 'none';
-          img.src = '';
+          prev.src = '';
+          prev.style.display = 'none';
           if (cloudEl) cloudEl.style.display = 'inline-flex';
           if (nameEl) nameEl.textContent = 'Rasm yuklash yoki fayl tanlash';
           return;
         }
-        if (nameEl) nameEl.textContent = file.name;
-        const reader = new FileReader();
-        reader.onload = () => {
-          img.src = reader.result;
-          img.style.display = 'block';
+        try {
+          const b64 = await fileToBase64(file);
+          prev.src = b64;
+          prev.style.display = 'block';
           if (cloudEl) cloudEl.style.display = 'none';
-        };
-        reader.readAsDataURL(file);
+          if (nameEl) nameEl.textContent = file.name;
+        } catch (_) {
+          prev.src = '';
+          prev.style.display = 'none';
+          if (cloudEl) cloudEl.style.display = 'inline-flex';
+        }
       });
     }
-    setupImagePreview('stPhoto', 'stPhotoPreview', 'stPhotoName', 'stCloudIco');
-    setupImagePreview('tchPhoto', 'tchPhotoPreview', 'tchPhotoName', 'tchCloudIco');
-    setupImagePreview('editPhoto', 'editPhotoPreview', 'editPhotoName', 'editCloudIco');
+    bindPhotoPreview('stPhoto', 'stPhotoPreview', 'stPhotoName', 'stCloudIco');
+    bindPhotoPreview('tchPhoto', 'tchPhotoPreview', 'tchPhotoName', 'tchCloudIco');
+    bindPhotoPreview('editPhoto', 'editPhotoPreview', 'editPhotoName', 'editCloudIco');
 
-    const lesFileInp = document.getElementById('lesFile');
-    if (lesFileInp) {
-      lesFileInp.addEventListener('change', () => {
-        const file = lesFileInp.files && lesFileInp.files[0];
+    const lesFileInput = document.getElementById('lesFile');
+    if (lesFileInput) {
+      lesFileInput.addEventListener('change', () => {
+        const file = lesFileInput.files && lesFileInput.files[0];
         const nameEl = document.getElementById('lesFileName');
         const cloudEl = document.getElementById('lesCloudIco');
         const badgeEl = document.getElementById('lesFileBadge');
@@ -3121,169 +3169,76 @@
       });
     }
 
-    function exportTableToExcel(filename, headers, rows) {
-      let html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-        <head><meta charset="utf-8" /></head><body><table border="1"><thead><tr>`;
-      headers.forEach(h => { html += `<th style="background:#2563eb;color:#ffffff;font-weight:bold;">${escapeHtml(h)}</th>`; });
-      html += `</tr></thead><tbody>`;
-      rows.forEach(r => {
-        html += `<tr>`;
-        r.forEach(cell => { html += `<td>${escapeHtml(cell ?? '')}</td>`; });
-        html += `</tr>`;
-      });
-      html += `</tbody></table></body></html>`;
-
-      const blob = new Blob(['\ufeff', html], { type: 'application/vnd.ms-excel;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Excel fayli yuklab olindi!');
-    }
-
-    async function api(url, options = {}) {
-      const res = await fetch(url, {
-        ...options,
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + token,
-          ...(options.headers || {})
-        }
-      });
-      let data = {};
-      try {
-        data = await res.json();
-      } catch (_) {
-        data = {};
-      }
-      if (res.status === 401) {
-        localStorage.clear();
-        window.location.href = '/index.html';
-        throw new Error('Sessiya tugagan (401)');
-      }
-      if (!res.ok) throw new Error(data.error || `Xatolik (${res.status})`);
-      return data;
-    }
-
-    function activateSection(tabId) {
-      document.querySelectorAll('.tab-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.tab === tabId);
-      });
-      document.querySelectorAll('.side-nav-item[data-sync-tab]').forEach(sb => {
-        sb.classList.toggle('active', sb.dataset.syncTab === tabId);
-      });
-      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-      const targetSec = document.getElementById(tabId);
-      if (targetSec) targetSec.classList.add('active');
-      if (tabId === 'analyticsTab') renderAnalyticsCharts();
-    }
-
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => activateSection(btn.dataset.tab));
-    });
-
-    document.querySelectorAll('.side-nav-item[data-sync-tab]').forEach(btn => {
-      btn.addEventListener('click', () => activateSection(btn.dataset.syncTab));
-    });
-
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-      localStorage.clear();
-      window.location.href = '/index.html';
-    });
-
-    const todayStr = new Date().toISOString().split('T')[0];
-    document.getElementById('bulkAttDate').value = todayStr;
-    document.getElementById('singleAttDate').value = todayStr;
-    document.getElementById('closeMonthInput').value = new Date().toISOString().slice(0, 7);
-
     function calcAvg(s) {
-      if (s && s.avg_score !== undefined && s.avg_score !== null && !Number.isNaN(Number(s.avg_score))) {
-        return Math.round(Number(s.avg_score));
-      }
-      return Math.round((Number(s.grammar || 0) + Number(s.listening || 0) + Number(s.reading || 0) + Number(s.vocabulary || 0) + Number(s.writing || 0) + Number(s.speaking || 0)) / 6);
+      const vals = [s.grammar, s.listening, s.reading, s.vocabulary, s.writing, s.speaking].map(v => Number(v) || 0);
+      return Math.round(vals.reduce((a, b) => a + b, 0) / 6);
     }
 
-    function extractDateKey(rawDate) {
-      const s = String(rawDate || '').trim();
-      if (!s) return 'Noma’lum sana';
-      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-      const parsed = new Date(s);
-      if (!Number.isNaN(parsed.getTime())) {
-        return parsed.toISOString().slice(0, 10);
-      }
-      return s.slice(0, 10);
-    }
-
-    function toggleGroupedHistoryDay(sectionKey, dayKey) {
-      const set = expandedGroupsBySection[sectionKey];
-      if (!set) return;
-      if (set.has(dayKey)) set.delete(dayKey);
-      else set.add(dayKey);
-
-      if (sectionKey === 'attendance') renderDailyAttendanceHistory();
-      else if (sectionKey === 'transactions') renderDailyTransactionsHistory();
-      else if (sectionKey === 'skillEvals') renderDailySkillEvaluationsHistory();
-      else if (sectionKey === 'assignments') renderDailyAssignmentsHistory();
-      else if (sectionKey === 'submissions') renderDailySubmissionsHistory();
-      else if (sectionKey === 'clearLogs') renderDailyClearLogsHistory();
+    function extractDateKey(val) {
+      const str = String(val || '').trim();
+      const match = str.match(/(\d{4}-\d{2}-\d{2})/);
+      if (match) return match[1];
+      return str ? str.slice(0, 10) : 'Sanasiz';
     }
 
     function renderCollapsibleDayGroups({
       containerId,
       sectionKey,
       items,
-      getDateFn,
-      renderRowFn,
-      tableHeadersHtml,
-      buildBadgesFn,
-      emptyText
+      dateFilterValue = '',
+      getDateStr,
+      renderSummaryBadges,
+      renderDayRowsHtml,
+      tableHeadersHtml
     }) {
       const container = document.getElementById(containerId);
       if (!container) return;
 
-      if (!items || items.length === 0) {
-        container.innerHTML = `<div style="text-align:center; color:var(--muted); padding:18px;">${escapeHtml(emptyText)}</div>`;
+      const filtered = (items || []).filter(item => {
+        if (!dateFilterValue) return true;
+        return extractDateKey(getDateStr(item)) === dateFilterValue;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div style="padding:14px; color:var(--muted); font-size:13px;">Ma’lumot topilmadi</div>`;
         return;
       }
 
-      const dayMap = new Map();
-      items.forEach(item => {
-        const dKey = extractDateKey(getDateFn(item));
-        if (!dayMap.has(dKey)) {
-          dayMap.set(dKey, { date: dKey, records: [] });
-        }
-        dayMap.get(dKey).records.push(item);
-      });
+      const groupsMap = new Map();
+      for (const item of filtered) {
+        const dKey = extractDateKey(getDateStr(item));
+        if (!groupsMap.has(dKey)) groupsMap.set(dKey, []);
+        groupsMap.get(dKey).push(item);
+      }
 
-      const openSet = expandedGroupsBySection[sectionKey] || new Set();
-      const days = Array.from(dayMap.values()).sort((a, b) => b.date.localeCompare(a.date));
+      const sortedKeys = Array.from(groupsMap.keys()).sort((a, b) => b.localeCompare(a));
+      const openSet = expandedGroupsBySection[sectionKey];
+      if (openSet && openSet.size === 0 && sortedKeys.length > 0) {
+        openSet.add(sortedKeys[0]);
+      }
 
-      container.innerHTML = days.map(d => {
-        const isOpen = openSet.has(d.date);
-        const extraBadges = typeof buildBadgesFn === 'function' ? buildBadgesFn(d.records, d.date) : '';
-        const rowsHtml = d.records.map(renderRowFn).join('');
-        const safeSection = escapeHtml(escapeJsStr(sectionKey));
-        const safeDate = escapeHtml(escapeJsStr(d.date));
+      container.innerHTML = sortedKeys.map(dKey => {
+        const dayItems = groupsMap.get(dKey) || [];
+        const isOpen = openSet ? openSet.has(dKey) : false;
+        const safeKeyAttr = escapeHtml(escapeJsStr(dKey));
+        const badgesHtml = renderSummaryBadges ? renderSummaryBadges(dayItems, dKey) : `<span class="badge-ok">${dayItems.length} ta</span>`;
+        const rowsHtml = renderDayRowsHtml(dayItems, dKey);
 
         return `
-          <div class="day-group-card ${isOpen ? 'open' : ''}">
-            <div class="day-group-header" onclick="toggleGroupedHistoryDay('${safeSection}', '${safeDate}')">
+          <div class="day-group-card ${isOpen ? 'open' : ''}" data-day-key="${safeKeyAttr}">
+            <div class="day-group-header" onclick="toggleDayGroupCard('${escapeHtml(sectionKey)}', '${safeKeyAttr}')">
               <div class="day-group-title">
-                <span>📅 ${escapeHtml(d.date)}</span>
-                <span style="font-size:12px; color:var(--muted);">${d.records.length} ta yozuv</span>
-                ${extraBadges}
+                <span>${isOpen ? '▼' : '▶'}</span>
+                <span>📅 ${escapeHtml(dKey)}</span>
+                <span class="badge-ok">${dayItems.length} ta yozuv</span>
               </div>
               <div class="day-group-stats">
-                <span style="color:var(--muted);">${isOpen ? '▲ Yopish' : '▼ Ochish'}</span>
+                ${badgesHtml}
               </div>
             </div>
             <div class="day-group-body">
               <table>
-                <thead><tr>${tableHeadersHtml}</tr></thead>
+                <thead>${tableHeadersHtml}</thead>
                 <tbody>${rowsHtml}</tbody>
               </table>
             </div>
@@ -3292,38 +3247,86 @@
       }).join('');
     }
 
+    function toggleDayGroupCard(sectionKey, dayKey) {
+      const openSet = expandedGroupsBySection[sectionKey];
+      if (!openSet) return;
+      if (openSet.has(dayKey)) openSet.delete(dayKey);
+      else openSet.add(dayKey);
+
+      if (sectionKey === 'attendance') renderDailyAttendanceHistory();
+      else if (sectionKey === 'transactions') renderDailyTransactionsHistory();
+      else if (sectionKey === 'skillEvals') renderDailySkillEvalsHistory();
+      else if (sectionKey === 'assignments') renderDailyAssignmentsHistory();
+      else if (sectionKey === 'submissions') renderDailySubmissionsHistory();
+      else if (sectionKey === 'clearLogs') renderDailyClearLogsHistory();
+    }
+
+    function exportTableToExcel(headers, rows, filePrefix) {
+      const today = new Date().toISOString().slice(0, 10);
+      const escapeCell = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const thead = '<tr>' + headers.map(h => `<th style="background:#1e293b;color:#ffffff;font-weight:bold;border:1px solid #cbd5e1;padding:8px;">${escapeCell(h)}</th>`).join('') + '</tr>';
+      const tbody = rows.map(r => '<tr>' + r.map(c => `<td style="border:1px solid #cbd5e1;padding:6px;">${escapeCell(c)}</td>`).join('') + '</tr>').join('');
+      const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /></head><body><table><thead>${thead}</thead><tbody>${tbody}</tbody></table></body></html>`;
+      const blob = new Blob(['\ufeff', html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${filePrefix}_${today}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Excel (.xls) fayli yuklandi!');
+    }
+
+    document.getElementById('exportStudentsExcelBtn').addEventListener('click', () => {
+      const rows = studentsCache.map(s => [
+        s.id, s.full_name, s.username, s.level, s.group_name || '-',
+        Number(s.balance) || 0, Number(s.monthly_fee) || 0, calcAvg(s) + '%'
+      ]);
+      exportTableToExcel(['ID', 'Ism Familiya', 'Login', 'Daraja', 'Guruh', 'Balans', 'Oylik to‘lov', 'Ball'], rows, 'oquvchilar');
+    });
+
+    document.getElementById('exportTeachersExcelBtn').addEventListener('click', () => {
+      const rows = teachersCache.map(t => [
+        t.id,
+        t.full_name,
+        t.username,
+        t.phone || '-',
+        Array.isArray(t.groups_list) && t.groups_list.length ? t.groups_list.join(', ') : '-',
+        Number(t.students_count) || 0,
+        (Number(t.avg_score) || 0) + '%'
+      ]);
+      exportTableToExcel(['ID', 'Ism Familiya', 'Login', 'Telefon nomer', 'Guruhlari', 'O‘quvchilar soni', 'Ustoz balli'], rows, 'oqituvchilar');
+    });
+
+    document.getElementById('exportFinanceExcelBtn').addEventListener('click', () => {
+      const rows = txCache.map(t => [t.id, t.full_name, t.type === 'deposit' ? 'Kirim (+)' : 'Yechim (-)', Number(t.amount) || 0, t.description || '-', t.created_at]);
+      exportTableToExcel(['ID', 'O‘quvchi', 'Turi', 'Summa', 'Izoh', 'Sana'], rows, 'buxgalteriya');
+    });
+
+    document.getElementById('exportAttendanceExcelBtn').addEventListener('click', () => {
+      const rows = attCache.map(a => [a.id, a.lesson_date, a.full_name, a.group_name || '-', a.status]);
+      exportTableToExcel(['ID', 'Sana', 'O‘quvchi', 'Guruh', 'Holati'], rows, 'davomat');
+    });
+
     function openClearModal(sectionKey) {
-      pendingCloseMonthData = null;
-      const dict = i18n[currentLang] || i18n.uz;
-      document.getElementById('authModalTitle').textContent = dict.clearModalTitle;
-      document.getElementById('authModalDesc').textContent = dict.clearModalDesc;
-      document.getElementById('authModalSubmitBtn').textContent = dict.btnConfirmClear;
       document.getElementById('clearSectionKey').value = sectionKey;
       document.getElementById('clearAdminPass').value = '';
+      document.getElementById('authModalTitle').textContent = i18n[langSelect.value]?.clearModalTitle || 'Tarixni tozalash (Parol talab qilinadi)';
+      document.getElementById('authModalDesc').textContent = i18n[langSelect.value]?.clearModalDesc || 'Ushbu bo‘lim tarixini tozalash uchun parolni kiriting:';
+      document.getElementById('authModalSubmitBtn').textContent = i18n[langSelect.value]?.btnConfirmClear || 'Tasdiqlash va tozalash';
       document.getElementById('clearHistoryModal').classList.add('open');
-      document.getElementById('clearAdminPass').focus();
     }
 
-    function openCloseMonthConfirmModal(payload) {
-      pendingCloseMonthData = payload;
-      document.getElementById('authModalTitle').textContent = `Oyni yopish (${payload.month_key}) — Parol talab qilinadi`;
-      document.getElementById('authModalDesc').textContent = `${payload.month_key} oyini yopish uchun admin parolini kiriting:`;
-      document.getElementById('authModalSubmitBtn').textContent = 'Tasdiqlash va oyni yopish';
-      document.getElementById('clearSectionKey').value = '__close_month__';
+    function openDeleteMonthModal(monthKey) {
+      pendingCloseMonthData = { action: 'delete_month', monthKey };
+      document.getElementById('clearSectionKey').value = '__delete_month__';
       document.getElementById('clearAdminPass').value = '';
+      document.getElementById('authModalTitle').textContent = `${monthKey} oy yopilishini o‘chirish`;
+      document.getElementById('authModalDesc').textContent = `Diqqat! ${monthKey} oy yopilishi va unga bog‘liq oylik to‘lov yechimi o‘chiriladi. Tasdiqlash uchun parolni kiriting:`;
+      document.getElementById('authModalSubmitBtn').textContent = 'O‘chirishni tasdiqlash';
       document.getElementById('clearHistoryModal').classList.add('open');
-      document.getElementById('clearAdminPass').focus();
-    }
-
-    function openDeleteMonthCloseModal(monthKey) {
-      pendingCloseMonthData = { deleteMonthKey: monthKey };
-      document.getElementById('authModalTitle').textContent = `Oy yopilishini o‘chirish (${monthKey}) — Parol talab qilinadi`;
-      document.getElementById('authModalDesc').textContent = `${monthKey} oy arxivini o‘chirish uchun admin parolini kiriting:`;
-      document.getElementById('authModalSubmitBtn').textContent = 'Tasdiqlash va o‘chirish';
-      document.getElementById('clearSectionKey').value = '__delete_month_close__';
-      document.getElementById('clearAdminPass').value = '';
-      document.getElementById('clearHistoryModal').classList.add('open');
-      document.getElementById('clearAdminPass').focus();
     }
 
     document.getElementById('closeClearModalBtn').addEventListener('click', () => {
@@ -3334,815 +3337,125 @@
     document.getElementById('clearHistoryForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const section = document.getElementById('clearSectionKey').value;
-      const password = document.getElementById('clearAdminPass').value.trim();
-
-      if (!password) {
-        showToast('Parolni kiriting!');
-        return;
-      }
-
-      if (section === '__close_month__' && pendingCloseMonthData) {
-        try {
-          const res = await api('/api/admin/close-month', {
+      const password = document.getElementById('clearAdminPass').value;
+      try {
+        if (section === '__close_month__' && pendingCloseMonthData) {
+          const res = await apiFetch('/api/admin/close-month', {
             method: 'POST',
-            body: JSON.stringify({
-              ...pendingCloseMonthData,
-              password
-            })
+            body: JSON.stringify({ ...pendingCloseMonthData, password })
           });
           pendingCloseMonthData = null;
           document.getElementById('clearHistoryModal').classList.remove('open');
           showToast(res.message || 'Oy muvaffaqiyatli yopildi!');
-          loadAllAdminData();
-        } catch (err) {
-          showToast(err.message);
+          await loadAllAdminData();
+          return;
         }
-        return;
-      }
 
-      if (section === '__delete_month_close__' && pendingCloseMonthData && pendingCloseMonthData.deleteMonthKey) {
-        try {
-          const mk = encodeURIComponent(pendingCloseMonthData.deleteMonthKey);
-          const res = await api(`/api/admin/monthly-close/${mk}`, {
+        if (section === '__delete_month__' && pendingCloseMonthData && pendingCloseMonthData.monthKey) {
+          const mk = pendingCloseMonthData.monthKey;
+          const res = await apiFetch(`/api/admin/monthly-close/${encodeURIComponent(mk)}`, {
             method: 'DELETE',
             body: JSON.stringify({ password })
           });
           pendingCloseMonthData = null;
           document.getElementById('clearHistoryModal').classList.remove('open');
-          showToast(res.message || 'Oy yopilishi o‘chirildi!');
-          loadAllAdminData();
-        } catch (err) {
-          showToast(err.message);
+          showToast(res.message || `${mk} oy yopilishi o‘chirildi!`);
+          await loadAllAdminData();
+          return;
         }
-        return;
-      }
 
-      try {
-        const res = await api('/api/admin/clear-history', {
+        const res = await apiFetch('/api/admin/clear-history', {
           method: 'POST',
           body: JSON.stringify({ section, password })
         });
         document.getElementById('clearHistoryModal').classList.remove('open');
         showToast(res.message);
-        loadAllAdminData();
+        await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
       }
     });
 
-    function renderHomeDashboardOverview() {
-      const topStBody = document.getElementById('homeTopStudentsBody');
-      if (topStBody) {
-        const rankedSt = [...studentsCache].sort((a, b) => calcAvg(b) - calcAvg(a)).slice(0, 5);
-        topStBody.innerHTML = rankedSt.length
-          ? rankedSt.map((s, idx) => `
-              <tr>
-                <td><b>${idx + 1}</b></td>
-                <td><b>${escapeHtml(s.full_name)}</b></td>
-                <td>${escapeHtml(s.level || '-')} (${escapeHtml(s.group_name || '-')})</td>
-                <td><span class="badge-ok">${calcAvg(s)}%</span></td>
-              </tr>
-            `).join('')
-          : '<tr><td colspan="4" style="text-align:center;color:var(--muted);">Ma’lumot yo‘q</td></tr>';
+    function fillSelects(students) {
+      const opts = students.map(s => `<option value="${Number(s.id)}">${escapeHtml(s.full_name)} (${escapeHtml(s.level)})</option>`).join('');
+      document.getElementById('finStudentSelect').innerHTML = opts;
+      document.getElementById('singleAttStudent').innerHTML = opts;
+      const skSel = document.getElementById('skStudentSelect');
+      const prevSelectedId = skSel.value;
+      skSel.innerHTML = opts;
+      if (prevSelectedId && students.some(s => String(s.id) === String(prevSelectedId))) {
+        skSel.value = prevSelectedId;
       }
-
-      const topTchBody = document.getElementById('homeTopTeachersBody');
-      if (topTchBody) {
-        const rankedTch = [...teachersCache].sort((a, b) => Number(b.avg_score || 0) - Number(a.avg_score || 0)).slice(0, 5);
-        topTchBody.innerHTML = rankedTch.length
-          ? rankedTch.map((t, idx) => {
-              const sc = Number(t.avg_score || 0);
-              const pillCls = sc >= 80 ? 'score-high' : (sc >= 50 ? 'score-mid' : 'score-low');
-              return `
-                <tr>
-                  <td><b>${idx + 1}</b></td>
-                  <td><b>${escapeHtml(t.full_name)}</b></td>
-                  <td>${t.students_count || 0} ta o‘quvchi</td>
-                  <td><span class="teacher-score-pill ${pillCls}">⭐ ${sc}%</span></td>
-                </tr>
-              `;
-            }).join('')
-          : '<tr><td colspan="4" style="text-align:center;color:var(--muted);">O‘qituvchilar yo‘q</td></tr>';
-      }
-
-      const txBody = document.getElementById('homeRecentTxBody');
-      if (txBody) {
-        const recentTx = txCache.slice(0, 6);
-        txBody.innerHTML = recentTx.length
-          ? recentTx.map(t => `
-              <tr>
-                <td><b>${escapeHtml(t.full_name)}</b></td>
-                <td>${t.type === 'deposit' ? '<span class="badge-ok">+ Deposit</span>' : '<span class="badge-low">- Charge</span>'}</td>
-                <td><b>${Number(t.amount || 0).toLocaleString()} so‘m</b></td>
-                <td>${escapeHtml(t.created_at || '-')}</td>
-              </tr>
-            `).join('')
-          : '<tr><td colspan="4" style="text-align:center;color:var(--muted);">Operatsiyalar yo‘q</td></tr>';
-      }
+      updateSkillPreviewFromSelected();
     }
 
-    function getUniqueStudentGroups() {
-      const set = new Set();
-      studentsCache.forEach(s => {
-        String(s.group_name || '')
-          .split(',')
-          .map(g => g.trim())
-          .filter(Boolean)
-          .forEach(g => set.add(g));
+    function updateSkillPreviewFromSelected() {
+      const id = Number(document.getElementById('skStudentSelect').value);
+      const s = studentsCache.find(x => Number(x.id) === id);
+      if (!s) return;
+      document.getElementById('previewStudentName').textContent = `${s.full_name} — ${s.level}`;
+      ['Grammar', 'Listening', 'Reading', 'Vocabulary', 'Writing', 'Speaking'].forEach(k => {
+        const inp = document.getElementById('sk' + k);
+        if (inp) inp.value = s[k.toLowerCase()] ?? 0;
       });
-      return Array.from(set).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      recalcLivePreview();
     }
 
-    function syncAttendanceClassSelectors() {
-      const groups = getUniqueStudentGroups();
-      const classSel = document.getElementById('attClassSelect');
-      const histGroupSel = document.getElementById('attHistoryGroupFilter');
-
-      if (classSel) {
-        const prev = classSel.value;
-        classSel.innerHTML =
-          `<option value="ALL">Barcha sinflar (${studentsCache.length})</option>` +
-          groups.map(g => {
-            const cnt = studentsCache.filter(s =>
-              String(s.group_name || '').split(',').map(x => x.trim()).includes(g)
-            ).length;
-            return `<option value="${escapeHtml(g)}">Sinf / Guruh ${escapeHtml(g)} (${cnt} ta)</option>`;
-          }).join('');
-        if (prev === 'ALL' || groups.includes(prev)) {
-          classSel.value = prev;
-        } else if (groups.length > 0) {
-          classSel.value = groups[0];
-        }
-      }
-
-      if (histGroupSel) {
-        const prevHist = histGroupSel.value;
-        histGroupSel.innerHTML =
-          `<option value="ALL">Barcha guruhlar</option>` +
-          groups.map(g => `<option value="${escapeHtml(g)}">Guruh ${escapeHtml(g)}</option>`).join('');
-        if (prevHist === 'ALL' || groups.includes(prevHist)) {
-          histGroupSel.value = prevHist;
-        }
-      }
+    function recalcLivePreview() {
+      const keys = ['Grammar', 'Listening', 'Reading', 'Vocabulary', 'Writing', 'Speaking'];
+      const nums = keys.map(k => Math.max(0, Math.min(100, Number(document.getElementById('sk' + k).value) || 0)));
+      const avg = Math.round(nums.reduce((a, b) => a + b, 0) / 6);
+      document.getElementById('previewAvgScore').textContent = `${avg}%`;
+      const tag = document.getElementById('previewStatusTag');
+      if (avg >= 85) { tag.textContent = 'A’lo natija'; tag.style.color = '#15803d'; }
+      else if (avg >= 65) { tag.textContent = 'Yaxshi natija'; tag.style.color = '#2563eb'; }
+      else { tag.textContent = 'Qo‘shimcha mashq kerak'; tag.style.color = '#d97706'; }
     }
 
-    function renderClassAttendanceRows() {
-      const tbody = document.getElementById('bulkAttendanceBody');
-      const badge = document.getElementById('attClassCountBadge');
-      if (!tbody) return;
+    document.getElementById('skStudentSelect').addEventListener('change', updateSkillPreviewFromSelected);
+    document.querySelectorAll('.skill-input').forEach(inp => inp.addEventListener('input', recalcLivePreview));
 
-      const selectedGroup = document.getElementById('attClassSelect')?.value || 'ALL';
-      const list = selectedGroup === 'ALL'
-        ? studentsCache
-        : studentsCache.filter(s =>
-            String(s.group_name || '').split(',').map(x => x.trim()).includes(selectedGroup)
-          );
-
-      if (badge) {
-        badge.textContent = selectedGroup === 'ALL'
-          ? `Barcha sinflar: ${list.length} ta o‘quvchi`
-          : `Guruh ${selectedGroup}: ${list.length} ta o‘quvchi`;
-      }
-
-      if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);">Tanlangan sinfda o‘quvchilar topilmadi</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = list.map(s => `
-        <tr>
-          <td><b>${escapeHtml(s.full_name)}</b></td>
-          <td><b>${escapeHtml(s.group_name || '-')}</b></td>
-          <td>${escapeHtml(s.level || '-')}</td>
-          <td>
-            <select class="bulk-att-select" data-student-id="${s.id}" style="width:140px; padding:6px 10px;">
-              <option value="present" selected>present</option>
-              <option value="absent">absent</option>
-              <option value="excused">excused</option>
-            </select>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function renderDailyAttendanceHistory() {
-      const dateFilter = (document.getElementById('attHistoryDateFilter')?.value || '').trim();
-      const groupFilter = document.getElementById('attHistoryGroupFilter')?.value || 'ALL';
-
-      const filtered = attCache.filter(a => {
-        const matchDate = !dateFilter || extractDateKey(a.lesson_date) === dateFilter;
-        const aGroup = String(a.group_name || '').trim();
-        const matchGroup = groupFilter === 'ALL' || aGroup.split(',').map(x => x.trim()).includes(groupFilter);
-        return matchDate && matchGroup;
-      });
-
-      renderCollapsibleDayGroups({
-        containerId: 'dailyAttendanceHistoryList',
-        sectionKey: 'attendance',
-        items: filtered,
-        getDateFn: a => a.lesson_date,
-        tableHeadersHtml: '<th>Student</th><th>Group</th><th>Status</th>',
-        buildBadgesFn: (records) => {
-          let present = 0, absent = 0, excused = 0;
-          const groups = new Set();
-          records.forEach(r => {
-            const st = String(r.status || '').toLowerCase();
-            if (st === 'present') present += 1;
-            else if (st === 'excused') excused += 1;
-            else absent += 1;
-            if (r.group_name) {
-              String(r.group_name).split(',').map(g => g.trim()).filter(Boolean).forEach(g => groups.add(g));
-            }
-          });
-          const gText = Array.from(groups).join(', ') || '-';
-          return `
-            <span class="badge-ok">Guruh: ${escapeHtml(gText)}</span>
-            <span class="badge-ok">Keldi: ${present}</span>
-            <span class="badge-low">Kelmadi: ${absent}</span>
-            ${excused > 0 ? `<span class="btn-fee">Sababli: ${excused}</span>` : ''}
-          `;
-        },
-        renderRowFn: r => `
-          <tr>
-            <td><b>${escapeHtml(r.full_name)}</b></td>
-            <td>${escapeHtml(r.group_name || '-')}</td>
-            <td><span class="${r.status === 'present' ? 'badge-ok' : 'badge-low'}">${escapeHtml(r.status)}</span></td>
-          </tr>
-        `,
-        emptyText: 'Tanlangan sana/guruh bo‘yicha davomat yozuvlari topilmadi'
-      });
-    }
-
-    function renderDailyTransactionsHistory() {
-      const dateFilter = (document.getElementById('txHistoryDateFilter')?.value || '').trim();
-      const filtered = txCache.filter(t => !dateFilter || extractDateKey(t.created_at) === dateFilter);
-
-      renderCollapsibleDayGroups({
-        containerId: 'dailyTransactionsHistoryList',
-        sectionKey: 'transactions',
-        items: filtered,
-        getDateFn: t => t.created_at,
-        tableHeadersHtml: '<th>Date</th><th>Student</th><th>Group</th><th>Type</th><th>Amount</th><th>Note</th>',
-        buildBadgesFn: (records) => {
-          const dep = records.filter(x => x.type === 'deposit').reduce((s, x) => s + Number(x.amount || 0), 0);
-          const chg = records.filter(x => x.type !== 'deposit').reduce((s, x) => s + Number(x.amount || 0), 0);
-          return `
-            <span class="badge-ok">+ Kirim: ${dep.toLocaleString()} so‘m</span>
-            ${chg > 0 ? `<span class="badge-low">- Yechim: ${chg.toLocaleString()} so‘m</span>` : ''}
-          `;
-        },
-        renderRowFn: t => `
-          <tr>
-            <td>${escapeHtml(t.created_at)}</td>
-            <td><b>${escapeHtml(t.full_name)}</b></td>
-            <td>${escapeHtml(t.group_name || '-')}</td>
-            <td>${t.type === 'deposit' ? '<span class="badge-ok">+ Deposit</span>' : '<span class="badge-low">- Charge</span>'}</td>
-            <td><b>${Number(t.amount).toLocaleString()} so‘m</b></td>
-            <td>${escapeHtml(t.description || '-')}</td>
-          </tr>
-        `,
-        emptyText: 'Tanlangan sana bo‘yicha moliyaviy operatsiyalar topilmadi'
-      });
-    }
-
-    function renderDailySkillEvaluationsHistory() {
-      const dateFilter = (document.getElementById('skillHistoryDateFilter')?.value || '').trim();
-      const filtered = skillEvalsCache.filter(ev => !dateFilter || extractDateKey(ev.created_at) === dateFilter);
-
-      renderCollapsibleDayGroups({
-        containerId: 'dailySkillEvalsHistoryList',
-        sectionKey: 'skillEvals',
-        items: filtered,
-        getDateFn: ev => ev.created_at,
-        tableHeadersHtml: '<th>Vaqt</th><th>O‘quvchi</th><th>Grammar</th><th>Listening</th><th>Reading</th><th>Vocab</th><th>Writing</th><th>Speaking</th><th>Kim qo‘ydi</th><th>Amal</th>',
-        renderRowFn: ev => `
-          <tr>
-            <td>${escapeHtml(ev.created_at || '-')}</td>
-            <td><b>${escapeHtml(ev.full_name)}</b></td>
-            <td>${ev.grammar}%</td>
-            <td>${ev.listening}%</td>
-            <td>${ev.reading}%</td>
-            <td>${ev.vocabulary}%</td>
-            <td>${ev.writing}%</td>
-            <td>${ev.speaking}%</td>
-            <td>${escapeHtml(ev.created_by || '-')}</td>
-            <td><button class="btn-del" onclick="deleteSkillEvaluation(${Number(ev.id)})">O‘chirish</button></td>
-          </tr>
-        `,
-        emptyText: 'Tanlangan sana bo‘yicha baholash yozuvlari topilmadi'
-      });
-    }
-
-    function renderDailyAssignmentsHistory() {
-      const dateFilter = (document.getElementById('assignHistoryDateFilter')?.value || '').trim();
-      const filtered = assignmentsListCache.filter(a => !dateFilter || extractDateKey(a.created_at || a.due_date) === dateFilter);
-
-      renderCollapsibleDayGroups({
-        containerId: 'dailyAssignmentsHistoryList',
-        sectionKey: 'assignments',
-        items: filtered,
-        getDateFn: a => a.created_at || a.due_date,
-        tableHeadersHtml: '<th>#</th><th>Title</th><th>Description</th><th>Level</th><th>Due</th><th>Created</th><th>Action</th>',
-        renderRowFn: (a, idx) => `
-          <tr>
-            <td><b>${idx + 1}</b></td>
-            <td><b>${escapeHtml(a.title)}</b></td>
-            <td>${escapeHtml(a.description || '-')}</td>
-            <td>${escapeHtml(a.level)}</td>
-            <td>${escapeHtml(a.due_date || '-')}</td>
-            <td>${escapeHtml(a.created_at || '-')}</td>
-            <td><button class="btn-del" onclick="deleteAssignment(${Number(a.id)})">O‘chirish</button></td>
-          </tr>
-        `,
-        emptyText: 'Tanlangan sana bo‘yicha topshiriqlar topilmadi'
-      });
-    }
-
-    function renderDailySubmissionsHistory() {
-      const dateFilter = (document.getElementById('subHistoryDateFilter')?.value || '').trim();
-      const filtered = submissionsListCache.filter(sub => !dateFilter || extractDateKey(sub.submitted_at || sub.created_at) === dateFilter);
-
-      renderCollapsibleDayGroups({
-        containerId: 'dailySubmissionsHistoryList',
-        sectionKey: 'submissions',
-        items: filtered,
-        getDateFn: sub => sub.submitted_at || sub.created_at,
-        tableHeadersHtml: '<th>Student</th><th>Assignment</th><th>Answer</th><th>Link</th><th>Grade (0-100)</th><th>Feedback</th><th>Action</th>',
-        renderRowFn: sub => `
-          <tr>
-            <td><b>${escapeHtml(sub.full_name)}</b></td>
-            <td>${escapeHtml(sub.assignment_title)}</td>
-            <td>${escapeHtml(sub.answer_text || '-')}</td>
-            <td>${sub.answer_url ? `<a href="${escapeHtml(sub.answer_url)}" target="_blank">Havola</a>` : '-'}</td>
-            <td><input type="number" id="grade_${Number(sub.id)}" min="0" max="100" value="${escapeHtml(sub.grade ?? '')}" style="width:75px;" /></td>
-            <td><input type="text" id="fb_${Number(sub.id)}" value="${escapeHtml(sub.teacher_feedback || '')}" style="width:140px;" /></td>
-            <td><button class="btn-primary" style="padding:7px 12px;font-size:12px;" onclick="gradeSubmission(${Number(sub.id)})">Baholash</button></td>
-          </tr>
-        `,
-        emptyText: 'Tanlangan sana bo‘yicha javoblar topilmadi'
-      });
-    }
-
-    function renderDailyClearLogsHistory() {
-      const dateFilter = (document.getElementById('clearLogsDateFilter')?.value || '').trim();
-      const filtered = clearLogsCache.filter(log => !dateFilter || extractDateKey(log.cleared_at) === dateFilter);
-
-      renderCollapsibleDayGroups({
-        containerId: 'dailyClearLogsHistoryList',
-        sectionKey: 'clearLogs',
-        items: filtered,
-        getDateFn: log => log.cleared_at,
-        tableHeadersHtml: '<th>#</th><th>Section</th><th>Cleared By</th><th>Time</th>',
-        renderRowFn: (log, idx) => `
-          <tr>
-            <td><b>${idx + 1}</b></td>
-            <td><b>${escapeHtml(log.section_key)}</b></td>
-            <td>${escapeHtml(log.cleared_by)}</td>
-            <td>${escapeHtml(log.cleared_at)}</td>
-          </tr>
-        `,
-        emptyText: 'Tanlangan sana bo‘yicha audit yozuvlari topilmadi'
-      });
-    }
-
-    document.getElementById('attClassSelect')?.addEventListener('change', renderClassAttendanceRows);
-    document.getElementById('attHistoryDateFilter')?.addEventListener('change', renderDailyAttendanceHistory);
-    document.getElementById('attHistoryGroupFilter')?.addEventListener('change', renderDailyAttendanceHistory);
-    document.getElementById('resetAttHistoryFilterBtn')?.addEventListener('click', () => {
-      const df = document.getElementById('attHistoryDateFilter');
-      const gf = document.getElementById('attHistoryGroupFilter');
-      if (df) df.value = '';
-      if (gf) gf.value = 'ALL';
-      renderDailyAttendanceHistory();
-    });
-
-    document.getElementById('txHistoryDateFilter')?.addEventListener('change', renderDailyTransactionsHistory);
-    document.getElementById('resetTxHistoryFilterBtn')?.addEventListener('click', () => {
-      const el = document.getElementById('txHistoryDateFilter');
-      if (el) el.value = '';
-      renderDailyTransactionsHistory();
-    });
-
-    document.getElementById('skillHistoryDateFilter')?.addEventListener('change', renderDailySkillEvaluationsHistory);
-    document.getElementById('resetSkillHistoryFilterBtn')?.addEventListener('click', () => {
-      const el = document.getElementById('skillHistoryDateFilter');
-      if (el) el.value = '';
-      renderDailySkillEvaluationsHistory();
-    });
-
-    document.getElementById('assignHistoryDateFilter')?.addEventListener('change', renderDailyAssignmentsHistory);
-    document.getElementById('resetAssignHistoryFilterBtn')?.addEventListener('click', () => {
-      const el = document.getElementById('assignHistoryDateFilter');
-      if (el) el.value = '';
-      renderDailyAssignmentsHistory();
-    });
-
-    document.getElementById('subHistoryDateFilter')?.addEventListener('change', renderDailySubmissionsHistory);
-    document.getElementById('resetSubHistoryFilterBtn')?.addEventListener('click', () => {
-      const el = document.getElementById('subHistoryDateFilter');
-      if (el) el.value = '';
-      renderDailySubmissionsHistory();
-    });
-
-    document.getElementById('clearLogsDateFilter')?.addEventListener('change', renderDailyClearLogsHistory);
-    document.getElementById('resetClearLogsFilterBtn')?.addEventListener('click', () => {
-      const el = document.getElementById('clearLogsDateFilter');
-      if (el) el.value = '';
-      renderDailyClearLogsHistory();
-    });
-
-    document.getElementById('markAllPresentBtn')?.addEventListener('click', () => {
-      document.querySelectorAll('.bulk-att-select').forEach(sel => { sel.value = 'present'; });
-      showToast('Barchasi Present qilindi');
-    });
-
-    document.getElementById('markAllAbsentBtn')?.addEventListener('click', () => {
-      document.querySelectorAll('.bulk-att-select').forEach(sel => { sel.value = 'absent'; });
-      showToast('Barchasi Absent qilindi');
-    });
-
-    async function loadAllAdminData() {
-      try {
-        const [
-          students,
-          teachers,
-          teacherSchedules,
-          txs,
-          atts,
-          skillEvals,
-          lessons,
-          assignData,
-          anns,
-          schs,
-          clearLogs,
-          closingData
-        ] = await Promise.all([
-          api('/api/admin/students'),
-          api('/api/admin/teachers'),
-          api('/api/admin/teacher-schedules').catch(() => []),
-          api('/api/admin/transactions'),
-          api('/api/admin/attendance'),
-          api('/api/admin/skill-evaluations'),
-          api('/api/admin/lessons'),
-          api('/api/admin/assignments'),
-          api('/api/announcements'),
-          api('/api/schedules'),
-          api('/api/admin/clear-logs'),
-          api('/api/admin/monthly-closings')
-        ]);
-
-        studentsCache = students;
-        teachersCache = teachers;
-        teacherSchedulesCache = Array.isArray(teacherSchedules) ? teacherSchedules : [];
-        txCache = txs;
-        attCache = atts;
-        skillEvalsCache = skillEvals;
-        assignmentsListCache = assignData.assignments || [];
-        submissionsListCache = assignData.submissions || [];
-        clearLogsCache = clearLogs;
-        monthlyClosingsCache = closingData.closings || [];
-        studentReportsCache = closingData.student_reports || [];
-        yearlyLeadersCache = closingData.yearly_leaders || [];
-
-        const totalIncome = txs.filter(t => t.type === 'deposit').reduce((acc, t) => acc + Number(t.amount), 0);
-        const avgAll = students.length > 0 ? Math.round(students.reduce((acc, s) => acc + calcAvg(s), 0) / students.length) : 0;
-        const lowBalCount = students.filter(s => Number(s.balance) < Number(s.monthly_fee)).length;
-
-        document.getElementById('kpiTotalStudents').textContent = students.length;
-        document.getElementById('kpiTotalIncome').textContent = totalIncome.toLocaleString() + ' so‘m';
-        document.getElementById('kpiAvgScore').textContent = avgAll + '%';
-        document.getElementById('kpiLowBalance').textContent = lowBalCount;
-
-        renderHomeDashboardOverview();
-        renderStudentsTable();
-        renderTeachersTable();
-        renderTeacherSchedules();
-
-        const optionsHtml = students.map(s => `<option value="${s.id}">${escapeHtml(s.full_name)} (${escapeHtml(s.group_name || '-')} — ${escapeHtml(s.level || 'Starter')})</option>`).join('');
-        ['finStudentSelect', 'singleAttStudent', 'skStudentSelect'].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) {
-            const prevVal = el.value;
-            el.innerHTML = optionsHtml;
-            if (prevVal && students.some(s => String(s.id) === String(prevVal))) {
-              el.value = prevVal;
-            }
-          }
-        });
-
-        syncAttendanceClassSelectors();
-        renderClassAttendanceRows();
-        renderDailyAttendanceHistory();
-        renderDailyTransactionsHistory();
-        renderDailySkillEvaluationsHistory();
-        renderDailyAssignmentsHistory();
-        renderDailySubmissionsHistory();
-        renderDailyClearLogsHistory();
-
-        updateSkillPreview();
-
-        const ranked = [...students].sort((a, b) => calcAvg(b) - calcAvg(a));
-        document.getElementById('skillsRankingBody').innerHTML = ranked.map((s, idx) => {
-          const avg = calcAvg(s);
-          const mClass = idx === 0 ? 'm-1' : (idx === 1 ? 'm-2' : (idx === 2 ? 'm-3' : ''));
-          const badge = idx < 3 ? `<span class="medal ${mClass}">${idx + 1}</span>` : `<b>${idx + 1}</b>`;
-          const avatarHtml = renderAvatarImg(s.photo_url, s.full_name, 'rank-st-avatar');
-          return `
+    function renderHomeDashboard(students, teachers, txList) {
+      const topStudents = [...students].sort((a, b) => calcAvg(b) - calcAvg(a)).slice(0, 5);
+      document.getElementById('homeTopStudentsBody').innerHTML = topStudents.length
+        ? topStudents.map((s, idx) => `
             <tr>
-              <td>${badge}</td>
-              <td><div class="rank-st-cell">${avatarHtml}<b>${escapeHtml(s.full_name)}</b></div></td>
-              <td>${escapeHtml(s.level)}</td>
-              <td>${s.grammar}%</td><td>${s.listening}%</td><td>${s.reading}%</td>
-              <td>${s.vocabulary}%</td><td>${s.writing}%</td><td>${s.speaking}%</td>
-              <td><span class="badge-ok">${avg}%</span></td>
-              <td><button class="btn-select" onclick="selectStudentForSkill(${Number(s.id)})">Tanlash</button></td>
+              <td><b>#${idx + 1}</b></td>
+              <td>${escapeHtml(s.full_name)}</td>
+              <td>${escapeHtml(s.level || '-')}</td>
+              <td><span class="badge-ok">${calcAvg(s)}%</span></td>
             </tr>
-          `;
-        }).join('');
+          `).join('')
+        : '<tr><td colspan="4" style="color:var(--muted);">Ma’lumot yo‘q</td></tr>';
 
-        document.getElementById('lessonsAdminBody').innerHTML = lessons.map(l => {
-          const links = [];
-          if (l.file_url) {
-            links.push(`<a href="${escapeHtml(l.file_url)}" target="_blank" download="${escapeHtml(l.file_name || 'darslik')}">📎 ${escapeHtml(l.file_name || 'Yuklangan fayl')}</a>`);
-          }
-          if (l.material_url) {
-            links.push(`<a href="${escapeHtml(l.material_url)}" target="_blank">🔗 Havola</a>`);
-          }
-          return `
+      const topTeachers = [...teachers].sort((a, b) => (Number(b.avg_score) || 0) - (Number(a.avg_score) || 0)).slice(0, 5);
+      document.getElementById('homeTopTeachersBody').innerHTML = topTeachers.length
+        ? topTeachers.map((t, idx) => {
+            const sc = Number(t.avg_score) || 0;
+            const cls = sc >= 80 ? 'score-high' : sc >= 50 ? 'score-mid' : 'score-low';
+            return `
+              <tr>
+                <td><b>#${idx + 1}</b></td>
+                <td>${escapeHtml(t.full_name)}</td>
+                <td>${Number(t.students_count) || 0} ta</td>
+                <td><span class="teacher-score-pill ${cls}">⭐ ${sc}%</span></td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="4" style="color:var(--muted);">Ma’lumot yo‘q</td></tr>';
+
+      const recentTx = (txList || []).slice(0, 5);
+      document.getElementById('homeRecentTxBody').innerHTML = recentTx.length
+        ? recentTx.map(t => `
             <tr>
-              <td>#${l.id}</td><td><b>${escapeHtml(l.title)}</b></td><td>${escapeHtml(l.level)}</td>
-              <td>${links.length > 0 ? links.join(' | ') : '-'}</td>
-              <td><button class="btn-del" onclick="deleteLesson(${Number(l.id)})">O‘chirish</button></td>
+              <td>${escapeHtml(t.full_name)}</td>
+              <td>${t.type === 'deposit' ? '<span class="badge-ok">Kirim (+)</span>' : '<span class="badge-low">Yechim (-)</span>'}</td>
+              <td><b>${Number(t.amount).toLocaleString()} so‘m</b></td>
+              <td>${escapeHtml(t.created_at || '-')}</td>
             </tr>
-          `;
-        }).join('');
-
-        document.getElementById('announcementsAdminBody').innerHTML = anns.map(a => `
-          <tr>
-            <td><b>${escapeHtml(a.title)}</b><br><small style="color:var(--muted);">${escapeHtml(a.message)}</small></td>
-            <td>${escapeHtml(a.target_level)}</td>
-            <td><button class="btn-del" onclick="deleteAnn(${Number(a.id)})">O‘chirish</button></td>
-          </tr>
-        `).join('');
-
-        document.getElementById('schedulesAdminBody').innerHTML = schs.map(s => `
-          <tr>
-            <td><b>${escapeHtml(s.group_name)}</b> (${escapeHtml(s.level)})</td>
-            <td>${escapeHtml(s.day_of_week)} • ${escapeHtml(s.lesson_time)}</td>
-            <td>${escapeHtml(s.room_or_teacher)}</td>
-            <td><button class="btn-del" onclick="deleteSch(${Number(s.id)})">O‘chirish</button></td>
-          </tr>
-        `).join('');
-
-        renderMonthlyClosingsTable();
-        populateReportFilters();
-        renderStudentMonthlyReports();
-
-        if (document.getElementById('analyticsTab').classList.contains('active')) {
-          renderAnalyticsCharts();
-        }
-      } catch (err) {
-        showToast(err.message);
-      }
+          `).join('')
+        : '<tr><td colspan="4" style="color:var(--muted);">Amallar yo‘q</td></tr>';
     }
-
-    function renderTeachersTable() {
-      const tbody = document.getElementById('teachersTableBody');
-      if (!tbody) return;
-      if (teachersCache.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);">Hozircha o‘qituvchilar qo‘shilmagan</td></tr>';
-        return;
-      }
-      tbody.innerHTML = teachersCache.map(t => {
-        const avatarHtml = renderAvatarImg(t.photo_url, t.full_name, 'st-avatar');
-
-        const groupsStr = Array.isArray(t.groups_list) && t.groups_list.length > 0
-          ? t.groups_list.join(', ')
-          : '-';
-        const stCount = Number(t.students_count || 0);
-        const avgSc = Number(t.avg_score || 0);
-        const scoreCls = avgSc >= 80 ? 'score-high' : (avgSc >= 50 ? 'score-mid' : 'score-low');
-
-        return `
-          <tr>
-            <td>#${t.id}</td>
-            <td>${avatarHtml}</td>
-            <td><b>${escapeHtml(t.full_name)}</b></td>
-            <td>${escapeHtml(t.username)}</td>
-            <td>${escapeHtml(t.phone || '-')}</td>
-            <td><b>${escapeHtml(groupsStr)}</b></td>
-            <td>${stCount} ta</td>
-            <td><span class="teacher-score-pill ${scoreCls}">⭐ ${avgSc}%</span></td>
-            <td><button class="btn-del" onclick="deleteTeacher(${Number(t.id)})">O‘chirish</button></td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function renderTeacherSchedules() {
-      const teacherSel = document.getElementById('tschTeacherSelect');
-      const filterSel = document.getElementById('filterTeacherScheduleSelect');
-      const tbody = document.getElementById('teacherSchedulesBody');
-
-      if (teacherSel) {
-        const prevVal = teacherSel.value;
-        teacherSel.innerHTML = `<option value="">O‘qituvchini tanlang...</option>` + teachersCache.map(t =>
-          `<option value="${t.id}">${escapeHtml(t.full_name)} (@${escapeHtml(t.username)})</option>`
-        ).join('');
-        if (prevVal) teacherSel.value = prevVal;
-      }
-
-      if (filterSel) {
-        const prevFilter = filterSel.value;
-        filterSel.innerHTML = `<option value="">Barcha o‘qituvchilar</option>` + teachersCache.map(t =>
-          `<option value="${t.id}">${escapeHtml(t.full_name)}</option>`
-        ).join('');
-        if (prevFilter) filterSel.value = prevFilter;
-      }
-
-      if (!tbody) return;
-      const selectedTeacherId = filterSel ? filterSel.value : '';
-      const list = selectedTeacherId
-        ? teacherSchedulesCache.filter(item => String(item.teacher_id) === String(selectedTeacherId))
-        : teacherSchedulesCache;
-
-      if (list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);">Hozircha ustozlar uchun dars jadvali tuzilmagan</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = list.map((item, idx) => {
-        const roomNote = [item.room_name, item.note].filter(Boolean).join(' • ') || '-';
-        return `
-          <tr>
-            <td><b>${idx + 1}</b></td>
-            <td><b>${escapeHtml(item.teacher_name || 'O‘qituvchi')}</b></td>
-            <td><b>${escapeHtml(item.group_name)}</b> (${escapeHtml(item.level || 'Starter')})</td>
-            <td>${escapeHtml(item.days_of_week)}</td>
-            <td><span class="badge-ok">${escapeHtml(item.lesson_time)}</span></td>
-            <td>${escapeHtml(roomNote)}</td>
-            <td><button class="btn-del" onclick="deleteTeacherSchedule(${Number(item.id)})">O‘chirish</button></td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    document.getElementById('filterTeacherScheduleSelect')?.addEventListener('change', renderTeacherSchedules);
-
-    document.getElementById('teacherScheduleForm')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      try {
-        const res = await api('/api/admin/teacher-schedules', {
-          method: 'POST',
-          body: JSON.stringify({
-            teacher_id: Number(document.getElementById('tschTeacherSelect').value),
-            level: document.getElementById('tschLevel').value,
-            group_name: document.getElementById('tschGroup').value.trim(),
-            days_of_week: document.getElementById('tschDays').value.trim(),
-            lesson_time: document.getElementById('tschTime').value.trim(),
-            room_name: document.getElementById('tschRoom').value.trim(),
-            note: document.getElementById('tschNote').value.trim()
-          })
-        });
-        showToast(res.message || 'O‘qituvchiga dars jadvali saqlandi!');
-        e.target.reset();
-        document.getElementById('tschLevel').value = 'Starter';
-        document.getElementById('tschGroup').value = '1001';
-        loadAllAdminData();
-      } catch (err) {
-        showToast(err.message);
-      }
-    });
-
-    async function deleteTeacherSchedule(id) {
-      if (!confirm('Ushbu dars jadvalini o‘chirmoqchimisiz?')) return;
-      try {
-        await api(`/api/admin/teacher-schedules/${id}`, { method: 'DELETE' });
-        showToast('Dars jadvali o‘chirildi!');
-        loadAllAdminData();
-      } catch (err) {
-        showToast(err.message);
-      }
-    }
-
-    function renderMonthlyClosingsTable() {
-      const tbody = document.getElementById('monthlyClosingsBody');
-      if (!tbody) return;
-      if (monthlyClosingsCache.length === 0) {
-        const dict = i18n[currentLang] || i18n.uz;
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">${dict.noClosedMonthsLabel}</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = monthlyClosingsCache.map(c => {
-        const safeMonthAttr = escapeHtml(escapeJsStr(c.month_key));
-        return `
-          <tr>
-            <td><b>${escapeHtml(c.month_key)}</b></td>
-            <td>${c.students_count} ta</td>
-            <td><span class="badge-ok">${c.avg_score}%</span></td>
-            <td>${c.avg_attendance}%</td>
-            <td><span class="${Number(c.total_debt) > 0 ? 'badge-low' : 'badge-ok'}">${Number(c.total_debt).toLocaleString()} so‘m</span></td>
-            <td>${escapeHtml(c.closed_at || '-')}</td>
-            <td><button type="button" class="btn-del" onclick="openDeleteMonthCloseModal('${safeMonthAttr}')">O‘chirish</button></td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function populateReportFilters() {
-      const monthSel = document.getElementById('reportMonthFilter');
-      const studentSel = document.getElementById('reportStudentFilter');
-      if (!monthSel || !studentSel) return;
-
-      const prevMonth = monthSel.value;
-      const prevStudent = studentSel.value;
-
-      const uniqueMonths = [...new Set(studentReportsCache.map(r => r.month_key))];
-      monthSel.innerHTML = `<option value="">Barcha yopilgan oylar</option>` +
-        uniqueMonths.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
-      if (uniqueMonths.includes(prevMonth)) monthSel.value = prevMonth;
-
-      const studentMap = new Map();
-      studentReportsCache.forEach(r => {
-        if (!studentMap.has(String(r.student_id))) {
-          studentMap.set(String(r.student_id), r.full_name);
-        }
-      });
-      studentSel.innerHTML = `<option value="">Barcha o‘quvchilar</option>` +
-        Array.from(studentMap.entries()).map(([id, name]) =>
-          `<option value="${escapeHtml(id)}">${escapeHtml(name)}</option>`
-        ).join('');
-      if (studentMap.has(prevStudent)) studentSel.value = prevStudent;
-    }
-
-    function renderStudentMonthlyReports() {
-      const tbody = document.getElementById('studentMonthReportBody');
-      if (!tbody) return;
-      const mFilter = document.getElementById('reportMonthFilter')?.value || '';
-      const sFilter = document.getElementById('reportStudentFilter')?.value || '';
-
-      const filtered = studentReportsCache.filter(r => {
-        const matchM = !mFilter || r.month_key === mFilter;
-        const matchS = !sFilter || String(r.student_id) === sFilter;
-        return matchM && matchS;
-      });
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Tanlangan filtr bo‘yicha oylik hisobot topilmadi</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(r => {
-        const hwScoreText = r.homework_avg !== null && r.homework_avg !== undefined
-          ? `<span class="badge-ok">O‘rtacha: ${r.homework_avg}%</span>`
-          : `<span class="badge-low">Baholanmagan</span>`;
-        const hwDetailText = `${r.homework_graded_count || 0}/${r.homework_total_count || 0} ta vazifa`;
-        const balAfter = Number(r.balance_after || 0);
-        const balClass = balAfter < 0 ? 'badge-low' : 'badge-ok';
-
-        return `
-          <tr>
-            <td><b>${escapeHtml(r.month_key)}</b></td>
-            <td>
-              <b>${escapeHtml(r.full_name)}</b><br>
-              <small style="color:var(--muted);">${escapeHtml(r.level)} • ${escapeHtml(r.group_name)}</small>
-            </td>
-            <td>
-              <span class="${Number(r.attendance_percent) >= 75 ? 'badge-ok' : 'badge-low'}">${r.attendance_percent}%</span><br>
-              <small style="color:var(--muted);">Kelgan: ${r.present_count}/${r.total_count} • Kelmagan: ${r.absent_count || 0}</small>
-            </td>
-            <td>
-              ${hwScoreText}<br>
-              <small style="color:var(--muted);">${hwDetailText}</small>
-            </td>
-            <td>
-              <span class="${balClass}">Qoldiq: ${balAfter.toLocaleString()} so‘m</span><br>
-              <small style="color:var(--muted);">Oldin: ${Number(r.balance_before || 0).toLocaleString()} | To‘lov: -${Number(r.monthly_fee || 0).toLocaleString()}</small>
-            </td>
-            <td><span class="badge-ok">${r.avg_score}%</span></td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    document.getElementById('reportMonthFilter')?.addEventListener('change', renderStudentMonthlyReports);
-    document.getElementById('reportStudentFilter')?.addEventListener('change', renderStudentMonthlyReports);
-
-    document.getElementById('closeMonthBtn').addEventListener('click', () => {
-      const month_key = document.getElementById('closeMonthInput').value;
-      if (!month_key) {
-        showToast('Iltimos, yopiladigan oyni tanlang!');
-        return;
-      }
-      openCloseMonthConfirmModal({
-        month_key,
-        charge_fee: document.getElementById('optChargeFee').checked,
-        reset_skills: document.getElementById('optResetSkills').checked,
-        clear_month_attendance: document.getElementById('optClearAttendance').checked,
-        clear_lessons: document.getElementById('optClearLessons').checked,
-        clear_assignments: document.getElementById('optClearAssignments').checked
-      });
-    });
 
     function renderStudentsTable() {
       const search = document.getElementById('searchStudentInput').value.toLowerCase().trim();
@@ -4157,7 +3470,8 @@
       });
 
       document.getElementById('studentsTableBody').innerHTML = filtered.map(s => {
-        const isLow = Number(s.balance) < Number(s.monthly_fee);
+        const balNum = Number(s.balance) || 0;
+        const isLow = balNum < 0;
         const avatarHtml = renderAvatarImg(s.photo_url, s.full_name, 'st-avatar');
         const safeNameJs = escapeHtml(escapeJsStr(s.full_name));
         return `
@@ -4168,7 +3482,7 @@
             <td>${escapeHtml(s.level)}</td>
             <td>${escapeHtml(s.group_name || '-')}</td>
             <td>
-              <b>${Number(s.balance).toLocaleString()} so‘m</b><br>
+              <b>${balNum.toLocaleString()} so‘m</b><br>
               <span class="${isLow ? 'badge-low' : 'badge-ok'}">${isLow ? 'Kam' : 'OK'}</span>
             </td>
             <td><b>${calcAvg(s)}%</b></td>
@@ -4185,411 +3499,1056 @@
     document.getElementById('searchStudentInput').addEventListener('input', renderStudentsTable);
     document.getElementById('filterLevelSelect').addEventListener('change', renderStudentsTable);
 
-    document.getElementById('exportStudentsExcelBtn').addEventListener('click', () => {
-      const headers = ['ID', 'Ism Familiya', 'Login', 'Level', 'Group', 'Balans (so‘m)', 'Oylik to‘lov', 'O‘rtacha ball (%)'];
-      const rows = studentsCache.map(s => [s.id, s.full_name, s.username, s.level, s.group_name, s.balance, s.monthly_fee, calcAvg(s)]);
-      exportTableToExcel('Empower_Oquvchilar.xls', headers, rows);
+    function renderTeachersTable(teachers) {
+      teachersCache = teachers || [];
+      document.getElementById('teachersTableBody').innerHTML = teachersCache.length
+        ? teachersCache.map(t => {
+            const avatarHtml = renderAvatarImg(t.photo_url, t.full_name, 'st-avatar');
+            const groupsText = Array.isArray(t.groups_list) && t.groups_list.length > 0
+              ? t.groups_list.join(', ')
+              : '-';
+            const scoreVal = Number(t.avg_score) || 0;
+            const pillClass = scoreVal >= 80 ? 'score-high' : scoreVal >= 50 ? 'score-mid' : 'score-low';
+            return `
+              <tr>
+                <td>#${t.id}</td>
+                <td>${avatarHtml}</td>
+                <td><b>${escapeHtml(t.full_name)}</b></td>
+                <td>${escapeHtml(t.username)}</td>
+                <td>${escapeHtml(t.phone || '-')}</td>
+                <td><b>${escapeHtml(groupsText)}</b></td>
+                <td>${Number(t.students_count) || 0} ta</td>
+                <td>
+                  <span class="teacher-score-pill ${pillClass}">⭐ ${scoreVal}%</span>
+                </td>
+                <td><button class="btn-del" onclick="deleteTeacher(${Number(t.id)})">O‘chirish</button></td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="9" style="color:var(--muted);">Hali o‘qituvchi qo‘shilmagan</td></tr>';
+
+      const tschSel = document.getElementById('tschTeacherSelect');
+      const filterSel = document.getElementById('filterTeacherScheduleSelect');
+      if (tschSel) {
+        const cur = tschSel.value;
+        tschSel.innerHTML = '<option value="">O‘qituvchini tanlang...</option>' +
+          teachersCache.map(t => `<option value="${Number(t.id)}">${escapeHtml(t.full_name)} (@${escapeHtml(t.username)})</option>`).join('');
+        if (cur) tschSel.value = cur;
+      }
+      if (filterSel) {
+        const curFilter = filterSel.value;
+        filterSel.innerHTML = '<option value="">Barcha o‘qituvchilar</option>' +
+          teachersCache.map(t => `<option value="${Number(t.id)}">${escapeHtml(t.full_name)}</option>`).join('');
+        if (curFilter) filterSel.value = curFilter;
+      }
+    }
+
+    function renderTeacherSchedulesTable() {
+      const tbody = document.getElementById('teacherSchedulesBody');
+      if (!tbody) return;
+      const filterId = document.getElementById('filterTeacherScheduleSelect')?.value || '';
+      const rows = filterId
+        ? teacherSchedulesCache.filter(r => String(r.teacher_id) === String(filterId))
+        : teacherSchedulesCache;
+
+      tbody.innerHTML = rows.length
+        ? rows.map((r, idx) => {
+            const extraInfo = [r.room_name, r.note].filter(Boolean).join(' • ') || '-';
+            return `
+              <tr>
+                <td>#${idx + 1}</td>
+                <td><b>${escapeHtml(r.teacher_name || 'O‘qituvchi')}</b></td>
+                <td><span class="badge-ok">${escapeHtml(r.group_name)}</span> <small style="color:var(--muted);">(${escapeHtml(r.level || '')})</small></td>
+                <td>${escapeHtml(r.days_of_week)}</td>
+                <td><b>${escapeHtml(r.lesson_time)}</b></td>
+                <td>${escapeHtml(extraInfo)}</td>
+                <td><button class="btn-del" onclick="deleteTeacherSchedule(${Number(r.id)})">O‘chirish</button></td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="7" style="color:var(--muted);">Hali dars o‘tish jadvali tuzilmagan</td></tr>';
+    }
+
+    document.getElementById('filterTeacherScheduleSelect')?.addEventListener('change', renderTeacherSchedulesTable);
+
+    document.getElementById('teacherScheduleForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const payload = {
+          teacher_id: Number(document.getElementById('tschTeacherSelect').value),
+          level: document.getElementById('tschLevel').value,
+          group_name: document.getElementById('tschGroup').value.trim(),
+          days_of_week: document.getElementById('tschDays').value.trim(),
+          lesson_time: document.getElementById('tschTime').value.trim(),
+          room_name: document.getElementById('tschRoom').value.trim(),
+          note: document.getElementById('tschNote').value.trim()
+        };
+        const res = await apiFetch('/api/admin/teacher-schedules', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        showToast(res.message || 'Dars jadvali saqlandi!');
+        document.getElementById('tschDays').value = '';
+        document.getElementById('tschTime').value = '';
+        document.getElementById('tschRoom').value = '';
+        document.getElementById('tschNote').value = '';
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
     });
 
-    document.getElementById('exportTeachersExcelBtn').addEventListener('click', () => {
-      const headers = ['ID', 'Ism Familiya', 'Login', 'Telefon nomer', 'Guruhlari', 'O‘quvchilar soni', 'Ustoz Balli (%)'];
-      const rows = teachersCache.map(t => [
-        t.id,
-        t.full_name,
-        t.username,
-        t.phone || '-',
-        Array.isArray(t.groups_list) ? t.groups_list.join(', ') : '-',
-        t.students_count || 0,
-        t.avg_score || 0
-      ]);
-      exportTableToExcel('Empower_Oqituvchilar.xls', headers, rows);
+    async function deleteTeacherSchedule(id) {
+      if (!confirm('Ushbu dars o‘tish jadvalini o‘chirishni xohlaysizmi?')) return;
+      try {
+        await apiFetch(`/api/admin/teacher-schedules/${id}`, { method: 'DELETE' });
+        showToast('Dars jadvali o‘chirildi!');
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function renderSkillsRanking(students) {
+      const ranked = [...students].sort((a, b) => calcAvg(b) - calcAvg(a));
+      document.getElementById('skillsRankingBody').innerHTML = ranked.map((s, idx) => {
+        const rankNum = idx + 1;
+        const medal = rankNum === 1 ? '<span class="medal m-1">1</span>' : rankNum === 2 ? '<span class="medal m-2">2</span>' : rankNum === 3 ? '<span class="medal m-3">3</span>' : `<b>#${rankNum}</b>`;
+        const avatarHtml = renderAvatarImg(s.photo_url, s.full_name, 'rank-st-avatar');
+        return `
+          <tr>
+            <td>${medal}</td>
+            <td><div class="rank-st-cell">${avatarHtml}<b>${escapeHtml(s.full_name)}</b></div></td>
+            <td>${escapeHtml(s.level)}</td>
+            <td>${Number(s.grammar) || 0}</td><td>${Number(s.listening) || 0}</td><td>${Number(s.reading) || 0}</td>
+            <td>${Number(s.vocabulary) || 0}</td><td>${Number(s.writing) || 0}</td><td>${Number(s.speaking) || 0}</td>
+            <td><span class="badge-ok">${calcAvg(s)}%</span></td>
+            <td><button class="btn-select" onclick="selectStudentForSkills(${Number(s.id)})">Tanlash</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function selectStudentForSkills(id) {
+      document.getElementById('skStudentSelect').value = String(id);
+      updateSkillPreviewFromSelected();
+      window.scrollTo({ top: 180, behavior: 'smooth' });
+    }
+
+    function renderDailySkillEvalsHistory() {
+      const dateFilter = document.getElementById('skillHistoryDateFilter')?.value || '';
+      renderCollapsibleDayGroups({
+        containerId: 'dailySkillEvalsHistoryList',
+        sectionKey: 'skillEvals',
+        items: skillEvalsCache,
+        dateFilterValue: dateFilter,
+        getDateStr: (ev) => ev.created_at,
+        renderSummaryBadges: (dayItems) => {
+          const avgAll = dayItems.length
+            ? Math.round(dayItems.reduce((acc, ev) => acc + calcAvg(ev), 0) / dayItems.length)
+            : 0;
+          return `<span class="badge-ok">O‘rtacha: ${avgAll}%</span>`;
+        },
+        tableHeadersHtml: `<tr><th>O‘quvchi</th><th>Grammar</th><th>Listening</th><th>Reading</th><th>Vocab</th><th>Writing</th><th>Speaking</th><th>O‘rtacha</th><th>Kim qo‘ydi</th><th>Vaqt</th><th>Amal</th></tr>`,
+        renderDayRowsHtml: (dayItems) => dayItems.map(ev => {
+          const avg = calcAvg(ev);
+          return `
+            <tr>
+              <td><b>${escapeHtml(ev.full_name)}</b></td>
+              <td>${Number(ev.grammar) || 0}</td>
+              <td>${Number(ev.listening) || 0}</td>
+              <td>${Number(ev.reading) || 0}</td>
+              <td>${Number(ev.vocabulary) || 0}</td>
+              <td>${Number(ev.writing) || 0}</td>
+              <td>${Number(ev.speaking) || 0}</td>
+              <td><span class="badge-ok">${avg}%</span></td>
+              <td>${escapeHtml(ev.created_by || '-')}</td>
+              <td>${escapeHtml(ev.created_at || '-')}</td>
+              <td><button class="btn-del" onclick="deleteSkillEval(${Number(ev.id)})">O‘chirish</button></td>
+            </tr>
+          `;
+        }).join('')
+      });
+    }
+
+    async function deleteSkillEval(id) {
+      if (!confirm('Ushbu baho yozuvini o‘chirishni xohlaysizmi? O‘rtacha ball qayta hisoblanadi.')) return;
+      try {
+        const res = await apiFetch(`/api/admin/skill-evaluations/${id}`, { method: 'DELETE' });
+        showToast(res.message);
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function renderDailyTransactionsHistory() {
+      const dateFilter = document.getElementById('txHistoryDateFilter')?.value || '';
+      renderCollapsibleDayGroups({
+        containerId: 'dailyTransactionsHistoryList',
+        sectionKey: 'transactions',
+        items: txCache,
+        dateFilterValue: dateFilter,
+        getDateStr: (t) => t.created_at,
+        renderSummaryBadges: (dayItems) => {
+          const depSum = dayItems.filter(t => t.type === 'deposit').reduce((a, b) => a + (Number(b.amount) || 0), 0);
+          const chgSum = dayItems.filter(t => t.type !== 'deposit').reduce((a, b) => a + (Number(b.amount) || 0), 0);
+          return `
+            <span class="badge-ok">+${depSum.toLocaleString()} so‘m</span>
+            <span class="badge-low">-${chgSum.toLocaleString()} so‘m</span>
+          `;
+        },
+        tableHeadersHtml: `<tr><th>O‘quvchi</th><th>Turi</th><th>Summa</th><th>Izoh</th><th>Sana</th></tr>`,
+        renderDayRowsHtml: (dayItems) => dayItems.map(t => `
+          <tr>
+            <td><b>${escapeHtml(t.full_name)}</b></td>
+            <td>${t.type === 'deposit' ? '<span class="badge-ok">Kirim (+)</span>' : '<span class="badge-low">Yechim (-)</span>'}</td>
+            <td><b>${Number(t.amount).toLocaleString()} so‘m</b></td>
+            <td>${escapeHtml(t.description || '-')}</td>
+            <td>${escapeHtml(t.created_at || '-')}</td>
+          </tr>
+        `).join('')
+      });
+    }
+
+    function populateAttendanceClassFilters(students) {
+      const classSelect = document.getElementById('attClassSelect');
+      const histGroupSelect = document.getElementById('attHistoryGroupFilter');
+      if (!classSelect || !histGroupSelect) return;
+
+      const groups = Array.from(new Set(
+        (students || []).map(s => (s.group_name || '').trim()).filter(Boolean)
+      )).sort();
+
+      const prevClass = classSelect.value;
+      const prevHistGroup = histGroupSelect.value;
+
+      classSelect.innerHTML = `<option value="ALL">Barcha sinflar (${students.length})</option>` +
+        groups.map(g => {
+          const cnt = students.filter(s => (s.group_name || '').trim() === g).length;
+          return `<option value="${escapeHtml(g)}">Sinf / Guruh: ${escapeHtml(g)} (${cnt})</option>`;
+        }).join('');
+
+      histGroupSelect.innerHTML = `<option value="ALL">Barcha guruhlar</option>` +
+        groups.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+
+      if (prevClass && Array.from(classSelect.options).some(o => o.value === prevClass)) {
+        classSelect.value = prevClass;
+      }
+      if (prevHistGroup && Array.from(histGroupSelect.options).some(o => o.value === prevHistGroup)) {
+        histGroupSelect.value = prevHistGroup;
+      }
+    }
+
+    function renderBulkAttendance(students) {
+      const selectedClass = document.getElementById('attClassSelect')?.value || 'ALL';
+      const classStudents = selectedClass === 'ALL'
+        ? students
+        : students.filter(s => (s.group_name || '').trim() === selectedClass);
+
+      const badge = document.getElementById('attClassCountBadge');
+      if (badge) {
+        badge.textContent = selectedClass === 'ALL'
+          ? `Barcha sinflar: ${classStudents.length} ta o‘quvchi`
+          : `Sinf ${selectedClass}: ${classStudents.length} ta o‘quvchi`;
+      }
+
+      const tbody = document.getElementById('bulkAttendanceBody');
+      if (!classStudents.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">Tanlangan sinfda o‘quvchilar topilmadi</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = classStudents.map(s => `
+        <tr>
+          <td><b>${escapeHtml(s.full_name)}</b></td>
+          <td>${escapeHtml(s.group_name || '-')}</td>
+          <td>${escapeHtml(s.level)}</td>
+          <td>
+            <select class="bulk-att-select" data-student-id="${Number(s.id)}">
+              <option value="present">present</option>
+              <option value="absent">absent</option>
+              <option value="excused">excused</option>
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('attClassSelect')?.addEventListener('change', () => {
+      renderBulkAttendance(studentsCache);
     });
 
-    document.getElementById('exportFinanceExcelBtn').addEventListener('click', () => {
-      const headers = ['Sana', 'O‘quvchi', 'Guruh', 'Turi', 'Summa (so‘m)', 'Izoh'];
-      const rows = txCache.map(t => [t.created_at, t.full_name, t.group_name, t.type, t.amount, t.description]);
-      exportTableToExcel('Empower_Buxgalteriya.xls', headers, rows);
+    document.getElementById('markAllPresentBtn')?.addEventListener('click', () => {
+      document.querySelectorAll('.bulk-att-select').forEach(sel => { sel.value = 'present'; });
     });
 
-    document.getElementById('exportAttendanceExcelBtn').addEventListener('click', () => {
-      const headers = ['Sana', 'O‘quvchi', 'Guruh', 'Holati'];
-      const rows = attCache.map(a => [a.lesson_date, a.full_name, a.group_name, a.status]);
-      exportTableToExcel('Empower_Davomat.xls', headers, rows);
+    document.getElementById('markAllAbsentBtn')?.addEventListener('click', () => {
+      document.querySelectorAll('.bulk-att-select').forEach(sel => { sel.value = 'absent'; });
     });
 
-    function renderAnalyticsCharts() {
-      const levelCounts = {};
-      studentsCache.forEach(s => { levelCounts[s.level] = (levelCounts[s.level] || 0) + 1; });
+    function renderDailyAttendanceHistory() {
+      const dateFilter = document.getElementById('attHistoryDateFilter')?.value || '';
+      const groupFilter = document.getElementById('attHistoryGroupFilter')?.value || 'ALL';
+
+      const filteredByGroup = (attCache || []).filter(a => {
+        if (groupFilter === 'ALL') return true;
+        return (a.group_name || '').trim() === groupFilter;
+      });
+
+      renderCollapsibleDayGroups({
+        containerId: 'dailyAttendanceHistoryList',
+        sectionKey: 'attendance',
+        items: filteredByGroup,
+        dateFilterValue: dateFilter,
+        getDateStr: (a) => a.lesson_date,
+        renderSummaryBadges: (dayItems) => {
+          const pCnt = dayItems.filter(x => x.status === 'present').length;
+          const aCnt = dayItems.filter(x => x.status === 'absent').length;
+          const eCnt = dayItems.filter(x => x.status === 'excused').length;
+          return `
+            <span class="badge-ok">Present: ${pCnt}</span>
+            <span class="badge-low">Absent: ${aCnt}</span>
+            <span class="badge-ok" style="background:#fef3c7;color:#b45309;">Excused: ${eCnt}</span>
+          `;
+        },
+        tableHeadersHtml: `<tr><th>O‘quvchi</th><th>Guruh</th><th>Holati</th></tr>`,
+        renderDayRowsHtml: (dayItems) => dayItems.map(a => {
+          const stClass = a.status === 'present' ? 'badge-ok' : 'badge-low';
+          return `
+            <tr>
+              <td><b>${escapeHtml(a.full_name)}</b></td>
+              <td>${escapeHtml(a.group_name || '-')}</td>
+              <td><span class="${stClass}">${escapeHtml(a.status)}</span></td>
+            </tr>
+          `;
+        }).join('')
+      });
+    }
+
+    function renderDailyAssignmentsHistory() {
+      const dateFilter = document.getElementById('assignHistoryDateFilter')?.value || '';
+      renderCollapsibleDayGroups({
+        containerId: 'dailyAssignmentsHistoryList',
+        sectionKey: 'assignments',
+        items: assignmentsListCache,
+        dateFilterValue: dateFilter,
+        getDateStr: (a) => a.created_at || a.due_date,
+        tableHeadersHtml: `<tr><th>ID</th><th>Vazifa</th><th>Daraja</th><th>Muddat</th><th>Amal</th></tr>`,
+        renderDayRowsHtml: (dayItems) => dayItems.map(a => `
+          <tr>
+            <td>#${a.id}</td>
+            <td><b>${escapeHtml(a.title)}</b><br><small style="color:var(--muted);">${escapeHtml(a.description || '')}</small></td>
+            <td>${escapeHtml(a.level)}</td>
+            <td>${escapeHtml(a.due_date || '-')}</td>
+            <td><button class="btn-del" onclick="deleteAssignment(${Number(a.id)})">O‘chirish</button></td>
+          </tr>
+        `).join('')
+      });
+    }
+
+    function renderDailySubmissionsHistory() {
+      const dateFilter = document.getElementById('subHistoryDateFilter')?.value || '';
+      renderCollapsibleDayGroups({
+        containerId: 'dailySubmissionsHistoryList',
+        sectionKey: 'submissions',
+        items: submissionsListCache,
+        dateFilterValue: dateFilter,
+        getDateStr: (sub) => sub.submitted_at,
+        tableHeadersHtml: `<tr><th>O‘quvchi</th><th>Vazifa</th><th>Javob</th><th>Baho (0-100)</th><th>Izoh</th><th>Amal</th></tr>`,
+        renderDayRowsHtml: (dayItems) => dayItems.map(sub => `
+          <tr>
+            <td><b>${escapeHtml(sub.full_name)}</b><br><small style="color:var(--muted);">${escapeHtml(sub.submitted_at || '')}</small></td>
+            <td>${escapeHtml(sub.assignment_title)}</td>
+            <td>
+              ${escapeHtml(sub.answer_text || '')}
+              ${sub.answer_url ? `<br><a href="${escapeHtml(sub.answer_url)}" target="_blank" rel="noopener noreferrer">Havola</a>` : ''}
+            </td>
+            <td><input type="number" id="grade_${Number(sub.id)}" value="${sub.grade ?? ''}" min="0" max="100" style="width:76px; padding:6px 8px;" /></td>
+            <td><input type="text" id="fb_${Number(sub.id)}" value="${escapeHtml(sub.teacher_feedback || '')}" placeholder="Izoh..." style="width:150px; padding:6px 8px;" /></td>
+            <td><button class="btn-success" style="padding:7px 12px; font-size:12px;" onclick="gradeSubmission(${Number(sub.id)})">Baholash</button></td>
+          </tr>
+        `).join('')
+      });
+    }
+
+    function renderDailyClearLogsHistory() {
+      const dateFilter = document.getElementById('clearLogsDateFilter')?.value || '';
+      renderCollapsibleDayGroups({
+        containerId: 'dailyClearLogsHistoryList',
+        sectionKey: 'clearLogs',
+        items: clearLogsCache,
+        dateFilterValue: dateFilter,
+        getDateStr: (log) => log.cleared_at,
+        tableHeadersHtml: `<tr><th>Bo‘lim</th><th>Tozalagan admin</th><th>Sana / Vaqt</th></tr>`,
+        renderDayRowsHtml: (dayItems) => dayItems.map(log => `
+          <tr>
+            <td><b>${escapeHtml(log.section_key)}</b></td>
+            <td>${escapeHtml(log.cleared_by)}</td>
+            <td>${escapeHtml(log.cleared_at || '-')}</td>
+          </tr>
+        `).join('')
+      });
+    }
+
+    ['attHistoryDateFilter', 'attHistoryGroupFilter', 'txHistoryDateFilter', 'skillHistoryDateFilter', 'assignHistoryDateFilter', 'subHistoryDateFilter', 'clearLogsDateFilter'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('change', () => {
+        if (id === 'attHistoryDateFilter' || id === 'attHistoryGroupFilter') renderDailyAttendanceHistory();
+        else if (id === 'txHistoryDateFilter') renderDailyTransactionsHistory();
+        else if (id === 'skillHistoryDateFilter') renderDailySkillEvalsHistory();
+        else if (id === 'assignHistoryDateFilter') renderDailyAssignmentsHistory();
+        else if (id === 'subHistoryDateFilter') renderDailySubmissionsHistory();
+        else if (id === 'clearLogsDateFilter') renderDailyClearLogsHistory();
+      });
+    });
+
+    document.getElementById('resetTxHistoryFilterBtn')?.addEventListener('click', () => {
+      document.getElementById('txHistoryDateFilter').value = '';
+      renderDailyTransactionsHistory();
+    });
+    document.getElementById('resetAttHistoryFilterBtn')?.addEventListener('click', () => {
+      document.getElementById('attHistoryDateFilter').value = '';
+      document.getElementById('attHistoryGroupFilter').value = 'ALL';
+      renderDailyAttendanceHistory();
+    });
+    document.getElementById('resetSkillHistoryFilterBtn')?.addEventListener('click', () => {
+      document.getElementById('skillHistoryDateFilter').value = '';
+      renderDailySkillEvalsHistory();
+    });
+    document.getElementById('resetAssignHistoryFilterBtn')?.addEventListener('click', () => {
+      document.getElementById('assignHistoryDateFilter').value = '';
+      renderDailyAssignmentsHistory();
+    });
+    document.getElementById('resetSubHistoryFilterBtn')?.addEventListener('click', () => {
+      document.getElementById('subHistoryDateFilter').value = '';
+      renderDailySubmissionsHistory();
+    });
+    document.getElementById('resetClearLogsFilterBtn')?.addEventListener('click', () => {
+      document.getElementById('clearLogsDateFilter').value = '';
+      renderDailyClearLogsHistory();
+    });
+
+    function renderMonthlyClosings(closings) {
+      monthlyClosingsCache = closings || [];
+      const tbody = document.getElementById('monthlyClosingsBody');
+      if (!tbody) return;
+      tbody.innerHTML = monthlyClosingsCache.length
+        ? monthlyClosingsCache.map(c => {
+            const safeMonthJs = escapeHtml(escapeJsStr(c.month_key));
+            return `
+              <tr>
+                <td><b>${escapeHtml(c.month_key)}</b></td>
+                <td>${Number(c.students_count) || 0}</td>
+                <td><span class="badge-ok">${Number(c.avg_score) || 0}%</span></td>
+                <td>${Number(c.avg_attendance) || 0}%</td>
+                <td><b style="color:#dc2626;">${(Number(c.total_debt) || 0).toLocaleString()} so‘m</b></td>
+                <td>${escapeHtml(c.closed_at || '-')}</td>
+                <td><button class="btn-del" onclick="openDeleteMonthModal('${safeMonthJs}')">O‘chirish</button></td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="7" style="color:var(--muted);">Hali yopilgan oylar yo‘q</td></tr>';
+
+      const monthFilter = document.getElementById('reportMonthFilter');
+      if (monthFilter) {
+        const prevM = monthFilter.value;
+        monthFilter.innerHTML = '<option value="">Barcha yopilgan oylar</option>' +
+          monthlyClosingsCache.map(c => `<option value="${escapeHtml(c.month_key)}">${escapeHtml(c.month_key)}</option>`).join('');
+        if (prevM && Array.from(monthFilter.options).some(o => o.value === prevM)) {
+          monthFilter.value = prevM;
+        }
+      }
+    }
+
+    function populateStudentReportFilter(students) {
+      const stFilter = document.getElementById('reportStudentFilter');
+      if (!stFilter) return;
+      const prevS = stFilter.value;
+      stFilter.innerHTML = '<option value="">Barcha o‘quvchilar</option>' +
+        (students || []).map(s => `<option value="${Number(s.id)}">${escapeHtml(s.full_name)}</option>`).join('');
+      if (prevS && Array.from(stFilter.options).some(o => o.value === prevS)) {
+        stFilter.value = prevS;
+      }
+    }
+
+    function renderStudentMonthReports(reports) {
+      studentReportsCache = reports || [];
+      const tbody = document.getElementById('studentMonthReportBody');
+      if (!tbody) return;
+
+      const mVal = document.getElementById('reportMonthFilter')?.value || '';
+      const sVal = document.getElementById('reportStudentFilter')?.value || '';
+
+      const filtered = studentReportsCache.filter(r => {
+        if (mVal && r.month_key !== mVal) return false;
+        if (sVal && String(r.student_id) !== String(sVal)) return false;
+        return true;
+      });
+
+      tbody.innerHTML = filtered.length
+        ? filtered.map(r => {
+            const debtNum = Number(r.debt_amount) || 0;
+            const afterNum = Number(r.balance_after) || 0;
+            const beforeNum = Number(r.balance_before) || 0;
+            const feeNum = Number(r.monthly_fee) || 0;
+            const hwAvgText = r.homework_avg !== null && r.homework_avg !== undefined ? `${r.homework_avg}%` : 'Baholanmagan';
+            return `
+              <tr>
+                <td><b>${escapeHtml(r.month_key)}</b></td>
+                <td><b>${escapeHtml(r.full_name)}</b><br><small style="color:var(--muted);">${escapeHtml(r.level || '')} (${escapeHtml(r.group_name || '-')})</small></td>
+                <td>
+                  <b>${Number(r.attendance_percent) || 0}%</b><br>
+                  <small style="color:var(--muted);">Keldi: ${Number(r.present_count) || 0} / ${Number(r.total_count) || 0} dars</small>
+                </td>
+                <td>
+                  <b>${escapeHtml(hwAvgText)}</b><br>
+                  <small style="color:var(--muted);">Baholangan: ${Number(r.homework_graded_count) || 0} / ${Number(r.homework_total_count) || 0} ta</small>
+                </td>
+                <td>
+                  <small>Oldingi: <b>${beforeNum.toLocaleString()}</b> so‘m</small><br>
+                  <small>Oylik: <b>-${feeNum.toLocaleString()}</b> so‘m</small><br>
+                  <small>Keyingi: <b>${afterNum.toLocaleString()}</b> so‘m</small><br>
+                  ${debtNum > 0
+                    ? `<span class="badge-low">Qarz: ${debtNum.toLocaleString()} so‘m</span>`
+                    : `<span class="badge-ok">Qarzi yo‘q</span>`}
+                </td>
+                <td><span class="badge-ok">${Number(r.avg_score) || 0}%</span></td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="6" style="color:var(--muted);">Oylik hisobotlar hali shakllanmagan. "Oyni yopish" tugmasini bosing.</td></tr>';
+    }
+
+    document.getElementById('reportMonthFilter')?.addEventListener('change', () => renderStudentMonthReports(studentReportsCache));
+    document.getElementById('reportStudentFilter')?.addEventListener('change', () => renderStudentMonthReports(studentReportsCache));
+
+    function renderCharts(students, teachers, closings, yearlyLeaders) {
+      const isDark = document.body.classList.contains('dark');
+      const textColor = isDark ? '#e2e8f0' : '#334155';
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(15, 23, 42, 0.08)';
+
+      const levelsOrder = ['Starter', 'Beginner', 'Elementary (A1)', 'Pre-Intermediate', 'Intermediate (A2)', 'CEFR', 'Prime'];
+      const counts = levelsOrder.map(lvl => students.filter(s => s.level === lvl).length);
 
       if (levelsChartInstance) levelsChartInstance.destroy();
       levelsChartInstance = new Chart(document.getElementById('levelsChart'), {
-        type: 'doughnut',
+        type: 'bar',
         data: {
-          labels: Object.keys(levelCounts),
-          datasets: [{ data: Object.values(levelCounts), backgroundColor: ['#3b82f6', '#10b981', '#8b5cf6', '#f59e0b', '#ef4444', '#06b6d4', '#ec4899'] }]
+          labels: levelsOrder,
+          datasets: [{
+            label: 'O‘quvchilar soni',
+            data: counts,
+            backgroundColor: ['#3b5bfd', '#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#e11d48'],
+            borderRadius: 10
+          }]
         },
-        options: { responsive: true, maintainAspectRatio: false }
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: textColor }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } }
+          }
+        }
       });
 
-      const top5 = [...studentsCache].sort((a, b) => calcAvg(b) - calcAvg(a)).slice(0, 6);
+      const top5 = [...students].sort((a, b) => calcAvg(b) - calcAvg(a)).slice(0, 5);
       if (topStudentsChartInstance) topStudentsChartInstance.destroy();
       topStudentsChartInstance = new Chart(document.getElementById('topStudentsChart'), {
         type: 'bar',
         data: {
           labels: top5.map(s => s.full_name),
-          datasets: [{ label: 'O‘rtacha ball (%)', data: top5.map(s => calcAvg(s)), backgroundColor: '#e11d48', borderRadius: 8 }]
+          datasets: [{
+            label: 'O‘rtacha ball (%)',
+            data: top5.map(s => calcAvg(s)),
+            backgroundColor: ['#f59e0b', '#94a3b8', '#d97706', '#3b5bfd', '#10b981'],
+            borderRadius: 10
+          }]
         },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, max: 100, ticks: { color: textColor }, grid: { color: gridColor } },
+            y: { ticks: { color: textColor }, grid: { display: false } }
+          }
+        }
       });
 
-      const sortedTeachers = [...teachersCache].sort((a, b) => Number(b.avg_score || 0) - Number(a.avg_score || 0));
-      const teachersChartEl = document.getElementById('teachersScoreChart');
-      if (teachersChartEl) {
-        if (teachersScoreChartInstance) teachersScoreChartInstance.destroy();
-        teachersScoreChartInstance = new Chart(teachersChartEl, {
-          type: 'bar',
-          data: {
-            labels: sortedTeachers.length ? sortedTeachers.map(t => t.full_name) : ['Ustozlar yo‘q'],
-            datasets: [{
-              label: 'Ustoz balli (%)',
-              data: sortedTeachers.length ? sortedTeachers.map(t => Number(t.avg_score || 0)) : [0],
-              backgroundColor: '#10b981',
-              borderRadius: 8
-            }]
-          },
-          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
-        });
-      }
-
-      const monthMap = {};
-      txCache.filter(t => t.type === 'deposit').forEach(t => {
-        const mKey = (t.created_at || '').slice(0, 7) || 'Noma’lum';
-        monthMap[mKey] = (monthMap[mKey] || 0) + Number(t.amount || 0);
-      });
-      const mLabels = Object.keys(monthMap).sort();
-      const mValues = mLabels.map(k => monthMap[k]);
+      const sortedClosings = [...(closings || [])].reverse();
+      const monthLabels = sortedClosings.length > 0 ? sortedClosings.map(c => c.month_key) : ['Joriy oy'];
+      const monthScores = sortedClosings.length > 0
+        ? sortedClosings.map(c => Number(c.avg_score) || 0)
+        : [students.length ? Math.round(students.reduce((a, b) => a + calcAvg(b), 0) / students.length) : 0];
+      const monthAtt = sortedClosings.length > 0 ? sortedClosings.map(c => Number(c.avg_attendance) || 0) : [0];
 
       if (monthlyChartInstance) monthlyChartInstance.destroy();
       monthlyChartInstance = new Chart(document.getElementById('monthlyChart'), {
+        type: 'line',
+        data: {
+          labels: monthLabels,
+          datasets: [
+            {
+              label: 'O‘rtacha ball (%)',
+              data: monthScores,
+              borderColor: '#e11d48',
+              backgroundColor: 'rgba(225, 29, 72, 0.15)',
+              tension: 0.35,
+              fill: true,
+              borderWidth: 3
+            },
+            {
+              label: 'Davomat (%)',
+              data: monthAtt,
+              borderColor: '#2563eb',
+              backgroundColor: 'rgba(37, 99, 235, 0.1)',
+              tension: 0.35,
+              fill: false,
+              borderWidth: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { ticks: { color: textColor }, grid: { color: gridColor } },
+            y: { beginAtZero: true, max: 100, ticks: { color: textColor }, grid: { color: gridColor } }
+          }
+        }
+      });
+
+      const leaders = yearlyLeaders && yearlyLeaders.length > 0
+        ? yearlyLeaders
+        : [...students].map(s => ({
+            student_id: s.id,
+            full_name: s.full_name,
+            photo_url: s.photo_url || null,
+            yearly_avg: calcAvg(s)
+          })).sort((a, b) => b.yearly_avg - a.yearly_avg);
+
+      const top1 = leaders[0];
+      const top1PhotoEl = document.getElementById('yearlyTopStudentPhoto');
+      const top1LetterEl = document.getElementById('yearlyTopStudentLetter');
+
+      if (top1) {
+        const matchedStudent = students.find(st => Number(st.id) === Number(top1.student_id));
+        const rawPhoto = (matchedStudent && matchedStudent.photo_url) || top1.photo_url || '';
+        document.getElementById('yearlyTopStudentName').textContent = `🔥 ${top1.full_name}`;
+        document.getElementById('yearlyTopStudentScore').textContent = `${top1.yearly_avg}%`;
+
+        if (rawPhoto) {
+          top1PhotoEl.src = safeAvatarUrl(rawPhoto);
+          top1PhotoEl.onerror = () => {
+            top1PhotoEl.style.display = 'none';
+            if (top1LetterEl) {
+              top1LetterEl.textContent = (top1.full_name || 'T').trim().charAt(0).toUpperCase();
+              top1LetterEl.style.display = 'inline-flex';
+            }
+          };
+          top1PhotoEl.style.display = 'inline-block';
+          if (top1LetterEl) top1LetterEl.style.display = 'none';
+        } else {
+          top1PhotoEl.style.display = 'none';
+          if (top1LetterEl) {
+            top1LetterEl.textContent = (top1.full_name || 'T').trim().charAt(0).toUpperCase();
+            top1LetterEl.style.display = 'inline-flex';
+          }
+        }
+      } else {
+        document.getElementById('yearlyTopStudentName').textContent = '🔥 Ma’lumot yo‘q';
+        document.getElementById('yearlyTopStudentScore').textContent = '0%';
+        if (top1PhotoEl) top1PhotoEl.style.display = 'none';
+        if (top1LetterEl) {
+          top1LetterEl.textContent = '🔥';
+          top1LetterEl.style.display = 'inline-flex';
+        }
+      }
+
+      const topYearly5 = leaders.slice(0, 5);
+      if (yearlyChartInstance) yearlyChartInstance.destroy();
+      yearlyChartInstance = new Chart(document.getElementById('yearlyChart'), {
         type: 'bar',
         data: {
-          labels: mLabels.length ? mLabels : ['Hozircha yo‘q'],
+          labels: topYearly5.map(x => x.full_name),
           datasets: [{
-            label: 'Oylik tushum (so‘m)',
-            data: mValues.length ? mValues : [0],
-            backgroundColor: '#10b981',
+            label: 'Yillik o‘rtacha ball (%)',
+            data: topYearly5.map(x => Number(x.yearly_avg) || 0),
+            backgroundColor: ['#ef4444', '#f97316', '#f59e0b', '#10b981', '#3b82f6'],
             borderRadius: 8
           }]
         },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
-
-      const topYearly = yearlyLeadersCache[0];
-      const topPhotoEl = document.getElementById('yearlyTopStudentPhoto');
-      const topLetterEl = document.getElementById('yearlyTopStudentLetter');
-
-      if (topYearly) {
-        document.getElementById('yearlyTopStudentName').textContent = `🔥 ${topYearly.full_name} (${topYearly.level || ''})`;
-        document.getElementById('yearlyTopStudentScore').textContent = `${topYearly.yearly_avg}%`;
-        const matchedTop = studentsCache.find(st => Number(st.id) === Number(topYearly.student_id));
-        if (matchedTop && matchedTop.photo_url) {
-          topPhotoEl.src = safeAvatarUrl(matchedTop.photo_url);
-          topPhotoEl.style.display = 'block';
-          topLetterEl.style.display = 'none';
-        } else {
-          topPhotoEl.style.display = 'none';
-          topLetterEl.style.display = 'inline-flex';
-          topLetterEl.textContent = (topYearly.full_name || '🔥')[0].toUpperCase();
-        }
-      } else {
-        const liveLeader = [...studentsCache].sort((a, b) => calcAvg(b) - calcAvg(a))[0];
-        if (liveLeader) {
-          document.getElementById('yearlyTopStudentName').textContent = `🔥 ${liveLeader.full_name} (${liveLeader.level})`;
-          document.getElementById('yearlyTopStudentScore').textContent = `${calcAvg(liveLeader)}%`;
-          if (liveLeader.photo_url) {
-            topPhotoEl.src = safeAvatarUrl(liveLeader.photo_url);
-            topPhotoEl.style.display = 'block';
-            topLetterEl.style.display = 'none';
-          } else {
-            topPhotoEl.style.display = 'none';
-            topLetterEl.style.display = 'inline-flex';
-            topLetterEl.textContent = (liveLeader.full_name || '🔥')[0].toUpperCase();
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: textColor }, grid: { display: false } },
+            y: { beginAtZero: true, max: 100, ticks: { color: textColor }, grid: { color: gridColor } }
           }
-        } else {
-          document.getElementById('yearlyTopStudentName').textContent = '🔥 -';
-          document.getElementById('yearlyTopStudentScore').textContent = '0%';
-          topPhotoEl.style.display = 'none';
-          topLetterEl.style.display = 'inline-flex';
-          topLetterEl.textContent = '🔥';
         }
-      }
-
-      const yearMap = {};
-      txCache.filter(t => t.type === 'deposit').forEach(t => {
-        const yKey = (t.created_at || '').slice(0, 4) || 'Noma’lum';
-        yearMap[yKey] = (yearMap[yKey] || 0) + Number(t.amount || 0);
       });
-      const yLabels = Object.keys(yearMap).sort();
-      const yValues = yLabels.map(k => yearMap[k]);
 
-      if (yearlyChartInstance) yearlyChartInstance.destroy();
-      yearlyChartInstance = new Chart(document.getElementById('yearlyChart'), {
-        type: 'line',
-        data: {
-          labels: yLabels.length ? yLabels : ['2026'],
-          datasets: [{
-            label: 'Yillik jami tushum (so‘m)',
-            data: yValues.length ? yValues : [0],
-            borderColor: '#f59e0b',
-            backgroundColor: 'rgba(245, 158, 11, 0.2)',
-            fill: true,
-            tension: 0.35
-          }]
-        },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
-    }
-
-    function updateSkillPreview() {
-      const id = Number(document.getElementById('skStudentSelect').value);
-      const st = studentsCache.find(s => s.id === id);
-      if (!st) return;
-      document.getElementById('previewStudentName').textContent = `${st.full_name} (${st.level})`;
-      document.getElementById('skGrammar').value = Number(st.grammar || 0);
-      document.getElementById('skListening').value = Number(st.listening || 0);
-      document.getElementById('skReading').value = Number(st.reading || 0);
-      document.getElementById('skVocabulary').value = Number(st.vocabulary || 0);
-      document.getElementById('skWriting').value = Number(st.writing || 0);
-      document.getElementById('skSpeaking').value = Number(st.speaking || 0);
-      recalcLivePreview();
-    }
-
-    function recalcLivePreview() {
-      const vals = ['skGrammar', 'skListening', 'skReading', 'skVocabulary', 'skWriting', 'skSpeaking']
-        .map(id => Number(document.getElementById(id).value || 0));
-      const avg = Math.round(vals.reduce((a, b) => a + b, 0) / 6);
-      document.getElementById('previewAvgScore').textContent = avg + '%';
-      document.getElementById('previewStatusTag').textContent = avg >= 85 ? 'A’lo natija' : (avg >= 65 ? 'Yaxshi' : 'Ko‘proq mashq kerak');
-    }
-
-    document.getElementById('skStudentSelect').addEventListener('change', updateSkillPreview);
-    document.querySelectorAll('.skill-input').forEach(inp => inp.addEventListener('input', recalcLivePreview));
-
-    function selectStudentForSkill(id) {
-      document.getElementById('skStudentSelect').value = id;
-      updateSkillPreview();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    async function chargeMonthlyFee(studentId, feeAmount, studentName) {
-      if (!confirm(`${studentName} hisobidan ${feeAmount.toLocaleString()} so‘m oylik to‘lov yechilsinmi?`)) return;
-      try {
-        await api('/api/admin/balance', {
-          method: 'POST',
-          body: JSON.stringify({ student_id: studentId, amount: feeAmount, type: 'charge', description: 'Oylik kurs to‘lovi yechildi' })
+      const teachersCanvas = document.getElementById('teachersScoreChart');
+      if (teachersCanvas) {
+        if (teachersScoreChartInstance) teachersScoreChartInstance.destroy();
+        const tList = teachers || [];
+        teachersScoreChartInstance = new Chart(teachersCanvas, {
+          type: 'bar',
+          data: {
+            labels: tList.map(t => t.full_name),
+            datasets: [{
+              label: 'Ustoz balli (%)',
+              data: tList.map(t => Number(t.avg_score) || 0),
+              backgroundColor: ['#10b981', '#2563eb', '#8b5cf6', '#f59e0b', '#e11d48', '#06b6d4'],
+              borderRadius: 10
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: textColor }, grid: { display: false } },
+              y: { beginAtZero: true, max: 100, ticks: { color: textColor }, grid: { color: gridColor } }
+            }
+          }
         });
-        showToast('Oylik to‘lov yechildi!');
-        loadAllAdminData();
-      } catch (err) { showToast(err.message); }
-    }
-
-    function openEditModal(id) {
-      const st = studentsCache.find(s => s.id === id);
-      if (!st) return;
-      document.getElementById('editId').value = st.id;
-      document.getElementById('editName').value = st.full_name;
-      document.getElementById('editLevel').value = st.level;
-      document.getElementById('editGroup').value = st.group_name || getDefaultGroupForLevel(st.level);
-      document.getElementById('editFee').value = st.monthly_fee;
-      document.getElementById('editNewPass').value = '';
-      document.getElementById('editPhoto').value = '';
-      document.getElementById('editPhotoName').textContent = 'Yangi rasm yuklash yoki tanlash';
-      const editPrev = document.getElementById('editPhotoPreview');
-      const editCloud = document.getElementById('editCloudIco');
-      if (st.photo_url) {
-        editPrev.src = safeAvatarUrl(st.photo_url);
-        editPrev.style.display = 'block';
-        if (editCloud) editCloud.style.display = 'none';
-      } else {
-        editPrev.src = '';
-        editPrev.style.display = 'none';
-        if (editCloud) editCloud.style.display = 'inline-flex';
       }
-      document.getElementById('editModal').classList.add('open');
     }
-    document.getElementById('closeEditModalBtn').addEventListener('click', () => document.getElementById('editModal').classList.remove('open'));
 
-    document.getElementById('editStudentForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const id = document.getElementById('editId').value;
-      const photoFile = document.getElementById('editPhoto').files[0];
-      let photo_base64 = null;
-      if (photoFile) {
-        if (photoFile.size > 2 * 1024 * 1024) {
-          showToast('Rasm hajmi 2MB dan oshmasligi kerak!');
-          return;
+    async function loadAllAdminData() {
+      try {
+        const [students, teachers, teacherSchedules, tx, att, skillEvals, lessons, assignmentsData, anns, scheds, closingsData, logs] = await Promise.all([
+          apiFetch('/api/admin/students'),
+          apiFetch('/api/admin/teachers'),
+          apiFetch('/api/admin/teacher-schedules'),
+          apiFetch('/api/admin/transactions'),
+          apiFetch('/api/admin/attendance'),
+          apiFetch('/api/admin/skill-evaluations'),
+          apiFetch('/api/admin/lessons'),
+          apiFetch('/api/admin/assignments'),
+          apiFetch('/api/announcements'),
+          apiFetch('/api/schedules'),
+          apiFetch('/api/admin/monthly-closings'),
+          apiFetch('/api/admin/clear-logs')
+        ]);
+
+        studentsCache = students;
+        teachersCache = teachers;
+        teacherSchedulesCache = teacherSchedules || [];
+        txCache = tx;
+        attCache = att;
+        skillEvalsCache = skillEvals;
+        assignmentsListCache = assignmentsData.assignments || [];
+        submissionsListCache = assignmentsData.submissions || [];
+        clearLogsCache = logs;
+        yearlyLeadersCache = closingsData.yearly_leaders || [];
+
+        document.getElementById('kpiTotalStudents').textContent = students.length;
+        const totalDeposit = tx.filter(t => t.type === 'deposit').reduce((a, b) => a + (Number(b.amount) || 0), 0);
+        document.getElementById('kpiTotalIncome').textContent = `${totalDeposit.toLocaleString()} so‘m`;
+        const avgAll = students.length ? Math.round(students.reduce((a, b) => a + calcAvg(b), 0) / students.length) : 0;
+        document.getElementById('kpiAvgScore').textContent = `${avgAll}%`;
+        const lowBalCount = students.filter(s => Number(s.balance) < 0).length;
+        document.getElementById('kpiLowBalance').textContent = lowBalCount;
+
+        renderHomeDashboard(students, teachers, tx);
+        renderStudentsTable();
+        renderTeachersTable(teachers);
+        renderTeacherSchedulesTable();
+        fillSelects(students);
+        populateAttendanceClassFilters(students);
+        renderBulkAttendance(students);
+        renderSkillsRanking(students);
+        renderDailySkillEvalsHistory();
+        renderDailyTransactionsHistory();
+        renderDailyAttendanceHistory();
+        renderDailyAssignmentsHistory();
+        renderDailySubmissionsHistory();
+        renderDailyClearLogsHistory();
+
+        populateStudentReportFilter(students);
+        renderMonthlyClosings(closingsData.closings || []);
+        renderStudentMonthReports(closingsData.student_reports || []);
+
+        document.getElementById('lessonsAdminBody').innerHTML = lessons.map(l => `
+          <tr>
+            <td>#${l.id}</td>
+            <td><b>${escapeHtml(l.title)}</b><br><small style="color:var(--muted);">${escapeHtml(l.description || '')}</small></td>
+            <td>${escapeHtml(l.level)}</td>
+            <td>
+              ${l.file_url ? `<a href="${escapeHtml(l.file_url)}" target="_blank" rel="noopener noreferrer" download="${escapeHtml(l.file_name || 'darslik')}">Fayl (${escapeHtml(l.file_name || 'yuklash')})</a>` : ''}
+              ${l.file_url && l.material_url ? '<br>' : ''}
+              ${l.material_url ? `<a href="${escapeHtml(l.material_url)}" target="_blank" rel="noopener noreferrer">Havola</a>` : ''}
+              ${!l.file_url && !l.material_url ? '-' : ''}
+            </td>
+            <td><button class="btn-del" onclick="deleteLesson(${Number(l.id)})">O‘chirish</button></td>
+          </tr>
+        `).join('');
+
+        document.getElementById('announcementsAdminBody').innerHTML = anns.map(a => `
+          <tr>
+            <td><b>${escapeHtml(a.title)}</b><br><small>${escapeHtml(a.message)}</small></td>
+            <td>${escapeHtml(a.target_level)}</td>
+            <td><button class="btn-del" onclick="deleteAnnouncement(${Number(a.id)})">O‘chirish</button></td>
+          </tr>
+        `).join('');
+
+        document.getElementById('schedulesAdminBody').innerHTML = scheds.map(sc => `
+          <tr>
+            <td><b>${escapeHtml(sc.group_name)}</b> <small>(${escapeHtml(sc.level)})</small></td>
+            <td>${escapeHtml(sc.day_of_week)}<br><small>${escapeHtml(sc.lesson_time)}</small></td>
+            <td>${escapeHtml(sc.room_or_teacher)}</td>
+            <td><button class="btn-del" onclick="deleteSchedule(${Number(sc.id)})">O‘chirish</button></td>
+          </tr>
+        `).join('');
+
+        if (document.getElementById('analyticsTab').classList.contains('active')) {
+          renderCharts(students, teachers, closingsData.closings || [], yearlyLeadersCache);
         }
-        photo_base64 = await fileToBase64(photoFile);
+      } catch (err) {
+        showToast(err.message);
       }
-
-      try {
-        const res = await api(`/api/admin/students/${id}`, {
-          method: 'PUT',
-          body: JSON.stringify({
-            full_name: document.getElementById('editName').value,
-            level: document.getElementById('editLevel').value,
-            group_name: document.getElementById('editGroup').value,
-            monthly_fee: Number(document.getElementById('editFee').value),
-            new_password: document.getElementById('editNewPass').value,
-            photo_base64
-          })
-        });
-        document.getElementById('editModal').classList.remove('open');
-        showToast(res.message);
-        loadAllAdminData();
-      } catch (err) { showToast(err.message); }
-    });
+    }
 
     document.getElementById('addStudentForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const photoFile = document.getElementById('stPhoto').files[0];
-      let photo_base64 = null;
-      if (photoFile) {
-        if (photoFile.size > 2 * 1024 * 1024) {
-          showToast('Rasm hajmi 2MB dan oshmasligi kerak!');
-          return;
-        }
-        photo_base64 = await fileToBase64(photoFile);
-      }
-
       try {
-        const res = await api('/api/admin/students', {
+        const photoFile = document.getElementById('stPhoto').files[0];
+        const photoBase64 = photoFile ? await fileToBase64(photoFile) : null;
+        const chosenLevel = document.getElementById('stLevel').value;
+        const chosenGroup = document.getElementById('stGroup').value.trim() || getDefaultGroupForLevel(chosenLevel);
+
+        await apiFetch('/api/admin/students', {
           method: 'POST',
           body: JSON.stringify({
-            full_name: document.getElementById('stName').value,
-            username: document.getElementById('stUser').value,
-            password: document.getElementById('stPass').value,
-            level: document.getElementById('stLevel').value,
-            group_name: document.getElementById('stGroup').value,
-            monthly_fee: Number(document.getElementById('stFee').value),
-            photo_base64
+            full_name: document.getElementById('stName').value.trim(),
+            username: document.getElementById('stUser').value.trim(),
+            password: document.getElementById('stPass').value.trim(),
+            level: chosenLevel,
+            group_name: chosenGroup,
+            monthly_fee: Number(document.getElementById('stFee').value) || 500000,
+            photo_base64: photoBase64,
+            photo_name: photoFile ? photoFile.name : ''
           })
         });
-        showToast(res.message);
         e.target.reset();
         document.getElementById('stLevel').value = 'Starter';
-        document.getElementById('stGroup').value = '1001';
+        document.getElementById('stGroup').value = getDefaultGroupForLevel('Starter');
+        document.getElementById('stFee').value = '500000';
+        document.getElementById('stPhotoPreview').src = '';
         document.getElementById('stPhotoPreview').style.display = 'none';
         document.getElementById('stCloudIco').style.display = 'inline-flex';
         document.getElementById('stPhotoName').textContent = 'Rasm yuklash yoki fayl tanlash';
-        loadAllAdminData();
-      } catch (err) { showToast(err.message); }
+        showToast('O‘quvchi qo‘shildi!');
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
     });
 
     document.getElementById('addTeacherForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const photoFile = document.getElementById('tchPhoto').files[0];
-      let photo_base64 = null;
-      if (photoFile) {
-        if (photoFile.size > 2 * 1024 * 1024) {
-          showToast('Rasm hajmi 2MB dan oshmasligi kerak!');
-          return;
-        }
-        photo_base64 = await fileToBase64(photoFile);
-      }
-
       try {
-        const res = await api('/api/admin/teachers', {
+        const photoFile = document.getElementById('tchPhoto').files[0];
+        const photoBase64 = photoFile ? await fileToBase64(photoFile) : null;
+
+        await apiFetch('/api/admin/teachers', {
           method: 'POST',
           body: JSON.stringify({
-            full_name: document.getElementById('tchName').value,
-            username: document.getElementById('tchUser').value,
-            password: document.getElementById('tchPass').value,
-            phone: document.getElementById('tchPhone').value,
-            photo_base64
+            full_name: document.getElementById('tchName').value.trim(),
+            username: document.getElementById('tchUser').value.trim(),
+            password: document.getElementById('tchPass').value.trim(),
+            phone: document.getElementById('tchPhone').value.trim(),
+            photo_base64: photoBase64,
+            photo_name: photoFile ? photoFile.name : ''
           })
         });
-        showToast(res.message);
         e.target.reset();
+        document.getElementById('tchPhotoPreview').src = '';
         document.getElementById('tchPhotoPreview').style.display = 'none';
         document.getElementById('tchCloudIco').style.display = 'inline-flex';
         document.getElementById('tchPhotoName').textContent = 'Rasm yuklash yoki fayl tanlash';
-        loadAllAdminData();
-      } catch (err) { showToast(err.message); }
+        showToast('O‘qituvchi qo‘shildi!');
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
     });
 
     async function deleteTeacher(id) {
-      if (!confirm('O‘qituvchini o‘chirmoqchimisiz?')) return;
+      if (!confirm('O‘qituvchini o‘chirishni xohlaysizmi?')) return;
       try {
-        await api(`/api/admin/teachers/${id}`, { method: 'DELETE' });
-        showToast('O‘qituvchi o‘chirildi!');
-        loadAllAdminData();
-      } catch (err) { showToast(err.message); }
+        await apiFetch(`/api/admin/teachers/${id}`, { method: 'DELETE' });
+        showToast('O‘qituvchi o‘chirildi');
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function openEditModal(id) {
+      const s = studentsCache.find(x => Number(x.id) === Number(id));
+      if (!s) return;
+      document.getElementById('editId').value = s.id;
+      document.getElementById('editName').value = s.full_name;
+      document.getElementById('editLevel').value = s.level;
+      document.getElementById('editGroup').value = s.group_name || getDefaultGroupForLevel(s.level);
+      document.getElementById('editFee').value = s.monthly_fee || 500000;
+      document.getElementById('editNewPass').value = '';
+      document.getElementById('editPhoto').value = '';
+
+      const prev = document.getElementById('editPhotoPreview');
+      const cloud = document.getElementById('editCloudIco');
+      const nameEl = document.getElementById('editPhotoName');
+      if (s.photo_url) {
+        prev.src = safeAvatarUrl(s.photo_url);
+        prev.style.display = 'block';
+        if (cloud) cloud.style.display = 'none';
+        if (nameEl) nameEl.textContent = 'Joriy rasm saqlangan (yangi tanlash mumkin)';
+      } else {
+        prev.src = '';
+        prev.style.display = 'none';
+        if (cloud) cloud.style.display = 'inline-flex';
+        if (nameEl) nameEl.textContent = 'Yangi rasm yuklash yoki tanlash';
+      }
+      document.getElementById('editModal').classList.add('open');
+    }
+
+    document.getElementById('closeEditModalBtn').addEventListener('click', () => {
+      document.getElementById('editModal').classList.remove('open');
+    });
+
+    document.getElementById('editStudentForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const id = document.getElementById('editId').value;
+        const photoFile = document.getElementById('editPhoto').files[0];
+        const photoBase64 = photoFile ? await fileToBase64(photoFile) : null;
+        const chosenLevel = document.getElementById('editLevel').value;
+        const chosenGroup = document.getElementById('editGroup').value.trim() || getDefaultGroupForLevel(chosenLevel);
+
+        await apiFetch(`/api/admin/students/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify({
+            full_name: document.getElementById('editName').value.trim(),
+            level: chosenLevel,
+            group_name: chosenGroup,
+            monthly_fee: Number(document.getElementById('editFee').value) || 500000,
+            new_password: document.getElementById('editNewPass').value.trim(),
+            photo_base64: photoBase64,
+            photo_name: photoFile ? photoFile.name : ''
+          })
+        });
+        document.getElementById('editModal').classList.remove('open');
+        showToast('O‘quvchi yangilandi');
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    async function chargeMonthlyFee(studentId, fee, name) {
+      const amount = Number(fee) || 500000;
+      if (!confirm(`${name} balansidan ${amount.toLocaleString()} so‘m oylik to‘lov yechilsinmi?`)) return;
+      try {
+        await apiFetch('/api/admin/balance', {
+          method: 'POST',
+          body: JSON.stringify({ student_id: studentId, amount, type: 'charge', description: 'Oylik dars to‘lovi' })
+        });
+        showToast('Oylik to‘lov yechildi');
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
     }
 
     async function deleteStudent(id) {
-      if (!confirm('O‘quvchini o‘chirmoqchimisiz?')) return;
+      if (!confirm('O‘quvchini o‘chirishni xohlaysizmi?')) return;
       try {
-        await api(`/api/admin/students/${id}`, { method: 'DELETE' });
-        showToast('O‘quvchi o‘chirildi!');
-        loadAllAdminData();
-      } catch (err) { showToast(err.message); }
+        await apiFetch(`/api/admin/students/${id}`, { method: 'DELETE' });
+        showToast('O‘quvchi o‘chirildi');
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
     }
 
     document.getElementById('balanceForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
-        const res = await api('/api/admin/balance', {
+        await apiFetch('/api/admin/balance', {
           method: 'POST',
           body: JSON.stringify({
             student_id: Number(document.getElementById('finStudentSelect').value),
             type: document.getElementById('finType').value,
             amount: Number(document.getElementById('finAmount').value),
-            description: document.getElementById('finDesc').value
+            description: document.getElementById('finDesc').value.trim()
           })
         });
-        expandedGroupsBySection.transactions.add(todayStr);
-        showToast(res.message); e.target.reset(); loadAllAdminData();
-      } catch (err) { showToast(err.message); }
+        document.getElementById('finAmount').value = '';
+        document.getElementById('finDesc').value = '';
+        showToast('Balans yangilandi');
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
     });
 
+    const todayStr = new Date().toISOString().slice(0, 10);
+    document.getElementById('bulkAttDate').value = todayStr;
+    document.getElementById('singleAttDate').value = todayStr;
+    document.getElementById('closeMonthInput').value = todayStr.slice(0, 7);
+
     document.getElementById('saveBulkAttBtn').addEventListener('click', async () => {
-      const lesson_date = document.getElementById('bulkAttDate').value;
-      const selects = document.querySelectorAll('.bulk-att-select');
-      const records = Array.from(selects).map(sel => ({ student_id: Number(sel.dataset.studentId), status: sel.value }));
-      if (!lesson_date || records.length === 0) {
-        showToast('Sana yoki o‘quvchilar ro‘yxati bo‘sh!');
-        return;
-      }
       try {
-        const res = await api('/api/admin/attendance/bulk', { method: 'POST', body: JSON.stringify({ lesson_date, records }) });
-        expandedGroupsBySection.attendance.add(lesson_date);
-        showToast(res.message); loadAllAdminData();
-      } catch (err) { showToast(err.message); }
+        const lesson_date = document.getElementById('bulkAttDate').value;
+        const selects = Array.from(document.querySelectorAll('.bulk-att-select'));
+        if (!selects.length) {
+          showToast('Tanlangan sinfda o‘quvchilar yo‘q!');
+          return;
+        }
+        const records = selects.map(sel => ({
+          student_id: Number(sel.getAttribute('data-student-id')),
+          status: sel.value
+        }));
+        await apiFetch('/api/admin/attendance/bulk', { method: 'POST', body: JSON.stringify({ lesson_date, records }) });
+        showToast('Sinf davomati saqlandi');
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
     });
 
     document.getElementById('singleAttForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const lessonDate = document.getElementById('singleAttDate').value;
       try {
-        const res = await api('/api/admin/attendance', {
+        await apiFetch('/api/admin/attendance', {
           method: 'POST',
           body: JSON.stringify({
             student_id: Number(document.getElementById('singleAttStudent').value),
-            lesson_date: lessonDate,
+            lesson_date: document.getElementById('singleAttDate').value,
             status: document.getElementById('singleAttStatus').value
           })
         });
-        if (lessonDate) expandedGroupsBySection.attendance.add(lessonDate);
-        showToast(res.message); loadAllAdminData();
-      } catch (err) { showToast(err.message); }
+        showToast('Davomat saqlandi');
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
     });
 
     document.getElementById('skillsForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const id = document.getElementById('skStudentSelect').value;
       try {
-        const res = await api(`/api/admin/skills/${id}`, {
+        const id = document.getElementById('skStudentSelect').value;
+        await apiFetch(`/api/admin/skills/${id}`, {
           method: 'PUT',
           body: JSON.stringify({
             grammar: Number(document.getElementById('skGrammar').value),
@@ -4600,149 +4559,191 @@
             speaking: Number(document.getElementById('skSpeaking').value)
           })
         });
-        expandedGroupsBySection.skillEvals.add(todayStr);
-        showToast(res.message); loadAllAdminData();
-      } catch (err) { showToast(err.message); }
+        showToast('Yangi baho qo‘shildi va o‘rtacha ball hisoblandi!');
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
     });
-
-    async function deleteSkillEvaluation(evalId) {
-      if (!confirm('Ushbu qo‘yilgan bahoni o‘chirmoqchimisiz?')) return;
-      try {
-        await api(`/api/admin/skill-evaluations/${evalId}`, { method: 'DELETE' });
-        showToast('Baholash yozuvi o‘chirildi!');
-        loadAllAdminData();
-      } catch (err) { showToast(err.message); }
-    }
 
     document.getElementById('lessonForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const fileObj = document.getElementById('lesFile').files[0];
-      let file_base64 = null, file_name = null;
-      if (fileObj) {
-        if (fileObj.size > 10 * 1024 * 1024) { showToast('Fayl hajmi 10MB dan oshmasligi kerak!'); return; }
-        file_base64 = await fileToBase64(fileObj);
-        file_name = fileObj.name;
-      }
       try {
-        const res = await api('/api/admin/lessons', {
+        const fileEl = document.getElementById('lesFile');
+        const file = fileEl && fileEl.files ? fileEl.files[0] : null;
+        const fileBase64 = file ? await fileToBase64(file) : null;
+
+        await apiFetch('/api/admin/lessons', {
           method: 'POST',
           body: JSON.stringify({
-            title: document.getElementById('lesTitle').value,
+            title: document.getElementById('lesTitle').value.trim(),
             level: document.getElementById('lesLevel').value,
-            material_url: document.getElementById('lesUrl').value,
-            description: document.getElementById('lesDesc').value,
-            file_base64, file_name
+            material_url: document.getElementById('lesUrl').value.trim(),
+            description: document.getElementById('lesDesc').value.trim(),
+            file_base64: fileBase64,
+            file_name: file ? file.name : ''
           })
         });
-        showToast(res.message); e.target.reset();
+        e.target.reset();
         document.getElementById('lesLevel').value = 'ALL';
-        const lName = document.getElementById('lesFileName');
-        const lCloud = document.getElementById('lesCloudIco');
-        const lBadge = document.getElementById('lesFileBadge');
-        if (lName) lName.textContent = 'Fayl yuklash yoki tanlash';
-        if (lCloud) lCloud.style.display = 'inline-flex';
-        if (lBadge) lBadge.style.display = 'none';
-        loadAllAdminData();
-      } catch (err) { showToast(err.message); }
+        const nameEl = document.getElementById('lesFileName');
+        const cloudEl = document.getElementById('lesCloudIco');
+        const badgeEl = document.getElementById('lesFileBadge');
+        if (nameEl) nameEl.textContent = 'Fayl yuklash yoki tanlash';
+        if (cloudEl) cloudEl.style.display = 'inline-flex';
+        if (badgeEl) badgeEl.style.display = 'none';
+        showToast('Darslik qo‘shildi');
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
     });
 
     async function deleteLesson(id) {
       try {
-        await api(`/api/admin/lessons/${id}`, { method: 'DELETE' });
-        showToast('Darslik o‘chirildi!'); loadAllAdminData();
-      } catch (err) { showToast(err.message); }
+        await apiFetch(`/api/admin/lessons/${id}`, { method: 'DELETE' });
+        showToast('Darslik o‘chirildi');
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
     }
 
     document.getElementById('assignmentForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
-        const res = await api('/api/admin/assignments', {
+        await apiFetch('/api/admin/assignments', {
           method: 'POST',
           body: JSON.stringify({
-            title: document.getElementById('asTitle').value,
+            title: document.getElementById('asTitle').value.trim(),
             level: document.getElementById('asLevel').value,
             due_date: document.getElementById('asDue').value,
-            description: document.getElementById('asDesc').value
+            description: document.getElementById('asDesc').value.trim()
           })
         });
-        expandedGroupsBySection.assignments.add(todayStr);
-        showToast(res.message); e.target.reset();
+        e.target.reset();
         document.getElementById('asLevel').value = 'ALL';
-        loadAllAdminData();
-      } catch (err) { showToast(err.message); }
+        showToast('Vazifa yaratildi');
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
     });
 
     async function deleteAssignment(id) {
-      if (!confirm('Ushbu topshiriqni o‘chirmoqchimisiz?')) return;
+      if (!confirm('Topshiriqni o‘chirishni xohlaysizmi?')) return;
       try {
-        await api(`/api/admin/assignments/${id}`, { method: 'DELETE' });
-        showToast('Topshiriq o‘chirildi!');
-        loadAllAdminData();
-      } catch (err) { showToast(err.message); }
+        await apiFetch(`/api/admin/assignments/${id}`, { method: 'DELETE' });
+        showToast('Topshiriq o‘chirildi');
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
     }
 
     async function gradeSubmission(subId) {
-      const grade = Number(document.getElementById(`grade_${subId}`).value);
-      const teacher_feedback = document.getElementById(`fb_${subId}`).value;
       try {
-        const res = await api(`/api/admin/submissions/${subId}/grade`, {
-          method: 'PUT', body: JSON.stringify({ grade, teacher_feedback })
+        const grade = Number(document.getElementById(`grade_${subId}`).value);
+        const teacher_feedback = document.getElementById(`fb_${subId}`).value.trim();
+        await apiFetch(`/api/admin/submissions/${subId}/grade`, {
+          method: 'PUT',
+          body: JSON.stringify({ grade, teacher_feedback })
         });
-        showToast(res.message); loadAllAdminData();
-      } catch (err) { showToast(err.message); }
+        showToast('Vazifa baholandi');
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
     }
 
     document.getElementById('announcementForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
-        await api('/api/admin/announcements', {
+        await apiFetch('/api/admin/announcements', {
           method: 'POST',
           body: JSON.stringify({
-            title: document.getElementById('annTitle').value,
+            title: document.getElementById('annTitle').value.trim(),
             target_level: document.getElementById('annLevel').value,
-            message: document.getElementById('annMsg').value
+            message: document.getElementById('annMsg').value.trim()
           })
         });
-        showToast('E’lon joylandi!'); e.target.reset();
+        e.target.reset();
         document.getElementById('annLevel').value = 'ALL';
-        loadAllAdminData();
-      } catch (err) { showToast(err.message); }
+        showToast('E’lon joylandi');
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
     });
-    async function deleteAnn(id) {
+
+    async function deleteAnnouncement(id) {
       try {
-        await api(`/api/admin/announcements/${id}`, { method: 'DELETE' });
-        showToast('E’lon o‘chirildi!');
-        loadAllAdminData();
-      } catch (err) { showToast(err.message); }
+        await apiFetch(`/api/admin/announcements/${id}`, { method: 'DELETE' });
+        showToast('E’lon o‘chirildi');
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
     }
 
     document.getElementById('scheduleForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
-        await api('/api/admin/schedules', {
+        const chosenLevel = document.getElementById('schLevel').value;
+        const chosenGroup = document.getElementById('schGroup').value.trim() || getDefaultGroupForLevel(chosenLevel);
+        await apiFetch('/api/admin/schedules', {
           method: 'POST',
           body: JSON.stringify({
-            group_name: document.getElementById('schGroup').value,
-            level: document.getElementById('schLevel').value,
-            day_of_week: document.getElementById('schDay').value,
-            lesson_time: document.getElementById('schTime').value,
-            room_or_teacher: document.getElementById('schRoom').value
+            group_name: chosenGroup,
+            level: chosenLevel,
+            day_of_week: document.getElementById('schDay').value.trim(),
+            lesson_time: document.getElementById('schTime').value.trim(),
+            room_or_teacher: document.getElementById('schRoom').value.trim()
           })
         });
-        showToast('Jadval qo‘shildi!'); e.target.reset();
+        e.target.reset();
         document.getElementById('schLevel').value = 'Starter';
-        loadAllAdminData();
-      } catch (err) { showToast(err.message); }
+        showToast('Dars jadvali qo‘shildi');
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
     });
-    async function deleteSch(id) {
+
+    async function deleteSchedule(id) {
       try {
-        await api(`/api/admin/schedules/${id}`, { method: 'DELETE' });
-        showToast('Jadval o‘chirildi!');
-        loadAllAdminData();
-      } catch (err) { showToast(err.message); }
+        await apiFetch(`/api/admin/schedules/${id}`, { method: 'DELETE' });
+        showToast('Jadval o‘chirildi');
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
     }
+
+    document.getElementById('closeMonthBtn').addEventListener('click', () => {
+      const month_key = document.getElementById('closeMonthInput').value.trim();
+      if (!month_key) {
+        showToast('Iltimos, yopiladigan oyni (YYYY-MM) tanlang!');
+        return;
+      }
+      pendingCloseMonthData = {
+        month_key,
+        charge_fee: document.getElementById('optChargeFee').checked,
+        reset_skills: document.getElementById('optResetSkills').checked,
+        clear_month_attendance: document.getElementById('optClearAttendance').checked,
+        clear_lessons: document.getElementById('optClearLessons').checked,
+        clear_assignments: document.getElementById('optClearAssignments').checked
+      };
+      document.getElementById('clearSectionKey').value = '__close_month__';
+      document.getElementById('clearAdminPass').value = '';
+      document.getElementById('authModalTitle').textContent = `${month_key} oyini yopishni tasdiqlash`;
+      document.getElementById('authModalDesc').textContent = `${month_key} oyini yopish uchun parolni kiriting:`;
+      document.getElementById('authModalSubmitBtn').textContent = 'Tasdiqlash va oyni yopish';
+      document.getElementById('clearHistoryModal').classList.add('open');
+    });
 
     loadAllAdminData();
   </script>
 </body>
 </html>
+
