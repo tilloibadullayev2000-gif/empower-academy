@@ -17,7 +17,7 @@
       --muted: #64748b;
       --border: rgba(255, 215, 0, 0.55);
       --input-bg: rgba(255, 255, 255, 0.94);
-      --row-border: #f1f5f9;
+      --row-border: #e2e8f0;
     }
     body.dark {
       --bg: #0b1120;
@@ -27,7 +27,7 @@
       --muted: #94a3b8;
       --border: rgba(255, 215, 0, 0.35);
       --input-bg: rgba(22, 32, 51, 0.95);
-      --row-border: #1e29b;
+      --row-border: #1e293b;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif; }
 
@@ -1304,7 +1304,7 @@
 
     <div class="top-actions">
       <button type="button" class="auto-refresh-btn" id="cycleRefreshBtn" title="Avto-yangilanish vaqtini almashtirish (15s - 240s)">⏱️ Auto: 20s</button>
-      <button class="logout-btn" id="logoutBtn" data-i18n="logout">Chiqish</button>
+      <button type="button" class="logout-btn" id="logoutBtn" data-i18n="logout">Chiqish</button>
       <button type="button" class="profile-logo-btn" title="Empower Academy" onclick="activateSection('extraTab')">
         <img src="/logo.jpg" alt="Empower Academy" onerror="this.style.display='none'" />
       </button>
@@ -1398,18 +1398,18 @@
       </div>
 
       <div class="tabs">
-        <button class="tab-btn active" data-tab="homeDashboardTab">Bosh sahifa</button>
-        <button class="tab-btn" data-tab="studentsTab" data-i18n="tabStudents">O‘quvchilar</button>
-        <button class="tab-btn" data-tab="teachersTab" data-i18n="tabTeachers">O‘qituvchilar</button>
-        <button class="tab-btn" data-tab="financeTab" data-i18n="tabFinance">Balans & Buxgalteriya</button>
-        <button class="tab-btn" data-tab="attendanceTab" data-i18n="tabAttendance">Davomat</button>
-        <button class="tab-btn" data-tab="skillsTab" data-i18n="tabSkills">Bilim & Reyting</button>
-        <button class="tab-btn" data-tab="lessonsTab" data-i18n="tabLessons">Darsliklar</button>
-        <button class="tab-btn" data-tab="assignmentsTab" data-i18n="tabAssignments">Vazifalar & Baholash</button>
-        <button class="tab-btn" data-tab="extraTab" data-i18n="tabExtra">E’lonlar & Jadval</button>
-        <button class="tab-btn" data-tab="analyticsTab" data-i18n="tabAnalytics">Statistika</button>
-        <button class="tab-btn" data-tab="closeMonthTab" data-i18n="tabCloseMonth">Oy yopish</button>
-        <button class="tab-btn" data-tab="settingsTab">Sozlamalar</button>
+        <button type="button" class="tab-btn active" data-tab="homeDashboardTab">Bosh sahifa</button>
+        <button type="button" class="tab-btn" data-tab="studentsTab" data-i18n="tabStudents">O‘quvchilar</button>
+        <button type="button" class="tab-btn" data-tab="teachersTab" data-i18n="tabTeachers">O‘qituvchilar</button>
+        <button type="button" class="tab-btn" data-tab="financeTab" data-i18n="tabFinance">Balans & Buxgalteriya</button>
+        <button type="button" class="tab-btn" data-tab="attendanceTab" data-i18n="tabAttendance">Davomat</button>
+        <button type="button" class="tab-btn" data-tab="skillsTab" data-i18n="tabSkills">Bilim & Reyting</button>
+        <button type="button" class="tab-btn" data-tab="lessonsTab" data-i18n="tabLessons">Darsliklar</button>
+        <button type="button" class="tab-btn" data-tab="assignmentsTab" data-i18n="tabAssignments">Vazifalar & Baholash</button>
+        <button type="button" class="tab-btn" data-tab="extraTab" data-i18n="tabExtra">E’lonlar & Jadval</button>
+        <button type="button" class="tab-btn" data-tab="analyticsTab" data-i18n="tabAnalytics">Statistika</button>
+        <button type="button" class="tab-btn" data-tab="closeMonthTab" data-i18n="tabCloseMonth">Oy yopish</button>
+        <button type="button" class="tab-btn" data-tab="settingsTab">Sozlamalar</button>
       </div>
 
       <!-- 0. BOSH SAHIFA -->
@@ -1685,7 +1685,6 @@
           </table>
         </div>
 
-        <!-- O'QITUVCHIGA DARS O'TISH JADVALI TUZISH -->
         <div class="card">
           <div class="form-hero-header">
             <div>
@@ -2415,7 +2414,6 @@
     </div>
   </div>
 
-  <!-- Guruh kodlari uchun datalist -->
   <datalist id="groupCodesDatalist">
     <option value="1001">Starter (1001)</option>
     <option value="1002">Beginner (1002)</option>
@@ -2426,7 +2424,6 @@
     <option value="1001, 1002">Prime (1001, 1002)</option>
   </datalist>
 
-  <!-- Tahrirlash modali -->
   <div id="editModal" class="modal-backdrop">
     <div class="modal-box">
       <h2 style="margin-bottom:16px;" data-i18n="editModalTitle">O‘quvchi ma’lumotlarini tahrirlash</h2>
@@ -2468,7 +2465,6 @@
     </div>
   </div>
 
-  <!-- Parol bilan tasdiqlash modali -->
   <div id="clearHistoryModal" class="modal-backdrop">
     <div class="modal-box">
       <h2 id="authModalTitle" style="margin-bottom:10px; color:#dc2626;" data-i18n="clearModalTitle">Tarixni tozalash (Parol talab qilinadi)</h2>
@@ -2492,6 +2488,13 @@
   <div id="toast" class="toast"></div>
 
   <script>
+    function getLocalDateStr(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
     const LEVEL_GROUP_MAP = {
       'Starter': '1001',
       'Beginner': '1002',
@@ -2788,6 +2791,9 @@
     document.getElementById('themeToggleBtn').addEventListener('click', () => {
       document.body.classList.toggle('dark');
       localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+      if (document.getElementById('analyticsTab').classList.contains('active')) {
+        renderCharts(studentsCache, teachersCache, monthlyClosingsCache, yearlyLeadersCache);
+      }
     });
 
     function escapeHtml(str) {
@@ -3056,11 +3062,13 @@
     applyLang(savedLang);
     langSelect.addEventListener('change', () => applyLang(langSelect.value));
 
+    let toastTimer = null;
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.style.display = 'block';
-      setTimeout(() => { t.style.display = 'none'; }, 3000);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3000);
     }
 
     function activateSection(tabId) {
@@ -3100,9 +3108,22 @@
     async function apiFetch(url, options = {}) {
       const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...(options.headers || {}) };
       const res = await fetch(url, { ...options, headers });
+      if (res.status === 401) {
+        localStorage.clear();
+        window.location.href = '/index.html';
+        throw new Error('Sessiya tugadi, qayta kiring');
+      }
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Xatolik yuz berdi');
       return data;
+    }
+
+    async function safeApiFetch(url, fallback) {
+      try {
+        return await apiFetch(url);
+      } catch (_) {
+        return fallback;
+      }
     }
 
     function fileToBase64(file) {
@@ -3262,7 +3283,7 @@
     }
 
     function exportTableToExcel(headers, rows, filePrefix) {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = getLocalDateStr();
       const escapeCell = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const thead = '<tr>' + headers.map(h => `<th style="background:#1e293b;color:#ffffff;font-weight:bold;border:1px solid #cbd5e1;padding:8px;">${escapeCell(h)}</th>`).join('') + '</tr>';
       const tbody = rows.map(r => '<tr>' + r.map(c => `<td style="border:1px solid #cbd5e1;padding:6px;">${escapeCell(c)}</td>`).join('') + '</tr>').join('');
@@ -3392,7 +3413,12 @@
     function updateSkillPreviewFromSelected() {
       const id = Number(document.getElementById('skStudentSelect').value);
       const s = studentsCache.find(x => Number(x.id) === id);
-      if (!s) return;
+      if (!s) {
+        document.getElementById('previewStudentName').textContent = '-';
+        document.getElementById('previewAvgScore').textContent = '0%';
+        document.getElementById('previewStatusTag').textContent = '-';
+        return;
+      }
       document.getElementById('previewStudentName').textContent = `${s.full_name} — ${s.level}`;
       ['Grammar', 'Listening', 'Reading', 'Vocabulary', 'Writing', 'Speaking'].forEach(k => {
         const inp = document.getElementById('sk' + k);
@@ -4025,6 +4051,7 @@
     document.getElementById('reportStudentFilter')?.addEventListener('change', () => renderStudentMonthReports(studentReportsCache));
 
     function renderCharts(students, teachers, closings, yearlyLeaders) {
+      if (typeof Chart === 'undefined') return;
       const isDark = document.body.classList.contains('dark');
       const textColor = isDark ? '#e2e8f0' : '#334155';
       const gridColor = isDark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(15, 23, 42, 0.08)';
@@ -4223,97 +4250,106 @@
     }
 
     async function loadAllAdminData() {
-      try {
-        const [students, teachers, teacherSchedules, tx, att, skillEvals, lessons, assignmentsData, anns, scheds, closingsData, logs] = await Promise.all([
-          apiFetch('/api/admin/students'),
-          apiFetch('/api/admin/teachers'),
-          apiFetch('/api/admin/teacher-schedules'),
-          apiFetch('/api/admin/transactions'),
-          apiFetch('/api/admin/attendance'),
-          apiFetch('/api/admin/skill-evaluations'),
-          apiFetch('/api/admin/lessons'),
-          apiFetch('/api/admin/assignments'),
-          apiFetch('/api/announcements'),
-          apiFetch('/api/schedules'),
-          apiFetch('/api/admin/monthly-closings'),
-          apiFetch('/api/admin/clear-logs')
-        ]);
+      const [
+        students,
+        teachers,
+        teacherSchedules,
+        tx,
+        att,
+        skillEvals,
+        lessons,
+        assignmentsData,
+        anns,
+        scheds,
+        closingsData,
+        logs
+      ] = await Promise.all([
+        safeApiFetch('/api/admin/students', []),
+        safeApiFetch('/api/admin/teachers', []),
+        safeApiFetch('/api/admin/teacher-schedules', []),
+        safeApiFetch('/api/admin/transactions', []),
+        safeApiFetch('/api/admin/attendance', []),
+        safeApiFetch('/api/admin/skill-evaluations', []),
+        safeApiFetch('/api/admin/lessons', []),
+        safeApiFetch('/api/admin/assignments', { assignments: [], submissions: [] }),
+        safeApiFetch('/api/announcements', []),
+        safeApiFetch('/api/schedules', []),
+        safeApiFetch('/api/admin/monthly-closings', { closings: [], student_reports: [], yearly_leaders: [] }),
+        safeApiFetch('/api/admin/clear-logs', [])
+      ]);
 
-        studentsCache = students;
-        teachersCache = teachers;
-        teacherSchedulesCache = teacherSchedules || [];
-        txCache = tx;
-        attCache = att;
-        skillEvalsCache = skillEvals;
-        assignmentsListCache = assignmentsData.assignments || [];
-        submissionsListCache = assignmentsData.submissions || [];
-        clearLogsCache = logs;
-        yearlyLeadersCache = closingsData.yearly_leaders || [];
+      studentsCache = Array.isArray(students) ? students : [];
+      teachersCache = Array.isArray(teachers) ? teachers : [];
+      teacherSchedulesCache = Array.isArray(teacherSchedules) ? teacherSchedules : [];
+      txCache = Array.isArray(tx) ? tx : [];
+      attCache = Array.isArray(att) ? att : [];
+      skillEvalsCache = Array.isArray(skillEvals) ? skillEvals : [];
+      assignmentsListCache = Array.isArray(assignmentsData?.assignments) ? assignmentsData.assignments : [];
+      submissionsListCache = Array.isArray(assignmentsData?.submissions) ? assignmentsData.submissions : [];
+      clearLogsCache = Array.isArray(logs) ? logs : [];
+      yearlyLeadersCache = Array.isArray(closingsData?.yearly_leaders) ? closingsData.yearly_leaders : [];
 
-        document.getElementById('kpiTotalStudents').textContent = students.length;
-        const totalDeposit = tx.filter(t => t.type === 'deposit').reduce((a, b) => a + (Number(b.amount) || 0), 0);
-        document.getElementById('kpiTotalIncome').textContent = `${totalDeposit.toLocaleString()} so‘m`;
-        const avgAll = students.length ? Math.round(students.reduce((a, b) => a + calcAvg(b), 0) / students.length) : 0;
-        document.getElementById('kpiAvgScore').textContent = `${avgAll}%`;
-        const lowBalCount = students.filter(s => Number(s.balance) < 0).length;
-        document.getElementById('kpiLowBalance').textContent = lowBalCount;
+      document.getElementById('kpiTotalStudents').textContent = studentsCache.length;
+      const totalDeposit = txCache.filter(t => t.type === 'deposit').reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      document.getElementById('kpiTotalIncome').textContent = `${totalDeposit.toLocaleString()} so‘m`;
+      const avgAll = studentsCache.length ? Math.round(studentsCache.reduce((a, b) => a + calcAvg(b), 0) / studentsCache.length) : 0;
+      document.getElementById('kpiAvgScore').textContent = `${avgAll}%`;
+      const lowBalCount = studentsCache.filter(s => Number(s.balance) < 0).length;
+      document.getElementById('kpiLowBalance').textContent = lowBalCount;
 
-        renderHomeDashboard(students, teachers, tx);
-        renderStudentsTable();
-        renderTeachersTable(teachers);
-        renderTeacherSchedulesTable();
-        fillSelects(students);
-        populateAttendanceClassFilters(students);
-        renderBulkAttendance(students);
-        renderSkillsRanking(students);
-        renderDailySkillEvalsHistory();
-        renderDailyTransactionsHistory();
-        renderDailyAttendanceHistory();
-        renderDailyAssignmentsHistory();
-        renderDailySubmissionsHistory();
-        renderDailyClearLogsHistory();
+      renderHomeDashboard(studentsCache, teachersCache, txCache);
+      renderStudentsTable();
+      renderTeachersTable(teachersCache);
+      renderTeacherSchedulesTable();
+      fillSelects(studentsCache);
+      populateAttendanceClassFilters(studentsCache);
+      renderBulkAttendance(studentsCache);
+      renderSkillsRanking(studentsCache);
+      renderDailySkillEvalsHistory();
+      renderDailyTransactionsHistory();
+      renderDailyAttendanceHistory();
+      renderDailyAssignmentsHistory();
+      renderDailySubmissionsHistory();
+      renderDailyClearLogsHistory();
 
-        populateStudentReportFilter(students);
-        renderMonthlyClosings(closingsData.closings || []);
-        renderStudentMonthReports(closingsData.student_reports || []);
+      populateStudentReportFilter(studentsCache);
+      renderMonthlyClosings(closingsData?.closings || []);
+      renderStudentMonthReports(closingsData?.student_reports || []);
 
-        document.getElementById('lessonsAdminBody').innerHTML = lessons.map(l => `
-          <tr>
-            <td>#${l.id}</td>
-            <td><b>${escapeHtml(l.title)}</b><br><small style="color:var(--muted);">${escapeHtml(l.description || '')}</small></td>
-            <td>${escapeHtml(l.level)}</td>
-            <td>
-              ${l.file_url ? `<a href="${escapeHtml(l.file_url)}" target="_blank" rel="noopener noreferrer" download="${escapeHtml(l.file_name || 'darslik')}">Fayl (${escapeHtml(l.file_name || 'yuklash')})</a>` : ''}
-              ${l.file_url && l.material_url ? '<br>' : ''}
-              ${l.material_url ? `<a href="${escapeHtml(l.material_url)}" target="_blank" rel="noopener noreferrer">Havola</a>` : ''}
-              ${!l.file_url && !l.material_url ? '-' : ''}
-            </td>
-            <td><button class="btn-del" onclick="deleteLesson(${Number(l.id)})">O‘chirish</button></td>
-          </tr>
-        `).join('');
+      document.getElementById('lessonsAdminBody').innerHTML = (Array.isArray(lessons) ? lessons : []).map(l => `
+        <tr>
+          <td>#${l.id}</td>
+          <td><b>${escapeHtml(l.title)}</b><br><small style="color:var(--muted);">${escapeHtml(l.description || '')}</small></td>
+          <td>${escapeHtml(l.level)}</td>
+          <td>
+            ${l.file_url ? `<a href="${escapeHtml(l.file_url)}" target="_blank" rel="noopener noreferrer" download="${escapeHtml(l.file_name || 'darslik')}">Fayl (${escapeHtml(l.file_name || 'yuklash')})</a>` : ''}
+            ${l.file_url && l.material_url ? '<br>' : ''}
+            ${l.material_url ? `<a href="${escapeHtml(l.material_url)}" target="_blank" rel="noopener noreferrer">Havola</a>` : ''}
+            ${!l.file_url && !l.material_url ? '-' : ''}
+          </td>
+          <td><button class="btn-del" onclick="deleteLesson(${Number(l.id)})">O‘chirish</button></td>
+        </tr>
+      `).join('');
 
-        document.getElementById('announcementsAdminBody').innerHTML = anns.map(a => `
-          <tr>
-            <td><b>${escapeHtml(a.title)}</b><br><small>${escapeHtml(a.message)}</small></td>
-            <td>${escapeHtml(a.target_level)}</td>
-            <td><button class="btn-del" onclick="deleteAnnouncement(${Number(a.id)})">O‘chirish</button></td>
-          </tr>
-        `).join('');
+      document.getElementById('announcementsAdminBody').innerHTML = (Array.isArray(anns) ? anns : []).map(a => `
+        <tr>
+          <td><b>${escapeHtml(a.title)}</b><br><small>${escapeHtml(a.message)}</small></td>
+          <td>${escapeHtml(a.target_level)}</td>
+          <td><button class="btn-del" onclick="deleteAnnouncement(${Number(a.id)})">O‘chirish</button></td>
+        </tr>
+      `).join('');
 
-        document.getElementById('schedulesAdminBody').innerHTML = scheds.map(sc => `
-          <tr>
-            <td><b>${escapeHtml(sc.group_name)}</b> <small>(${escapeHtml(sc.level)})</small></td>
-            <td>${escapeHtml(sc.day_of_week)}<br><small>${escapeHtml(sc.lesson_time)}</small></td>
-            <td>${escapeHtml(sc.room_or_teacher)}</td>
-            <td><button class="btn-del" onclick="deleteSchedule(${Number(sc.id)})">O‘chirish</button></td>
-          </tr>
-        `).join('');
+      document.getElementById('schedulesAdminBody').innerHTML = (Array.isArray(scheds) ? scheds : []).map(sc => `
+        <tr>
+          <td><b>${escapeHtml(sc.group_name)}</b> <small>(${escapeHtml(sc.level)})</small></td>
+          <td>${escapeHtml(sc.day_of_week)}<br><small>${escapeHtml(sc.lesson_time)}</small></td>
+          <td>${escapeHtml(sc.room_or_teacher)}</td>
+          <td><button class="btn-del" onclick="deleteSchedule(${Number(sc.id)})">O‘chirish</button></td>
+        </tr>
+      `).join('');
 
-        if (document.getElementById('analyticsTab').classList.contains('active')) {
-          renderCharts(students, teachers, closingsData.closings || [], yearlyLeadersCache);
-        }
-      } catch (err) {
-        showToast(err.message);
+      if (document.getElementById('analyticsTab').classList.contains('active')) {
+        renderCharts(studentsCache, teachersCache, closingsData?.closings || [], yearlyLeadersCache);
       }
     }
 
@@ -4501,7 +4537,7 @@
       }
     });
 
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = getLocalDateStr();
     document.getElementById('bulkAttDate').value = todayStr;
     document.getElementById('singleAttDate').value = todayStr;
     document.getElementById('closeMonthInput').value = todayStr.slice(0, 7);
@@ -4746,4 +4782,3 @@
   </script>
 </body>
 </html>
-
