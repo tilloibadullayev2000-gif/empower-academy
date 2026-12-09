@@ -52,7 +52,7 @@
       background: linear-gradient(180deg, #091020 0%, #0f1932 55%, #091020 100%);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 84px;
+      padding-bottom: 88px;
       overflow-x: hidden;
     }
 
@@ -70,16 +70,23 @@
     }
     .login-card {
       width: 100%;
-      max-width: 400px;
+      max-width: 410px;
       background: var(--card);
       border: 1.5px solid var(--border);
       border-radius: 24px;
-      padding: 28px 22px;
+      padding: 26px 22px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    .login-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
     }
     .login-brand {
       text-align: center;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
     .login-brand img {
       width: 64px;
@@ -118,11 +125,11 @@
       z-index: 50;
       background: rgba(9, 16, 34, 0.97);
       border-bottom: 1px solid rgba(250, 204, 21, 0.25);
-      padding: 10px 14px;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
     body.light-mode .m-header {
       background: rgba(255, 255, 255, 0.96);
@@ -142,7 +149,7 @@
       flex-shrink: 0;
     }
     .m-brand-title {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 900;
       color: var(--heading);
       white-space: nowrap;
@@ -163,31 +170,50 @@
     .m-head-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
+    }
+    .lang-select {
+      width: auto;
+      min-height: 30px;
+      padding: 4px 7px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--card-2);
+      color: var(--heading);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      cursor: pointer;
     }
     .auto-btn {
       background: rgba(16, 185, 129, 0.16);
       color: #6ee7b7;
       border: 1px solid rgba(16, 185, 129, 0.45);
       border-radius: 10px;
-      padding: 6px 8px;
-      font-size: 11px;
+      padding: 6px 7px;
+      font-size: 10.5px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+    }
+    body.light-mode .auto-btn {
+      color: #047857;
+      background: rgba(16, 185, 129, 0.14);
     }
     .auto-btn.off {
       background: rgba(148, 163, 184, 0.15);
       color: #cbd5e1;
       border-color: rgba(148, 163, 184, 0.35);
     }
+    body.light-mode .auto-btn.off {
+      color: #475569;
+    }
     .icon-btn {
       background: var(--card-2);
       color: var(--heading);
       border: 1px solid rgba(148, 163, 184, 0.25);
       border-radius: 10px;
-      padding: 6px 9px;
+      padding: 6px 8px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -197,8 +223,8 @@
       color: #fff;
       border: none;
       border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 11.5px;
+      padding: 6px 9px;
+      font-size: 11px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -216,6 +242,9 @@
       z-index: 40;
       background: linear-gradient(180deg, rgba(9, 16, 34, 0.94) 75%, transparent 100%);
     }
+    body.light-mode .mobile-sub-bar {
+      background: linear-gradient(180deg, rgba(238, 244, 255, 0.95) 75%, transparent 100%);
+    }
     .mobile-sub-bar::-webkit-scrollbar { display: none; }
     .m-sub-pill {
       flex-shrink: 0;
@@ -229,6 +258,11 @@
       cursor: pointer;
       white-space: nowrap;
     }
+    body.light-mode .m-sub-pill {
+      background: #ffffff;
+      color: #1e293b;
+      border-color: #cbd5e1;
+    }
     .m-sub-pill.active {
       background: linear-gradient(135deg, #2563eb, #6366f1);
       color: #ffffff;
@@ -241,6 +275,295 @@
       padding: 12px 14px 20px;
       max-width: 720px;
       margin: 0 auto;
+    }
+
+    /* BO'LIMMA-BO'LIM MODERN HUB GRID */
+    .modules-hub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .module-hub-tile {
+      background: var(--surface-soft);
+      border: 1px solid rgba(250, 204, 21, 0.24);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .module-hub-tile:active {
+      transform: scale(0.97);
+      border-color: #fde047;
+    }
+    .module-hub-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .module-hub-ico {
+      font-size: 18px;
+      line-height: 1;
+    }
+    .module-hub-tag {
+      font-size: 10px;
+      font-weight: 800;
+      color: #fde047;
+      background: rgba(250, 204, 21, 0.14);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    body.light-mode .module-hub-tag {
+      color: #b45309;
+      background: rgba(245, 158, 11, 0.15);
+    }
+    .module-hub-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--heading);
+    }
+    .module-hub-sub {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* YILLIK STATISTIKA KARTASI (OLTIN RAMKALI) */
+    .yearly-stat-card {
+      background: linear-gradient(160deg, #091226 0%, #101f40 60%, #091226 100%);
+      border: 2px solid #f59e0b;
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.22), 0 14px 30px rgba(0, 0, 0, 0.45);
+      border-radius: 22px;
+      padding: 16px 14px;
+      margin-bottom: 12px;
+      color: #f8fafc;
+    }
+    .yearly-pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fde68a;
+      color: #3b0764;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .yearly-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .yearly-head-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+    .yearly-tag-right {
+      background: rgba(254, 202, 202, 0.92);
+      color: #7f1d1d;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+    .top-year-banner {
+      background: linear-gradient(90deg, rgba(69, 26, 3, 0.92), rgba(120, 53, 15, 0.72));
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 18px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .top-year-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .top-year-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #fbbf24;
+      flex-shrink: 0;
+    }
+    .top-year-sub {
+      font-size: 10px;
+      font-weight: 800;
+      color: #fde68a;
+      letter-spacing: 0.4px;
+    }
+    .top-year-name {
+      font-size: 15px;
+      font-weight: 900;
+      color: #fbbf24;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .top-year-pct {
+      background: #ea580c;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 7px 12px;
+      border-radius: 14px;
+      flex-shrink: 0;
+    }
+    .yearly-chart-box {
+      position: relative;
+      padding: 6px 4px 4px 30px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .yearly-grid-line {
+      position: relative;
+      height: 30px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.16);
+      display: flex;
+      align-items: center;
+    }
+    .yearly-y-lbl {
+      position: absolute;
+      left: -30px;
+      top: -8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+    .yearly-bars-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      align-items: flex-end;
+      height: 110px;
+      margin-top: -110px;
+      position: relative;
+      z-index: 2;
+      padding-top: 10px;
+    }
+    .yearly-bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+    }
+    .yearly-bar-val {
+      font-size: 10px;
+      font-weight: 800;
+      color: #fde68a;
+      margin-bottom: 3px;
+    }
+    .yearly-bar-fill {
+      width: 72%;
+      min-height: 5px;
+      border-radius: 7px 7px 2px 2px;
+      background: linear-gradient(180deg, #fb7185, #e11d48);
+      transition: height 0.3s ease;
+    }
+    .yearly-bar-col.leader .yearly-bar-fill {
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+    }
+    .yearly-names-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      padding-left: 30px;
+      margin-top: 8px;
+    }
+    .yearly-x-name {
+      font-size: 10px;
+      font-weight: 700;
+      color: #cbd5e1;
+      text-align: center;
+      line-height: 1.2;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    /* KUNLIK CHALLENGE & STREAK ARENA */
+    .challenge-hero {
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.2), rgba(124, 58, 237, 0.22));
+      border: 1.5px solid rgba(250, 204, 21, 0.42);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .challenge-top-badges {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .streak-chip {
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fde047;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 900;
+    }
+    body.light-mode .streak-chip {
+      color: #b45309;
+      background: rgba(245, 158, 11, 0.16);
+    }
+    .xp-chip {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #6ee7b7;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 900;
+    }
+    body.light-mode .xp-chip {
+      color: #047857;
+      background: rgba(16, 185, 129, 0.15);
+    }
+    .sprint-option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: var(--card-2);
+      color: var(--heading);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 7px;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .sprint-option-btn:active { transform: scale(0.98); }
+    .sprint-option-btn.correct {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+    .sprint-option-btn.wrong {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: #ef4444;
+      color: #fca5a5;
     }
 
     .kpi-grid {
@@ -319,6 +642,11 @@
       padding: 4px 10px;
       border-radius: 999px;
       white-space: nowrap;
+      cursor: pointer;
+    }
+    body.light-mode .enter-badge {
+      color: #b45309;
+      background: rgba(245, 158, 11, 0.15);
     }
 
     .m-photo-bar {
@@ -701,7 +1029,7 @@
     .badge-low { background: #fee2e2; color: #b91c1c; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 800; }
     .badge-warn { background: #fef3c7; color: #b45309; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 800; }
 
-    /* OTA-ONA NAZORATI & OYMA-OY ARXIV */
+    /* OYMA-OY ARXIV */
     .parent-banner {
       background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(16, 185, 129, 0.16));
       border: 1px solid rgba(250, 204, 21, 0.35);
@@ -714,6 +1042,7 @@
       font-weight: 900;
       color: #fde047;
     }
+    body.light-mode .parent-banner-title { color: #b45309; }
     .parent-banner-sub {
       font-size: 11.5px;
       color: var(--text);
@@ -730,7 +1059,7 @@
     .month-chip {
       background: var(--card-2);
       color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.22);
       border-radius: 999px;
       padding: 6px 12px;
       font-size: 11.5px;
@@ -751,7 +1080,7 @@
     }
     .archive-stat-box {
       background: var(--card-2);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.16);
       border-radius: 12px;
       padding: 10px;
       text-align: center;
@@ -774,8 +1103,29 @@
       color: #fde047;
       margin: 12px 0 7px;
     }
+    body.light-mode .archive-sub-title { color: #b45309; }
 
-    /* BITTA AKURATNIY CHAT BO'LIMI */
+    /* SMS / CHAT BO'LIMI */
+    .quick-msg-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 10px;
+      border-top: 1px solid var(--row-border);
+      background: var(--surface-soft);
+    }
+    .quick-msg-chip {
+      flex-shrink: 0;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      background: var(--card-2);
+      color: var(--heading);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
     .m-chat-box {
       background: var(--input-bg);
       border: 1px solid var(--border);
@@ -808,6 +1158,7 @@
       color: #fde047;
       margin-bottom: 2px;
     }
+    body.light-mode .m-bubble-sender { color: #b45309; }
     .m-bubble.me {
       align-self: flex-end;
       background: linear-gradient(135deg, #2563eb, #3b82f6);
@@ -858,7 +1209,7 @@
       gap: 10px;
       padding-bottom: 12px;
       margin-bottom: 14px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid var(--row-border);
     }
     .sub-modal-title {
       font-size: 17px;
@@ -868,7 +1219,7 @@
     .close-modal-btn {
       background: var(--card-2);
       color: var(--heading);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid var(--row-border);
       border-radius: 10px;
       padding: 7px 12px;
       font-size: 12px;
@@ -891,6 +1242,7 @@
       font-weight: 900;
       color: #fde047;
     }
+    body.light-mode .modal-summary-val { color: #b45309; }
 
     .skills-mini-grid {
       display: grid;
@@ -899,7 +1251,7 @@
     }
     .skill-mini-box {
       background: var(--card-2);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--row-border);
       border-radius: 12px;
       padding: 10px 12px;
     }
@@ -985,6 +1337,10 @@
       font-weight: 700;
       cursor: pointer;
     }
+    body.light-mode .btn-link-mini {
+      color: #1d4ed8;
+      background: rgba(37, 99, 235, 0.12);
+    }
 
     .lesson-reader-box {
       margin-top: 10px;
@@ -1011,7 +1367,7 @@
       margin-top: 10px;
       width: 100%;
       height: 380px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid var(--row-border);
       border-radius: 10px;
       background: #fff;
       display: block;
@@ -1019,7 +1375,7 @@
 
     .list-item {
       background: var(--card-2);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--row-border);
       border-radius: 14px;
       padding: 12px;
       margin-bottom: 9px;
@@ -1034,7 +1390,7 @@
     }
     .block-item {
       background: var(--card-2);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--row-border);
       border-radius: 14px;
       padding: 12px;
       margin-bottom: 10px;
@@ -1051,6 +1407,9 @@
     .pill-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
     .pill-low { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
     .pill-info { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+    body.light-mode .pill-ok { background: #dcfce7; color: #15803d; }
+    body.light-mode .pill-low { background: #fee2e2; color: #b91c1c; }
+    body.light-mode .pill-info { background: #dbeafe; color: #1d4ed8; }
 
     .m-section,
     .t-section { display: none; }
@@ -1100,7 +1459,7 @@
 
     .toast {
       position: fixed;
-      bottom: 82px;
+      bottom: 84px;
       left: 50%;
       transform: translateX(-50%);
       background: #0f172a;
@@ -1122,22 +1481,30 @@
   <!-- MOBIL LOGIN -->
   <div id="mobileLoginScreen" class="login-wrap" style="display:none;">
     <div class="login-card">
+      <div class="login-top-bar">
+        <select id="loginLangSelect" class="lang-select" aria-label="Til">
+          <option value="uz">🇺🇿 O‘ZB</option>
+          <option value="ru">🇷🇺 РУС</option>
+          <option value="en">🇺🇸 ENG</option>
+        </select>
+        <button type="button" class="icon-btn" id="loginThemeBtn">🌓 Kun / Tun</button>
+      </div>
       <div class="login-brand">
         <img src="/logo.jpg" alt="Empower Academy" onerror="this.style.display='none'" />
         <h1>EMPOWER ACADEMY</h1>
-        <p>Mobil ilovaga kirish (Admin / O‘qituvchi / O‘quvchi)</p>
+        <p id="loginSubtitleText">Mobil ilovaga kirish (Admin / O‘qituvchi / O‘quvchi)</p>
       </div>
       <div id="mLoginError" class="err-box"></div>
       <form id="mLoginForm">
         <div class="form-group">
-          <label>Login</label>
+          <label id="loginUserLbl">Login</label>
           <input type="text" id="mUsername" placeholder="Loginni kiriting" required />
         </div>
         <div class="form-group">
-          <label>Parol</label>
+          <label id="loginPassLbl">Parol</label>
           <input type="password" id="mPassword" placeholder="••••••••" required />
         </div>
-        <button type="submit" class="btn-main">Kirish</button>
+        <button type="submit" class="btn-main" id="loginSubmitBtn">Kirish</button>
       </form>
     </div>
   </div>
@@ -1153,7 +1520,13 @@
         </div>
       </div>
       <div class="m-head-actions">
-        <button type="button" class="auto-btn" id="mAutoSyncBtn" title="Avto-yangilanish intervalini o‘zgartirish">🟢 Avto: 5s</button>
+        <select id="mLangSelect" class="lang-select" title="Tilni tanlash">
+          <option value="uz">🇺🇿 UZB</option>
+          <option value="ru">🇷🇺 RUS</option>
+          <option value="en">🇺🇸 ENG</option>
+        </select>
+        <button type="button" class="icon-btn" id="mThemeHeaderBtn" title="Kun / Tun rejimi">🌓</button>
+        <button type="button" class="auto-btn" id="mAutoSyncBtn" title="Avto-yangilanish intervalini o‘zgartirish">🟢 5s</button>
         <button type="button" class="icon-btn" id="mRefreshBtn" title="Hoziroq yangilash">🔄</button>
         <button type="button" class="logout-mini" id="mLogoutBtn">Chiqish</button>
       </div>
@@ -1169,7 +1542,7 @@
       <button type="button" class="m-sub-pill" data-t-section="tAssignmentsSec">📝 Vazifalar</button>
       <button type="button" class="m-sub-pill" data-t-section="tLessonsSec">📚 Darsliklar</button>
       <button type="button" class="m-sub-pill" data-t-section="tScheduleSec">🗓️ Jadval</button>
-      <button type="button" class="m-sub-pill" data-t-section="tChatSec">💬 Chat</button>
+      <button type="button" class="m-sub-pill" data-t-section="tChatSec">💬 SMS Chat</button>
       <button type="button" class="m-sub-pill" data-t-section="tSettingsSec">⚙️ Sozlamalar</button>
     </div>
 
@@ -1177,20 +1550,20 @@
       <!-- ==================== O'QITUVCHI / ADMIN MOBIL PANELI ==================== -->
       <div id="teacherMobileContainer" style="display:none;">
         <div class="kpi-grid">
-          <div class="kpi b">
-            <div class="kpi-top-row"><div class="kpi-lbl">JAMI O‘QUVCHILAR</div></div>
+          <div class="kpi b clickable-kpi" onclick="activateTeacherSection('tStudentsSec')">
+            <div class="kpi-top-row"><div class="kpi-lbl">JAMI O‘QUVCHILAR</div><span class="kpi-hint">Achot ›</span></div>
             <div class="kpi-val" id="tKpiStudents">0</div>
           </div>
-          <div class="kpi g">
-            <div class="kpi-top-row"><div class="kpi-lbl">FAOL GURUHLAR</div></div>
+          <div class="kpi g clickable-kpi" onclick="activateTeacherSection('tStudentsSec')">
+            <div class="kpi-top-row"><div class="kpi-lbl">FAOL GURUHLAR</div><span class="kpi-hint">Achot ›</span></div>
             <div class="kpi-val" id="tKpiGroups">0</div>
           </div>
-          <div class="kpi p">
-            <div class="kpi-top-row"><div class="kpi-lbl">O‘RTACHA BALL</div></div>
+          <div class="kpi p clickable-kpi" onclick="activateTeacherSection('tSkillsSec')">
+            <div class="kpi-top-row"><div class="kpi-lbl">O‘RTACHA BALL</div><span class="kpi-hint">Achot ›</span></div>
             <div class="kpi-val" id="tKpiAvg">0%</div>
           </div>
           <div class="kpi a" id="tKpi4Card">
-            <div class="kpi-top-row"><div class="kpi-lbl" id="tKpi4Lbl">MENING BUGUNGI KPI</div></div>
+            <div class="kpi-top-row"><div class="kpi-lbl" id="tKpi4Lbl">MENING BUGUNGI KPI</div><span class="kpi-hint">Achot ›</span></div>
             <div class="kpi-val" id="tKpiPoints">0 ball</div>
           </div>
         </div>
@@ -1218,10 +1591,46 @@
                 <span>📚</span><span>Darslik yuklash</span>
               </button>
               <button type="button" class="quick-action-btn" onclick="activateTeacherSection('tChatSec')">
-                <span>💬</span><span>Chat</span>
+                <span>💬</span><span>SMS Chat</span>
               </button>
             </div>
           </div>
+
+          <!-- BOSHQARUV BO'LIMLARI (ACHOTLAR) -->
+          <div class="m-card">
+            <div class="m-card-head">
+              <h2>📊 Bo‘limlar va Achotlar</h2>
+              <span class="enter-badge">Alohida bo‘limlar</span>
+            </div>
+            <div class="modules-hub-grid">
+              <button type="button" class="module-hub-tile" onclick="activateTeacherSection('tStudentsSec')">
+                <div class="module-hub-top"><span class="module-hub-ico">👥</span><span class="module-hub-tag">Achot</span></div>
+                <div class="module-hub-title">Guruhlar & Reyting</div>
+                <div class="module-hub-sub">O‘quvchilar ro‘yxati, ballar va Excel hisobot</div>
+              </button>
+              <button type="button" class="module-hub-tile" onclick="activateTeacherSection('tAttendanceSec')">
+                <div class="module-hub-top"><span class="module-hub-ico">📋</span><span class="module-hub-tag">Achot</span></div>
+                <div class="module-hub-title">Davomat Jurnali</div>
+                <div class="module-hub-sub">Keldi / Yo‘q / Sababli va davomat tarixi</div>
+              </button>
+              <button type="button" class="module-hub-tile" onclick="activateTeacherSection('tAssignmentsSec')">
+                <div class="module-hub-top"><span class="module-hub-ico">📝</span><span class="module-hub-tag">Achot</span></div>
+                <div class="module-hub-title">Vazifalar & Baho</div>
+                <div class="module-hub-sub">Topshiriqlar va yuborilgan javoblar nazorati</div>
+              </button>
+              <button type="button" class="module-hub-tile" onclick="activateTeacherSection('tScheduleSec')">
+                <div class="module-hub-top"><span class="module-hub-ico">🗓️</span><span class="module-hub-tag">Achot</span></div>
+                <div class="module-hub-title">Dars Jadvali</div>
+                <div class="module-hub-sub">Shaxsiy va umumiy dars soatlari</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- YILLIK STATISTIKA KARTASI -->
+          <div id="tYearlyStatsContainer"></div>
+
+          <!-- KUNLIK CHALLENGE & STREAK ARENA -->
+          <div id="tChallengeArenaContainer"></div>
 
           <div id="teacherOnlyKpiWrapper">
             <div class="m-card kpi-tasks-card">
@@ -1249,11 +1658,17 @@
 
           <div class="grid-2">
             <div class="m-card">
-              <h2>🏫 Guruhlar kesimida o‘rtacha ball</h2>
+              <div class="m-card-head">
+                <h2>🏫 Guruhlar kesimida o‘rtacha ball</h2>
+                <button type="button" class="enter-badge" onclick="activateTeacherSection('tStudentsSec')">Achot ›</button>
+              </div>
               <div id="tHomeGroupsList"></div>
             </div>
             <div class="m-card">
-              <h2>📥 Yuborilgan vazifalar holati</h2>
+              <div class="m-card-head">
+                <h2>📥 Yuborilgan vazifalar holati</h2>
+                <button type="button" class="enter-badge" onclick="activateTeacherSection('tAssignmentsSec')">Achot ›</button>
+              </div>
               <div id="tHomeRecentSubsList"></div>
             </div>
           </div>
@@ -1322,7 +1737,7 @@
         <section id="tStudentsSec" class="t-section">
           <div class="m-card">
             <div class="m-card-head">
-              <h2>👥 Guruhlar va o‘quvchilar</h2>
+              <h2>👥 Guruhlar va o‘quvchilar (Achot)</h2>
               <button type="button" class="btn-primary" id="tStudentsQuickAddBtn" style="display:none; min-height:34px; padding:6px 11px; font-size:11.5px;" onclick="activateTeacherSection('tAddStudentSec')">+ Qo‘shish</button>
             </div>
             <div class="filter-bar">
@@ -1373,7 +1788,7 @@
 
           <div class="m-card">
             <div class="m-card-head">
-              <h2>📋 Davomat tarixi</h2>
+              <h2>📋 Davomat achoti (Tarix)</h2>
               <button type="button" class="btn-excel" style="width:auto; padding:7px 11px;" id="tExportAttBtn">Excel (.xls)</button>
             </div>
             <div id="tAttendanceHistoryList"></div>
@@ -1413,12 +1828,12 @@
           </div>
 
           <div class="m-card">
-            <h2>🥇 O‘quvchilar reytingi</h2>
+            <h2>🥇 O‘quvchilar reytingi (Achot)</h2>
             <div id="tSkillsRankingList"></div>
           </div>
 
           <div class="m-card">
-            <h2>🕒 Oxirgi baholash yozuvlari</h2>
+            <h2>🕒 Oxirgi baholash yozuvlari (Achot)</h2>
             <div id="tSkillEvaluationsList"></div>
           </div>
         </section>
@@ -1454,7 +1869,7 @@
           </div>
 
           <div class="m-card">
-            <h2>✅ O‘quvchilar yuborgan javoblar</h2>
+            <h2>✅ O‘quvchilar yuborgan javoblar (Achot)</h2>
             <div id="tSubmissionsList"></div>
           </div>
         </section>
@@ -1496,7 +1911,7 @@
           </div>
 
           <div class="m-card">
-            <h2>📂 Darsliklar ro‘yxati</h2>
+            <h2>📂 Darsliklar achoti</h2>
             <div id="tLessonsList"></div>
           </div>
         </section>
@@ -1504,26 +1919,31 @@
         <!-- T7. DARS JADVALIM -->
         <section id="tScheduleSec" class="t-section">
           <div class="m-card">
-            <h2>🗓️ Mening dars o‘tish jadvalim</h2>
+            <h2>🗓️ Mening dars o‘tish jadvalim (Achot)</h2>
             <div id="tMySchedulesList"></div>
           </div>
           <div class="m-card">
-            <h2>🏫 Umumiy dars jadvali</h2>
+            <h2>🏫 Umumiy dars jadvali (Achot)</h2>
             <div id="tGeneralSchedulesList"></div>
           </div>
         </section>
 
-        <!-- T_CHAT. BITTA CHAT BO'LIMI -->
+        <!-- T_CHAT. SMS CHAT BO'LIMI -->
         <section id="tChatSec" class="t-section">
           <div class="m-card">
             <div class="m-card-head">
-              <h2>💬 Chat</h2>
+              <h2>💬 SMS Chat</h2>
               <button type="button" class="btn-primary" style="min-height:34px; padding:6px 11px; font-size:11.5px;" onclick="syncChatMessages(true)">Yangilash</button>
             </div>
             <div class="m-chat-box">
               <div class="m-chat-msgs" id="sharedChatMessages"></div>
+              <div class="quick-msg-row">
+                <button type="button" class="quick-msg-chip" onclick="fillQuickChat('sharedChatInput', 'Dars 5 daqiqadan so‘ng boshlanadi!')">⏰ Dars boshlanmoqda</button>
+                <button type="button" class="quick-msg-chip" onclick="fillQuickChat('sharedChatInput', 'Uyga vazifalarni tekshiring!')">📝 Vazifa eslatma</button>
+                <button type="button" class="quick-msg-chip" onclick="fillQuickChat('sharedChatInput', 'Bugungi faollik uchun rahmat!')">👏 Rahmat</button>
+              </div>
               <form class="m-chat-form" id="sharedChatForm">
-                <input type="text" id="sharedChatInput" placeholder="Xabar yozing..." autocomplete="off" style="min-height:38px; padding:8px 10px; font-size:13px;" required />
+                <input type="text" id="sharedChatInput" placeholder="SMS xabar yozing..." autocomplete="off" style="min-height:38px; padding:8px 10px; font-size:13px;" required />
                 <button type="submit" class="btn-primary" style="min-height:38px; padding:8px 13px; font-size:12px;">➤</button>
               </form>
             </div>
@@ -1537,10 +1957,10 @@
             <div class="settings-grid">
               <div class="settings-box">
                 <div>
-                  <div class="settings-box-title">🌓 Mavzu (Dark / Light)</div>
+                  <div class="settings-box-title">🌓 Mavzu (Kun / Tun)</div>
                   <div class="settings-box-desc">Tungi yoki kunduzgi rejimni tanlang</div>
                 </div>
-                <button type="button" class="btn-success" id="tThemeToggleBtn">Dark / Light almashtirish</button>
+                <button type="button" class="btn-success" id="tThemeToggleBtn">Kun / Tun almashtirish</button>
               </div>
               <div class="settings-box">
                 <div>
@@ -1577,40 +1997,82 @@
             <div class="kpi b clickable-kpi" id="mKpiCard1" onclick="handleStudentKpiClick('balance')">
               <div class="kpi-top-row">
                 <div class="kpi-lbl" id="mKpi1Lbl">Balansim</div>
-                <span class="kpi-hint">Ichiga ›</span>
+                <span class="kpi-hint">Achot ›</span>
               </div>
               <div class="kpi-val" id="mKpi1">0</div>
             </div>
             <div class="kpi g clickable-kpi" id="mKpiCard2" onclick="handleStudentKpiClick('attendance')">
               <div class="kpi-top-row">
                 <div class="kpi-lbl" id="mKpi2Lbl">Davomat</div>
-                <span class="kpi-hint">Ichiga ›</span>
+                <span class="kpi-hint">Achot ›</span>
               </div>
               <div class="kpi-val" id="mKpi2">0%</div>
             </div>
             <div class="kpi p clickable-kpi" id="mKpiCard3" onclick="handleStudentKpiClick('scores')">
               <div class="kpi-top-row">
                 <div class="kpi-lbl" id="mKpi3Lbl">O‘rtacha ball</div>
-                <span class="kpi-hint">Ichiga ›</span>
+                <span class="kpi-hint">Achot ›</span>
               </div>
               <div class="kpi-val" id="mKpi3">0%</div>
             </div>
             <div class="kpi a clickable-kpi" id="mKpiCard4" onclick="handleStudentKpiClick('ranking')">
               <div class="kpi-top-row">
                 <div class="kpi-lbl" id="mKpi4Lbl">Reyting</div>
-                <span class="kpi-hint">Ichiga ›</span>
+                <span class="kpi-hint">Achot ›</span>
               </div>
               <div class="kpi-val" id="mKpi4">#-</div>
             </div>
           </div>
 
-          <div class="m-card" id="mStudentSkillsCard">
-            <h2>📈 Ko‘nikmalarim</h2>
+          <!-- ALOHIDA BO'LIMLAR & ACHOTLAR -->
+          <div class="m-card">
+            <div class="m-card-head">
+              <h2>⚡ Bo‘limlar va Achotlar</h2>
+              <span class="enter-badge">Har bo‘limda achot</span>
+            </div>
+            <div class="modules-hub-grid">
+              <button type="button" class="module-hub-tile" onclick="openStudentSubModal('scores')">
+                <div class="module-hub-top"><span class="module-hub-ico">📈</span><span class="module-hub-tag">Achot</span></div>
+                <div class="module-hub-title">Ko‘nikmalar Achoti</div>
+                <div class="module-hub-sub">6 ko‘nikma tahlili va o‘rtacha ball</div>
+              </button>
+              <button type="button" class="module-hub-tile" onclick="openStudentSubModal('attendance')">
+                <div class="module-hub-top"><span class="module-hub-ico">📋</span><span class="module-hub-tag">Achot</span></div>
+                <div class="module-hub-title">Davomat Achoti</div>
+                <div class="module-hub-sub">Dars qatnashish foizi va sanalar</div>
+              </button>
+              <button type="button" class="module-hub-tile" onclick="openStudentSubModal('finance')">
+                <div class="module-hub-top"><span class="module-hub-ico">💳</span><span class="module-hub-tag">Achot</span></div>
+                <div class="module-hub-title">To‘lovlar Achoti</div>
+                <div class="module-hub-sub">Balans, oylik to‘lov va tranzaksiyalar</div>
+              </button>
+              <button type="button" class="module-hub-tile" onclick="openStudentSubModal('schedule')">
+                <div class="module-hub-top"><span class="module-hub-ico">📅</span><span class="module-hub-tag">Achot</span></div>
+                <div class="module-hub-title">Dars Jadvali</div>
+                <div class="module-hub-sub">Kunlar, soatlar, xona va ustoz</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- BOSHQARUV SAHIFASIDAGI YILLIK STATISTIKA -->
+          <div id="sYearlyStatsContainer"></div>
+
+          <!-- QIZIQARLI KUNLIK CHALLENGE & STREAK ARENA -->
+          <div id="sChallengeArenaContainer"></div>
+
+          <div class="m-card clickable-box" id="mStudentSkillsCard" onclick="openStudentSubModal('scores')">
+            <div class="m-card-head">
+              <h2>📈 Ko‘nikmalarim</h2>
+              <span class="enter-badge">Batafsil achot ›</span>
+            </div>
             <div class="skills-mini-grid" id="mStudentSkillsGrid"></div>
           </div>
 
-          <div class="m-card">
-            <h2>🏆 Top o‘quvchilar</h2>
+          <div class="m-card clickable-box" onclick="openStudentSubModal('ranking')">
+            <div class="m-card-head">
+              <h2>🏆 Top o‘quvchilar</h2>
+              <span class="enter-badge">Reyting achot ›</span>
+            </div>
             <div id="mTopList"></div>
           </div>
 
@@ -1623,7 +2085,10 @@
         <!-- 2. DARSLIKLAR -->
         <section id="mTabStudents" class="m-section">
           <div class="m-card">
-            <h2>📚 Darsliklar va o‘quv materiallari</h2>
+            <div class="m-card-head">
+              <h2>📚 Darsliklar va Achot</h2>
+              <span class="enter-badge" id="sLessonsCountBadge">0 ta</span>
+            </div>
             <div id="mStudentLessonsList"></div>
           </div>
         </section>
@@ -1635,35 +2100,40 @@
             <div id="mStudentAssignmentsList"></div>
           </div>
           <div class="m-card">
-            <h2>✅ Yuborgan javoblarim</h2>
+            <h2>✅ Yuborgan javoblarim (Achot)</h2>
             <div id="mStudentSubmissionsList"></div>
           </div>
         </section>
 
-        <!-- 4. BITTA AKURATNIY CHAT BO'LIMI -->
+        <!-- 4. SMS CHAT BO'LIMI -->
         <section id="mTabChat" class="m-section">
           <div class="m-card">
             <div class="m-card-head">
-              <h2>💬 Chat</h2>
+              <h2>💬 SMS Chat</h2>
               <button type="button" class="btn-primary" style="min-height:34px; padding:6px 11px; font-size:11.5px;" onclick="syncChatMessages(true)">Yangilash</button>
             </div>
             <div class="m-chat-box">
               <div class="m-chat-msgs" id="studentChatMessages"></div>
+              <div class="quick-msg-row">
+                <button type="button" class="quick-msg-chip" onclick="fillQuickChat('studentChatInput', 'Assalomu alaykum, ustoz!')">👋 Salom, ustoz</button>
+                <button type="button" class="quick-msg-chip" onclick="fillQuickChat('studentChatInput', 'Vazifani yubordim, tekshirib bering!')">✅ Vazifa yuborildi</button>
+                <button type="button" class="quick-msg-chip" onclick="fillQuickChat('studentChatInput', 'Savolim bor edi.')">❓ Savol bor</button>
+              </div>
               <form class="m-chat-form" id="studentChatForm">
-                <input type="text" id="studentChatInput" placeholder="Xabar yozing..." autocomplete="off" style="min-height:38px; padding:8px 10px; font-size:13px;" required />
+                <input type="text" id="studentChatInput" placeholder="SMS xabar yozing..." autocomplete="off" style="min-height:38px; padding:8px 10px; font-size:13px;" required />
                 <button type="submit" class="btn-primary" style="min-height:38px; padding:8px 13px; font-size:12px;">➤</button>
               </form>
             </div>
           </div>
         </section>
 
-        <!-- 5. OTA-ONA NAZORATI • OYMA-OY ARXIV + TEZKOR KARTOCHKALAR -->
+        <!-- 5. OYMA-OY ARXIV + TEZKOR ACHOT KARTOCHKALAR -->
         <section id="mTabReports" class="m-section">
           <div class="m-card">
             <div class="parent-banner">
-              <div class="parent-banner-title">👨‍👩‍👧 Ota-ona nazorati • Oyma-oy arxiv</div>
+              <div class="parent-banner-title">🗂️ Oyma-oy arxiv va hisobot</div>
               <div class="parent-banner-sub">
-                Yopilgan oy (zakrit mesyats) hisoboti bo‘yicha o‘quvchining davomati, o‘qishi (darsliklari) va uy vazifalari oyma-oy saqlanib boriladi.
+                Yopilgan oy (zakrit mesyats) hisoboti bo‘yicha davomat, o‘qish (darsliklar) va uy vazifalari oyma-oy saqlanib boriladi.
               </div>
             </div>
 
@@ -1678,7 +2148,7 @@
 
           <div class="m-card clickable-box" onclick="openStudentSubModal('schedule')">
             <div class="m-card-head">
-              <h2>📅 Dars jadvali</h2>
+              <h2>📅 Dars jadvali (Achot)</h2>
               <span class="enter-badge">Ichiga kirish ›</span>
             </div>
             <div id="mStudentScheduleList"></div>
@@ -1686,7 +2156,7 @@
 
           <div class="m-card clickable-box" onclick="openStudentSubModal('attendance')">
             <div class="m-card-head">
-              <h2>📋 Davomat tarixim</h2>
+              <h2>📋 Davomat tarixim (Achot)</h2>
               <span class="enter-badge">Ichiga kirish ›</span>
             </div>
             <div id="mStudentAttendanceList"></div>
@@ -1694,7 +2164,7 @@
 
           <div class="m-card clickable-box" onclick="openStudentSubModal('finance')">
             <div class="m-card-head">
-              <h2>💳 To‘lovlar tarixim</h2>
+              <h2>💳 To‘lovlar tarixim (Achot)</h2>
               <span class="enter-badge">Ichiga kirish ›</span>
             </div>
             <div id="mStudentTxList"></div>
@@ -1703,11 +2173,11 @@
       </div>
     </main>
 
-    <!-- ICHKI BO'LIM OYNASI (O'QUVCHI UCHUN) -->
+    <!-- ICHKI BO'LIM OYNASI (O'QUVCHI UCHUN ACHOT) -->
     <div id="mSubModal" class="sub-modal-backdrop" onclick="if(event.target===this) closeStudentSubModal()">
       <div class="sub-modal-card">
         <div class="sub-modal-top">
-          <div class="sub-modal-title" id="mSubModalTitle">Bo‘lim</div>
+          <div class="sub-modal-title" id="mSubModalTitle">Bo‘lim Achoti</div>
           <button type="button" class="close-modal-btn" onclick="closeStudentSubModal()">✕ Yopish</button>
         </div>
         <div id="mSubModalBody"></div>
@@ -1730,10 +2200,10 @@
       </button>
       <button type="button" class="b-nav-btn" data-mtab="mTabChat" id="mNav4">
         <span class="ico">💬</span>
-        <span id="mNav4Lbl">Chat</span>
+        <span id="mNav4Lbl">SMS Chat</span>
       </button>
       <button type="button" class="b-nav-btn" data-mtab="mTabReports" id="mNav5">
-        <span class="ico">👨‍👩‍👧</span>
+        <span class="ico">🗂️</span>
         <span id="mNav5Lbl">Arxiv</span>
       </button>
     </nav>
@@ -1748,8 +2218,134 @@
     let isChatSyncing = false;
     let autoTimer = null;
 
+    const I18N = {
+      uz: {
+        loginSub: 'Mobil ilovaga kirish (Admin / O‘qituvchi / O‘quvchi)',
+        loginUser: 'Login',
+        loginPass: 'Parol',
+        loginBtn: 'Kirish',
+        logout: 'Chiqish',
+        yearlyBadge: 'Yillik yakun yulduzi',
+        yearlyTitle: 'Yillik statistika',
+        yearlyTag: 'Yillik',
+        topYearLbl: 'YILNING TOP-1 O‘QUVCHISI',
+        challengeTitle: '⚡ Kunlik Challenge & Streak Arena',
+        challengeSub: 'Har kuni ingliz tili sprintini bajaring — Streak va XP yig‘ing!',
+        streakLbl: 'Streak',
+        xpLbl: 'XP Ball',
+        nextSprintBtn: 'Yangi savol ›',
+        navHome: 'Asosiy',
+        navLessons: 'Darsliklar',
+        navTasks: 'Vazifalar',
+        navChat: 'SMS Chat',
+        navArchive: 'Arxiv'
+      },
+      ru: {
+        loginSub: 'Вход в мобильное приложение (Админ / Учитель / Ученик)',
+        loginUser: 'Логин',
+        loginPass: 'Пароль',
+        loginBtn: 'Войти',
+        logout: 'Выйти',
+        yearlyBadge: 'Звезда итогов года',
+        yearlyTitle: 'Годовая статистика',
+        yearlyTag: 'Годовой',
+        topYearLbl: 'ТОП-1 УЧЕНИК ГОДА',
+        challengeTitle: '⚡ Ежедневный челлендж и серия',
+        challengeSub: 'Проходите языковой спринт каждый день — копите серию и XP!',
+        streakLbl: 'Серия',
+        xpLbl: 'XP Очки',
+        nextSprintBtn: 'Следующий вопрос ›',
+        navHome: 'Главная',
+        navLessons: 'Уроки',
+        navTasks: 'Задания',
+        navChat: 'SMS Чат',
+        navArchive: 'Архив'
+      },
+      en: {
+        loginSub: 'Sign in to mobile app (Admin / Teacher / Student)',
+        loginUser: 'Username',
+        loginPass: 'Password',
+        loginBtn: 'Sign In',
+        logout: 'Logout',
+        yearlyBadge: 'Year-End Star',
+        yearlyTitle: 'Yearly Statistics',
+        yearlyTag: 'Yearly',
+        topYearLbl: 'TOP-1 STUDENT OF THE YEAR',
+        challengeTitle: '⚡ Daily Challenge & Streak Arena',
+        challengeSub: 'Complete a quick English sprint every day to grow your streak & XP!',
+        streakLbl: 'Streak',
+        xpLbl: 'XP Points',
+        nextSprintBtn: 'Next Question ›',
+        navHome: 'Home',
+        navLessons: 'Lessons',
+        navTasks: 'Homework',
+        navChat: 'SMS Chat',
+        navArchive: 'Archive'
+      }
+    };
+
+    let currentLang = localStorage.getItem('mobileLang') || 'uz';
+    if (!I18N[currentLang]) currentLang = 'uz';
+
+    function tr(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.uz[key] || key;
+    }
+
     if (localStorage.getItem('mobileTheme') === 'light') {
       document.body.classList.add('light-mode');
+    }
+
+    function applyThemeAndLangUI() {
+      const isLight = document.body.classList.contains('light-mode');
+      const hdrThemeBtn = document.getElementById('mThemeHeaderBtn');
+      const loginThemeBtn = document.getElementById('loginThemeBtn');
+      if (hdrThemeBtn) hdrThemeBtn.textContent = isLight ? '🌙' : '☀️';
+      if (loginThemeBtn) loginThemeBtn.textContent = isLight ? '🌙 Tun' : '☀️ Kun';
+
+      const lSub = document.getElementById('loginSubtitleText');
+      const lUser = document.getElementById('loginUserLbl');
+      const lPass = document.getElementById('loginPassLbl');
+      const lBtn = document.getElementById('loginSubmitBtn');
+      const mLogout = document.getElementById('mLogoutBtn');
+      if (lSub) lSub.textContent = tr('loginSub');
+      if (lUser) lUser.textContent = tr('loginUser');
+      if (lPass) lPass.textContent = tr('loginPass');
+      if (lBtn) lBtn.textContent = tr('loginBtn');
+      if (mLogout) mLogout.textContent = tr('logout');
+
+      const loginLangSel = document.getElementById('loginLangSelect');
+      const mLangSel = document.getElementById('mLangSelect');
+      if (loginLangSel) loginLangSel.value = currentLang;
+      if (mLangSel) mLangSel.value = currentLang;
+
+      if (currentRole === 'student') {
+        const n1 = document.getElementById('mNav1Lbl');
+        const n2 = document.getElementById('mNav2Lbl');
+        const n3 = document.getElementById('mNav3Lbl');
+        const n4 = document.getElementById('mNav4Lbl');
+        const n5 = document.getElementById('mNav5Lbl');
+        if (n1) n1.textContent = tr('navHome');
+        if (n2) n2.textContent = tr('navLessons');
+        if (n3) n3.textContent = tr('navTasks');
+        if (n4) n4.textContent = tr('navChat');
+        if (n5) n5.textContent = tr('navArchive');
+      }
+
+      renderYearlyStatsCards();
+      renderChallengeArenaCards();
+    }
+
+    function setLanguage(lang) {
+      currentLang = I18N[lang] ? lang : 'uz';
+      localStorage.setItem('mobileLang', currentLang);
+      document.documentElement.lang = currentLang;
+      applyThemeAndLangUI();
+    }
+
+    function toggleThemeMode() {
+      document.body.classList.toggle('light-mode');
+      localStorage.setItem('mobileTheme', document.body.classList.contains('light-mode') ? 'light' : 'dark');
+      applyThemeAndLangUI();
     }
 
     const AUTO_MODES = [5000, 10000, 20000, 0];
@@ -1793,6 +2389,195 @@
       if (!tr) return '/logo.jpg';
       if (tr.startsWith('data:image') || tr.startsWith('http') || tr.startsWith('/')) return tr;
       return `data:image/jpeg;base64,${tr}`;
+    }
+
+    // ==================== YILLIK STATISTIKA (OLTIN RAMKALI KARTA) ====================
+    let yearlyLeadersCache = [];
+
+    function buildYearlyStatsHtml(leaders) {
+      const list = Array.isArray(leaders) && leaders.length ? leaders.slice(0, 5) : [];
+      const top = list[0] || {
+        full_name: localStorage.getItem('full_name') || 'Empower Leader',
+        yearly_avg: 0,
+        best_score: 0,
+        photo_url: '/logo.jpg'
+      };
+      const topPct = Math.max(0, Math.min(100, Number(top.yearly_avg ?? top.avg_score ?? 0)));
+
+      const barsHtml = list.length
+        ? list.map((item, idx) => {
+            const pct = Math.max(0, Math.min(100, Number(item.yearly_avg ?? item.avg_score ?? 0)));
+            const hPx = Math.max(6, Math.round((pct / 100) * 86));
+            return `
+              <div class="yearly-bar-col ${idx === 0 ? 'leader' : ''}">
+                <div class="yearly-bar-val">${pct}%</div>
+                <div class="yearly-bar-fill" style="height:${hPx}px;"></div>
+              </div>
+            `;
+          }).join('')
+        : `<div style="grid-column:1/-1; text-align:center; font-size:11.5px; color:#94a3b8; align-self:center;">Yillik yakun ma’lumotlari yuklanmoqda...</div>`;
+
+      const namesHtml = list.length
+        ? list.map(item => `<div class="yearly-x-name">${esc(item.full_name || '-')}</div>`).join('')
+        : '';
+
+      return `
+        <div class="yearly-stat-card">
+          <div class="yearly-pill-badge">🏆 ${esc(tr('yearlyBadge'))}</div>
+          <div class="yearly-head-row">
+            <div class="yearly-head-title">${esc(tr('yearlyTitle'))}</div>
+            <span class="yearly-tag-right">${esc(tr('yearlyTag'))}</span>
+          </div>
+          <div class="top-year-banner">
+            <div class="top-year-left">
+              <img src="${esc(getPhotoSrc(top))}" alt="" class="top-year-avatar" onerror="this.src='/logo.jpg'" />
+              <div style="min-width:0;">
+                <div class="top-year-sub">🔥 ${esc(tr('topYearLbl'))}</div>
+                <div class="top-year-name">🔥 ${esc(top.full_name || '-')}</div>
+              </div>
+            </div>
+            <div class="top-year-pct">${topPct}%</div>
+          </div>
+          <div class="yearly-chart-box">
+            <div class="yearly-grid-line"><span class="yearly-y-lbl">100</span></div>
+            <div class="yearly-grid-line"><span class="yearly-y-lbl">80</span></div>
+            <div class="yearly-grid-line"><span class="yearly-y-lbl">60</span></div>
+            <div class="yearly-grid-line"><span class="yearly-y-lbl">40</span></div>
+            <div class="yearly-grid-line"><span class="yearly-y-lbl">20</span></div>
+            <div class="yearly-grid-line"><span class="yearly-y-lbl">0</span></div>
+            <div class="yearly-bars-row">${barsHtml}</div>
+          </div>
+          <div class="yearly-names-row">${namesHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderYearlyStatsCards() {
+      const html = buildYearlyStatsHtml(yearlyLeadersCache);
+      const sBox = document.getElementById('sYearlyStatsContainer');
+      const tBox = document.getElementById('tYearlyStatsContainer');
+      if (sBox) sBox.innerHTML = html;
+      if (tBox) tBox.innerHTML = html;
+    }
+
+    // ==================== KUNLIK CHALLENGE & STREAK ARENA ====================
+    const SPRINT_QUESTIONS = [
+      {
+        q: 'She ____ to the academy every morning.',
+        opts: ['go', 'goes', 'going', 'gone'],
+        ans: 1,
+        tip: 'Present Simple — uchinchi shaxs birlik (She) uchun "-es" qo‘shiladi: goes.'
+      },
+      {
+        q: 'Synonym of "achieve" is:',
+        opts: ['accomplish', 'forget', 'delay', 'borrow'],
+        ans: 0,
+        tip: '"Accomplish" va "achieve" — maqsadga erishish ma’nosini bildiradi.'
+      },
+      {
+        q: 'If I ____ more time, I would read more books.',
+        opts: ['have', 'had', 'will have', 'am having'],
+        ans: 1,
+        tip: 'Second Conditional: If + Past Simple, would + verb.'
+      },
+      {
+        q: 'Choose the correct idiom: "Piece of cake" means:',
+        opts: ['A sweet dessert', 'Very easy task', 'A difficult exam', 'A birthday party'],
+        ans: 1,
+        tip: '"A piece of cake" — juda oson ish degan ma’noni anglatadi.'
+      }
+    ];
+
+    const CHALLENGE_KEY = 'empower_challenge_arena_v1';
+    let challengeState = (() => {
+      try {
+        const d = JSON.parse(localStorage.getItem(CHALLENGE_KEY) || '{}');
+        return {
+          xp: Number(d.xp) || 120,
+          streak: Number(d.streak) || 3,
+          qIdx: Number(d.qIdx) || 0,
+          answeredIdx: null,
+          lastWasCorrect: null
+        };
+      } catch (_) {
+        return { xp: 120, streak: 3, qIdx: 0, answeredIdx: null, lastWasCorrect: null };
+      }
+    })();
+
+    function saveChallengeState() {
+      try {
+        localStorage.setItem(CHALLENGE_KEY, JSON.stringify({
+          xp: challengeState.xp,
+          streak: challengeState.streak,
+          qIdx: challengeState.qIdx
+        }));
+      } catch (_) {}
+    }
+
+    function answerSprintOption(optIdx) {
+      const item = SPRINT_QUESTIONS[challengeState.qIdx % SPRINT_QUESTIONS.length];
+      if (challengeState.answeredIdx !== null) return;
+      challengeState.answeredIdx = optIdx;
+      if (optIdx === item.ans) {
+        challengeState.lastWasCorrect = true;
+        challengeState.xp += 25;
+        challengeState.streak += 1;
+        saveChallengeState();
+        showToast('To‘g‘ri! +25 XP va Streak oshdi 🔥');
+      } else {
+        challengeState.lastWasCorrect = false;
+        challengeState.xp += 5;
+        saveChallengeState();
+        showToast('Yana bir bor urinib ko‘ring! +5 XP');
+      }
+      renderChallengeArenaCards();
+    }
+
+    function nextSprintQuestion() {
+      challengeState.qIdx = (challengeState.qIdx + 1) % SPRINT_QUESTIONS.length;
+      challengeState.answeredIdx = null;
+      challengeState.lastWasCorrect = null;
+      saveChallengeState();
+      renderChallengeArenaCards();
+    }
+
+    function buildChallengeArenaHtml() {
+      const item = SPRINT_QUESTIONS[challengeState.qIdx % SPRINT_QUESTIONS.length];
+      const isAnswered = challengeState.answeredIdx !== null;
+
+      const optsHtml = item.opts.map((opt, idx) => {
+        let cls = 'sprint-option-btn';
+        if (isAnswered) {
+          if (idx === item.ans) cls += ' correct';
+          else if (idx === challengeState.answeredIdx) cls += ' wrong';
+        }
+        return `<button type="button" class="${cls}" onclick="answerSprintOption(${idx})">${String.fromCharCode(65 + idx)}. ${esc(opt)}</button>`;
+      }).join('');
+
+      return `
+        <div class="m-card challenge-hero">
+          <div class="challenge-top-badges">
+            <span class="streak-chip">🔥 ${esc(tr('streakLbl'))}: ${challengeState.streak}d</span>
+            <span class="xp-chip">⚡ ${esc(tr('xpLbl'))}: ${challengeState.xp} XP</span>
+          </div>
+          <h2>${esc(tr('challengeTitle'))}</h2>
+          <div class="item-sub" style="margin-bottom:10px;">${esc(tr('challengeSub'))}</div>
+          <div class="block-item" style="margin-bottom:10px;">
+            <div class="item-title" style="margin-bottom:8px;">${esc(item.q)}</div>
+            ${optsHtml}
+            ${isAnswered ? `<div class="item-sub" style="margin-top:8px; color:var(--heading);">💡 ${esc(item.tip)}</div>` : ''}
+          </div>
+          <button type="button" class="btn-primary" style="width:100%;" onclick="nextSprintQuestion()">${esc(tr('nextSprintBtn'))}</button>
+        </div>
+      `;
+    }
+
+    function renderChallengeArenaCards() {
+      const html = buildChallengeArenaHtml();
+      const sBox = document.getElementById('sChallengeArenaContainer');
+      const tBox = document.getElementById('tChallengeArenaContainer');
+      if (sBox) sBox.innerHTML = html;
+      if (tBox) tBox.innerHTML = html;
     }
 
     const mPhotoBtn = document.getElementById('mStudentPhotoUploadBtn');
@@ -1844,7 +2629,7 @@
       return data;
     }
 
-    // ==================== BITTA CHAT BO'LIMI (/api/chat/messages) ====================
+    // ==================== SMS CHAT BO'LIMI (/api/chat/messages) ====================
     const SHARED_CHAT_KEY = 'empower_shared_chat_v1';
     let mChatMessages = (() => {
       try {
@@ -1897,6 +2682,13 @@
       return String(tsStr).slice(-5);
     }
 
+    function fillQuickChat(inputId, text) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      inp.value = text;
+      inp.focus();
+    }
+
     function renderMobileChats() {
       const myName = String(localStorage.getItem('full_name') || '').trim().toLowerCase();
       const html = mChatMessages.length
@@ -1911,7 +2703,7 @@
               </div>
             `;
           }).join('')
-        : '<div style="margin:auto; text-align:center; color:var(--muted); font-size:12px; font-weight:700;">Hali xabar yo‘q. Birinchi bo‘lib yozing!</div>';
+        : '<div style="margin:auto; text-align:center; color:var(--muted); font-size:12px; font-weight:700;">Hali SMS xabar yo‘q. Birinchi bo‘lib yozing!</div>';
 
       const ids = ['sharedChatMessages', 'studentChatMessages'];
       for (const id of ids) {
@@ -2156,7 +2948,7 @@
                 <span class="pill ${pillClass}">${esc(gradeText)}</span>
               </div>
               <div class="item-sub">Muddat: ${esc(a.due_date || '-')} ${a.description ? '• ' + esc(a.description) : ''}</div>
-              ${sub ? `<div class="item-sub" style="color:#cbd5e1; margin-top:4px;">Javob: ${esc(sub.answer_text || sub.answer_url || 'Yuborilgan')} ${sub.teacher_feedback ? '• Ustoz izohi: ' + esc(sub.teacher_feedback) : ''}</div>` : ''}
+              ${sub ? `<div class="item-sub" style="color:var(--heading); margin-top:4px;">Javob: ${esc(sub.answer_text || sub.answer_url || 'Yuborilgan')} ${sub.teacher_feedback ? '• Ustoz izohi: ' + esc(sub.teacher_feedback) : ''}</div>` : ''}
             </div>
           `;
         }).join('');
@@ -2181,7 +2973,7 @@
           <div class="archive-stat-box"><div class="archive-stat-lbl">O‘rtacha ball</div><div class="archive-stat-val">${esc(record.avg_score)}%</div></div>
           <div class="archive-stat-box"><div class="archive-stat-lbl">Vazifalar</div><div class="archive-stat-val">${assignList.length || subList.length}</div></div>
         </div>
-        <div class="archive-sub-title">📋 Davomat tarixi (${esc(record.month_key)})</div>
+        <div class="archive-sub-title">📋 Davomat achoti (${esc(record.month_key)})</div>
         ${attHtml}
         <div class="archive-sub-title">📚 O‘qish / Darsliklar (${esc(record.month_key)})</div>
         ${lessonsHtml}
@@ -2295,14 +3087,14 @@
     function openStudentSubModal(type) {
       activeStudentModalType = type;
       const titles = {
-        balance: '💳 Balansim va to‘lovlar',
-        scores: '📈 O‘rtacha ball va ko‘nikmalar',
-        ranking: '🏆 Reyting jadvali',
-        schedule: '📅 Dars jadvali',
-        attendance: '📋 Davomat tarixim',
-        finance: '💳 To‘lovlar tarixim'
+        balance: '💳 Balansim va to‘lovlar achoti',
+        scores: '📈 O‘rtacha ball va ko‘nikmalar achoti',
+        ranking: '🏆 Reyting jadvali achoti',
+        schedule: '📅 Dars jadvali achoti',
+        attendance: '📋 Davomat tarixim achoti',
+        finance: '💳 To‘lovlar tarixim achoti'
       };
-      document.getElementById('mSubModalTitle').textContent = titles[type] || 'Ma’lumotlar';
+      document.getElementById('mSubModalTitle').textContent = titles[type] || 'Bo‘lim Achoti';
       document.getElementById('mSubModalBody').innerHTML = buildStudentSubHtml(type, lastStudentDash);
       document.getElementById('mSubModal').classList.add('open');
     }
@@ -2330,6 +3122,9 @@
 
     function renderStudentLessons(list) {
       lessonsCache = Array.isArray(list) ? list : [];
+      const badge = document.getElementById('sLessonsCountBadge');
+      if (badge) badge.textContent = `${lessonsCache.length} ta darslik`;
+
       document.getElementById('mStudentLessonsList').innerHTML = lessonsCache.map((l, idx) => {
         const lid = Number(l.id ?? idx);
         const fileUrl = toAbsoluteUrl(l.file_url || l.file_path || '');
@@ -2950,23 +3745,23 @@
 
         nav1.dataset.mtab = 'mTabHome';
         nav1.querySelector('.ico').textContent = '🏠';
-        document.getElementById('mNav1Lbl').textContent = 'Asosiy';
+        document.getElementById('mNav1Lbl').textContent = tr('navHome');
 
         nav2.dataset.mtab = 'mTabStudents';
         nav2.querySelector('.ico').textContent = '📚';
-        document.getElementById('mNav2Lbl').textContent = 'Darsliklar';
+        document.getElementById('mNav2Lbl').textContent = tr('navLessons');
 
         nav3.dataset.mtab = 'mTabFinance';
         nav3.querySelector('.ico').textContent = '📝';
-        document.getElementById('mNav3Lbl').textContent = 'Vazifalar';
+        document.getElementById('mNav3Lbl').textContent = tr('navTasks');
 
         nav4.dataset.mtab = 'mTabChat';
         nav4.querySelector('.ico').textContent = '💬';
-        document.getElementById('mNav4Lbl').textContent = 'Chat';
+        document.getElementById('mNav4Lbl').textContent = tr('navChat');
 
         nav5.dataset.mtab = 'mTabReports';
-        nav5.querySelector('.ico').textContent = '👨‍👩‍👧';
-        document.getElementById('mNav5Lbl').textContent = 'Arxiv';
+        nav5.querySelector('.ico').textContent = '🗂️';
+        document.getElementById('mNav5Lbl').textContent = tr('navArchive');
 
         renderParentArchiveSection(selectedParentMonth);
       } else if (isAdmin) {
@@ -2975,7 +3770,7 @@
 
         nav1.dataset.tdock = 'tHomeSec';
         nav1.querySelector('.ico').textContent = '🏠';
-        document.getElementById('mNav1Lbl').textContent = 'Asosiy';
+        document.getElementById('mNav1Lbl').textContent = tr('navHome');
 
         nav2.dataset.tdock = 'tAddStudentSec';
         nav2.querySelector('.ico').textContent = '➕';
@@ -2987,14 +3782,14 @@
 
         nav4.dataset.tdock = 'tChatSec';
         nav4.querySelector('.ico').textContent = '💬';
-        document.getElementById('mNav4Lbl').textContent = 'Chat';
+        document.getElementById('mNav4Lbl').textContent = tr('navChat');
       } else {
         nav.style.gridTemplateColumns = 'repeat(4, 1fr)';
         nav5.style.display = 'none';
 
         nav1.dataset.tdock = 'tHomeSec';
         nav1.querySelector('.ico').textContent = '🏠';
-        document.getElementById('mNav1Lbl').textContent = 'Asosiy';
+        document.getElementById('mNav1Lbl').textContent = tr('navHome');
 
         nav2.dataset.tdock = 'tStudentsSec';
         nav2.querySelector('.ico').textContent = '👥';
@@ -3006,9 +3801,11 @@
 
         nav4.dataset.tdock = 'tChatSec';
         nav4.querySelector('.ico').textContent = '💬';
-        document.getElementById('mNav4Lbl').textContent = 'Chat';
+        document.getElementById('mNav4Lbl').textContent = tr('navChat');
       }
       renderMobileChats();
+      renderYearlyStatsCards();
+      renderChallengeArenaCards();
     }
 
     function showLogin() {
@@ -3046,8 +3843,22 @@
             try {
               const cRes = await api('/api/admin/monthly-closings');
               closedMonths = Array.isArray(cRes.closings) ? cRes.closings : [];
+              if (Array.isArray(cRes.yearly_leaders) && cRes.yearly_leaders.length) {
+                yearlyLeadersCache = cRes.yearly_leaders;
+              }
             } catch (_) {}
           }
+
+          if (Array.isArray(dash.yearlyTopList) && dash.yearlyTopList.length) {
+            yearlyLeadersCache = dash.yearlyTopList;
+          } else if (!yearlyLeadersCache.length && Array.isArray(dash.rankingList) && dash.rankingList.length) {
+            yearlyLeadersCache = dash.rankingList.slice(0, 5).map(r => ({
+              full_name: r.full_name,
+              yearly_avg: r.avg_score || 0,
+              photo_url: r.photo_url || '/logo.jpg'
+            }));
+          }
+          renderYearlyStatsCards();
 
           lastStudentDash = dash;
           const st = dash.student || {};
@@ -3161,6 +3972,18 @@
           tTeacherSchedulesCache = Array.isArray(data.teacherSchedules) ? data.teacherSchedules : [];
           tGeneralSchedulesCache = Array.isArray(data.schedules) ? data.schedules : [];
 
+          if (tStudentsCache.length) {
+            yearlyLeadersCache = [...tStudentsCache]
+              .sort((a, b) => (Number(b.avg_score) || 0) - (Number(a.avg_score) || 0))
+              .slice(0, 5)
+              .map(s => ({
+                full_name: s.full_name,
+                yearly_avg: s.avg_score || 0,
+                photo_url: s.photo_url || '/logo.jpg'
+              }));
+            renderYearlyStatsCards();
+          }
+
           const centerAvg = tStudentsCache.length
             ? Math.round(tStudentsCache.reduce((acc, s) => acc + (Number(s.avg_score) || 0), 0) / tStudentsCache.length)
             : 0;
@@ -3223,10 +4046,10 @@
       if (btn) {
         if (ms > 0) {
           btn.classList.remove('off');
-          btn.textContent = `🟢 Avto: ${Math.round(ms / 1000)}s`;
+          btn.textContent = `🟢 ${Math.round(ms / 1000)}s`;
         } else {
           btn.classList.add('off');
-          btn.textContent = '⏸ Avto: Off';
+          btn.textContent = '⏸ Off';
         }
       }
       if (statusText) {
@@ -3252,6 +4075,11 @@
         }
       }, pollMs);
     }
+
+    document.getElementById('loginLangSelect')?.addEventListener('change', (e) => setLanguage(e.target.value));
+    document.getElementById('mLangSelect')?.addEventListener('change', (e) => setLanguage(e.target.value));
+    document.getElementById('loginThemeBtn')?.addEventListener('click', toggleThemeMode);
+    document.getElementById('mThemeHeaderBtn')?.addEventListener('click', toggleThemeMode);
 
     document.getElementById('mLoginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -3306,7 +4134,7 @@
     document.getElementById('mRefreshBtn').addEventListener('click', () => {
       syncChatMessages(true);
       loadUnifiedMobileData(false);
-      showToast('Baza va chat yangilandi');
+      showToast('Baza va SMS chat yangilandi');
     });
 
     document.querySelectorAll('#mobileBottomNav .b-nav-btn').forEach(btn => {
@@ -3542,15 +4370,14 @@
       }
     });
 
-    document.getElementById('tThemeToggleBtn')?.addEventListener('click', () => {
-      document.body.classList.toggle('light-mode');
-      localStorage.setItem('mobileTheme', document.body.classList.contains('light-mode') ? 'light' : 'dark');
-    });
+    document.getElementById('tThemeToggleBtn')?.addEventListener('click', toggleThemeMode);
 
     // ==================== BOSHLANG'ICH ISHGA TUSHIRISH ====================
     const today = new Date().toISOString().slice(0, 10);
     document.getElementById('tBulkAttDate').value = today;
     document.getElementById('mParentMonthInput').value = selectedParentMonth;
+
+    applyThemeAndLangUI();
 
     if (currentRole === 'teacher') {
       renderTeacherKpiTasks();
