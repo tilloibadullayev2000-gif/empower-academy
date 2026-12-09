@@ -308,6 +308,20 @@ async function migrateSmallUzsAmounts() {
   ).catch(() => {});
 }
 
+async function ensureChatTable() {
+  await dbRun(`
+    CREATE TABLE IF NOT EXISTS general_chat_messages (
+      id SERIAL PRIMARY KEY,
+      sender_id INTEGER,
+      sender_name TEXT NOT NULL,
+      sender_role TEXT NOT NULL DEFAULT 'student',
+      photo_url TEXT,
+      message TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    )
+  `);
+}
+
 async function initDb() {
   await dbRun(`
     CREATE TABLE IF NOT EXISTS users (
@@ -485,6 +499,8 @@ async function initDb() {
       cleared_at TEXT
     )
   `);
+
+  await ensureChatTable();
 
   const adminExists = await dbGet(`SELECT id FROM users WHERE role = 'admin' LIMIT 1`);
   if (!adminExists) {
@@ -2606,6 +2622,92 @@ app.get('/api/student/dashboard', authMiddleware, async (req, res) => {
       yearlyTopList,
       levels: ACADEMY_LEVELS
     });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ==========================================
+// UMUMIY CHAT (ADMIN, USTOZ, O'QUVCHI)
+// ==========================================
+
+app.get('/api/chat/messages', authMiddleware, async (req, res) => {
+  try {
+    await ensureChatTable();
+    const afterId = Math.max(0, Number(req.query.afterId || 0) || 0);
+
+    let rows;
+    if (afterId > 0) {
+      rows = await dbAll(
+        `SELECT id, sender_id, sender_name, sender_role, photo_url, message, created_at
+         FROM general_chat_messages
+         WHERE id > ?
+         ORDER BY id ASC
+         LIMIT 100`,
+        [afterId]
+      );
+    } else {
+      const latest = await dbAll(
+        `SELECT id, sender_id, sender_name, sender_role, photo_url, message, created_at
+         FROM general_chat_messages
+         ORDER BY id DESC
+         LIMIT 50`
+      );
+      rows = Array.isArray(latest) ? latest.reverse() : [];
+    }
+
+    res.json({ messages: rows || [] });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/chat/messages', authMiddleware, async (req, res) => {
+  try {
+    await ensureChatTable();
+    const rawMsg = String(req.body?.message || '').trim();
+    if (!rawMsg) {
+      return res.status(400).json({ error: 'Xabar matni bo‘sh bo‘lmasligi kerak!' });
+    }
+
+    const message = rawMsg.slice(0, 1000);
+    const senderId = req.user?.id || null;
+    const rawRole = String(req.user?.role || 'student').toLowerCase();
+    const senderRole = ['admin', 'teacher', 'student'].includes(rawRole) ? rawRole : 'student';
+
+    let senderName = String(req.user?.full_name || req.user?.username || '').trim();
+    let photoUrl = null;
+
+    if (senderId) {
+      const u = await dbGet(
+        `SELECT full_name, photo_url FROM users WHERE id = ?`,
+        [senderId]
+      );
+      if (u?.full_name) senderName = u.full_name;
+      if (u?.photo_url) photoUrl = u.photo_url;
+    }
+
+    if (!senderName) senderName = 'Foydalanuvchi';
+    senderName = senderName.slice(0, 80);
+
+    const createdAt = nowFormatted();
+    const inserted = await dbRun(
+      `INSERT INTO general_chat_messages (sender_id, sender_name, sender_role, photo_url, message, created_at)
+       VALUES (?, ?, ?, ?, ?, ?) RETURNING *`,
+      [senderId, senderName, senderRole, photoUrl, message, createdAt]
+    );
+
+    const createdRow = inserted.rows && inserted.rows[0] ? inserted.rows[0] : {
+      id: inserted.lastID,
+      sender_id: senderId,
+      sender_name: senderName,
+      sender_role: senderRole,
+      photo_url: photoUrl,
+      message,
+      created_at: createdAt
+    };
+
+    res.status(201).json({ message: createdRow });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
