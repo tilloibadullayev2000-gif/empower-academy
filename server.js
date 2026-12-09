@@ -2631,7 +2631,7 @@ app.get('/api/student/dashboard', authMiddleware, async (req, res) => {
 // UMUMIY CHAT (ADMIN, USTOZ, O'QUVCHI)
 // ==========================================
 
-app.get('/api/chat/messages', authMiddleware, async (req, res) => {
+async function handleGetChatMessages(req, res) {
   try {
     await ensureChatTable();
     const afterId = Math.max(0, Number(req.query.afterId || 0) || 0);
@@ -2660,12 +2660,12 @@ app.get('/api/chat/messages', authMiddleware, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}
 
-app.post('/api/chat/messages', authMiddleware, async (req, res) => {
+async function handlePostChatMessage(req, res) {
   try {
     await ensureChatTable();
-    const rawMsg = String(req.body?.message || '').trim();
+    const rawMsg = String(req.body?.message ?? req.body?.text ?? '').trim();
     if (!rawMsg) {
       return res.status(400).json({ error: 'Xabar matni bo‘sh bo‘lmasligi kerak!' });
     }
@@ -2675,7 +2675,7 @@ app.post('/api/chat/messages', authMiddleware, async (req, res) => {
     const rawRole = String(req.user?.role || 'student').toLowerCase();
     const senderRole = ['admin', 'teacher', 'student'].includes(rawRole) ? rawRole : 'student';
 
-    let senderName = String(req.user?.full_name || req.user?.username || '').trim();
+    let senderName = String(req.body?.sender_name || req.user?.full_name || req.user?.username || '').trim();
     let photoUrl = null;
 
     if (senderId) {
@@ -2711,7 +2711,12 @@ app.post('/api/chat/messages', authMiddleware, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}
+
+app.get('/api/chat/messages', authMiddleware, handleGetChatMessages);
+app.post('/api/chat/messages', authMiddleware, handlePostChatMessage);
+app.get('/api/chat/common', authMiddleware, handleGetChatMessages);
+app.post('/api/chat/common', authMiddleware, handlePostChatMessage);
 
 initDb()
   .then(() => {
