@@ -622,6 +622,7 @@
     .section[data-ny-theme="lessons"] .card { border-top: 4px solid #10b981; }
     .section[data-ny-theme="assignments"] .card { border-top: 4px solid #f97316; }
     .section[data-ny-theme="extra"] .card { border-top: 4px solid #dc2626; }
+    .section[data-ny-theme="chat"] .card { border-top: 4px solid #2563eb; }
     .section[data-ny-theme="analytics"] .card { border-top: 4px solid #8b5cf6; }
     .section[data-ny-theme="close-month"] .card { border-top: 4px solid #e11d48; }
     .section[data-ny-theme="settings"] .card { border-top: 4px solid #0ea5e9; }
@@ -1110,6 +1111,70 @@
     .m-2 { background: #e2e8f0; color: #475569; }
     .m-3 { background: #ffedd5; color: #c2410c; }
 
+    /* UMUMIY CHAT USLUBLARI */
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .chat-messages-feed {
+      max-height: 440px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+    }
+    .chat-msg-item {
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid var(--row-border);
+    }
+    .chat-msg-item.mine {
+      background: rgba(37, 99, 235, 0.14);
+      border-color: rgba(37, 99, 235, 0.35);
+    }
+    .chat-msg-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .chat-role-badge {
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+    .chat-msg-text {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--heading);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .chat-compose-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    .chat-compose-row textarea {
+      flex: 1;
+      min-height: 54px;
+      max-height: 140px;
+      resize: vertical;
+    }
+
     .att-toolbar-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -1240,6 +1305,7 @@
       .container { padding: 12px 16px 28px; }
       .grid-3, .grid-2, .settings-grid { grid-template-columns: 1fr; }
       .grid-6 { grid-template-columns: repeat(2, 1fr); }
+      .chat-compose-row { flex-direction: column; align-items: stretch; }
     }
   </style>
 </head>
@@ -1329,6 +1395,10 @@
         <span class="side-ico">📚</span>
         <span>Kurslar</span>
       </button>
+      <button type="button" class="side-nav-item" data-sync-tab="chatTab">
+        <span class="side-ico">💬</span>
+        <span>Umumiy chat</span>
+      </button>
       <button type="button" class="side-nav-item" data-sync-tab="analyticsTab">
         <span class="side-ico">📊</span>
         <span>Hisobotlar</span>
@@ -1407,6 +1477,7 @@
         <button type="button" class="tab-btn" data-tab="lessonsTab" data-i18n="tabLessons">Darsliklar</button>
         <button type="button" class="tab-btn" data-tab="assignmentsTab" data-i18n="tabAssignments">Vazifalar & Baholash</button>
         <button type="button" class="tab-btn" data-tab="extraTab" data-i18n="tabExtra">E’lonlar & Jadval</button>
+        <button type="button" class="tab-btn" data-tab="chatTab" data-i18n="tabChat">Umumiy chat</button>
         <button type="button" class="tab-btn" data-tab="analyticsTab" data-i18n="tabAnalytics">Statistika</button>
         <button type="button" class="tab-btn" data-tab="closeMonthTab" data-i18n="tabCloseMonth">Oy yopish</button>
         <button type="button" class="tab-btn" data-tab="settingsTab">Sozlamalar</button>
@@ -1433,9 +1504,9 @@
               <span>👨‍🏫</span>
               <span>Ustozlar & Ballari</span>
             </button>
-            <button type="button" class="quick-action-btn" onclick="activateSection('attendanceTab')">
-              <span>📋</span>
-              <span>Davomat olish</span>
+            <button type="button" class="quick-action-btn" onclick="activateSection('chatTab')">
+              <span>💬</span>
+              <span>Umumiy chat</span>
             </button>
             <a href="https://t.me/empoweracademy_support" target="_blank" rel="noopener noreferrer" class="quick-action-btn" style="text-decoration:none;">
               <span>✈️</span>
@@ -2210,6 +2281,31 @@
         </div>
       </div>
 
+      <!-- 8.5 UMUMIY CHAT -->
+      <div id="chatTab" class="section" data-ny-theme="chat">
+        <div class="card">
+          <div class="ny-section-ribbon">💬 Markaz umumiy chat xonasi</div>
+          <div class="card-header-flex">
+            <div>
+              <h2>Umumiy chat</h2>
+              <div class="form-hero-sub">Admin, ustozlar va o‘quvchilar o‘rtasidagi umumiy yozishmalar (`/api/chat/messages`)</div>
+            </div>
+            <button type="button" class="btn-outline-soft" id="refreshChatBtn">🔄 Yangilash</button>
+          </div>
+
+          <div class="chat-box">
+            <div id="generalChatFeed" class="chat-messages-feed">
+              <div style="color:var(--muted); font-size:13px;">Xabarlar yuklanmoqda...</div>
+            </div>
+
+            <form id="generalChatForm" class="chat-compose-row">
+              <textarea id="generalChatInput" placeholder="Xabar yozing... (Yuborish uchun Enter bosing)" required></textarea>
+              <button type="submit" class="btn-primary" style="white-space:nowrap; height:54px;">Yuborish ➤</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
       <!-- 9. STATISTIKA -->
       <div id="analyticsTab" class="section" data-ny-theme="analytics">
         <div class="grid-2">
@@ -2855,6 +2951,7 @@
     let monthlyClosingsCache = [];
     let studentReportsCache = [];
     let yearlyLeadersCache = [];
+    let chatMessagesCache = [];
     let levelsChartInstance = null;
     let topStudentsChartInstance = null;
     let monthlyChartInstance = null;
@@ -2925,7 +3022,7 @@
         kpiSkillsNote: '▲ Barcha fanlar kesimida', kpiLowBalance: 'BALANSI KAM O‘QUVCHILAR', kpiLowNote: '▲ To‘lov eslatmasi kerak',
         tabStudents: 'O‘quvchilar', tabTeachers: 'O‘qituvchilar', tabFinance: 'Balans & Buxgalteriya',
         tabAttendance: 'Davomat', tabSkills: 'Bilim & Reyting',
-        tabLessons: 'Darsliklar', tabAssignments: 'Vazifalar & Baholash', tabExtra: 'E’lonlar & Jadval', tabAnalytics: 'Statistika',
+        tabLessons: 'Darsliklar', tabAssignments: 'Vazifalar & Baholash', tabExtra: 'E’lonlar & Jadval', tabChat: 'Umumiy chat', tabAnalytics: 'Statistika',
         tabCloseMonth: 'Oy yopish',
         addStudentTitle: 'Yangi o‘quvchini ro‘yxatdan o‘tkazish', addTeacherTitle: 'Yangi o‘qituvchi qo‘shish',
         btnAddTeacher: '+ O‘qituvchini qo‘shish', allTeachersTitle: 'Barcha o‘qituvchilar ro‘yxati va ballari',
@@ -2967,7 +3064,7 @@
         kpiSkillsNote: '▲ Across all 6 skills', kpiLowBalance: 'LOW BALANCE STUDENTS', kpiLowNote: '▲ Payment reminder needed',
         tabStudents: 'Students', tabTeachers: 'Teachers', tabFinance: 'Balance & Accounting',
         tabAttendance: 'Attendance', tabSkills: 'Skills & Ranking',
-        tabLessons: 'Lessons', tabAssignments: 'Assignments & Grading', tabExtra: 'Announcements & Schedule', tabAnalytics: 'Analytics',
+        tabLessons: 'Lessons', tabAssignments: 'Assignments & Grading', tabExtra: 'Announcements & Schedule', tabChat: 'General Chat', tabAnalytics: 'Analytics',
         tabCloseMonth: 'Close Month',
         addStudentTitle: 'Register New Student', addTeacherTitle: 'Add New Teacher',
         btnAddTeacher: '+ Add Teacher', allTeachersTitle: 'All Teachers & Scores',
@@ -3009,7 +3106,7 @@
         kpiSkillsNote: '▲ По всем 6 навыкам', kpiLowBalance: 'НИЗКИЙ БАЛАНС', kpiLowNote: '▲ Требуется напоминание',
         tabStudents: 'Ученики', tabTeachers: 'Учителя', tabFinance: 'Баланс и Бухгалтерия',
         tabAttendance: 'Посещаемость', tabSkills: 'Навыки и Рейтинг',
-        tabLessons: 'Уроки', tabAssignments: 'Задания и Оценки', tabExtra: 'Объявления и Расписание', tabAnalytics: 'Статистика',
+        tabLessons: 'Уроки', tabAssignments: 'Задания и Оценки', tabExtra: 'Объявления и Расписание', tabChat: 'Общий чат', tabAnalytics: 'Статистика',
         tabCloseMonth: 'Закрыть месяц',
         addStudentTitle: 'Регистрация нового ученика', addTeacherTitle: 'Добавить нового учителя',
         btnAddTeacher: '+ Добавить учителя', allTeachersTitle: 'Список учителей и баллы',
@@ -3083,6 +3180,9 @@
       const sec = document.getElementById(tabId);
       if (sec) sec.classList.add('active');
 
+      if (tabId === 'chatTab') {
+        loadGeneralChat();
+      }
       if (tabId === 'analyticsTab') {
         renderCharts(studentsCache, teachersCache, monthlyClosingsCache, yearlyLeadersCache);
       }
@@ -3125,6 +3225,72 @@
         return fallback;
       }
     }
+
+    // UMUMIY CHAT FUNKSIYALARI
+    function renderGeneralChat(messages) {
+      const feed = document.getElementById('generalChatFeed');
+      if (!feed) return;
+      const list = Array.isArray(messages) ? messages : [];
+      if (!list.length) {
+        feed.innerHTML = `<div style="color:var(--muted); font-size:13px;">Hali xabarlar yo‘q. Birinchi bo‘lib yozing!</div>`;
+        return;
+      }
+      const currentUsername = (localStorage.getItem('username') || '').toLowerCase();
+      feed.innerHTML = list.map(m => {
+        const senderName = m.sender_name || m.full_name || m.username || 'Foydalanuvchi';
+        const senderRole = m.sender_role || m.role || 'member';
+        const isMine = currentUsername && String(m.username || '').toLowerCase() === currentUsername;
+        return `
+          <div class="chat-msg-item ${isMine ? 'mine' : ''}">
+            <div class="chat-msg-meta">
+              <span>
+                <b>${escapeHtml(senderName)}</b>
+                <span class="chat-role-badge">${escapeHtml(senderRole)}</span>
+              </span>
+              <span>${escapeHtml(m.created_at || '')}</span>
+            </div>
+            <div class="chat-msg-text">${escapeHtml(m.message ?? m.text ?? '')}</div>
+          </div>
+        `;
+      }).join('');
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    async function loadGeneralChat() {
+      const data = await safeApiFetch('/api/chat/messages', []);
+      const messages = Array.isArray(data) ? data : (data.messages || []);
+      chatMessagesCache = messages;
+      renderGeneralChat(chatMessagesCache);
+    }
+
+    document.getElementById('refreshChatBtn')?.addEventListener('click', async () => {
+      await loadGeneralChat();
+      showToast('Chat yangilandi');
+    });
+
+    document.getElementById('generalChatForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('generalChatInput');
+      const message = (input?.value || '').trim();
+      if (!message) return;
+      try {
+        await apiFetch('/api/chat/messages', {
+          method: 'POST',
+          body: JSON.stringify({ message })
+        });
+        input.value = '';
+        await loadGeneralChat();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById('generalChatInput')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById('generalChatForm')?.requestSubmit();
+      }
+    });
 
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
@@ -4262,7 +4428,8 @@
         anns,
         scheds,
         closingsData,
-        logs
+        logs,
+        chatData
       ] = await Promise.all([
         safeApiFetch('/api/admin/students', []),
         safeApiFetch('/api/admin/teachers', []),
@@ -4275,7 +4442,8 @@
         safeApiFetch('/api/announcements', []),
         safeApiFetch('/api/schedules', []),
         safeApiFetch('/api/admin/monthly-closings', { closings: [], student_reports: [], yearly_leaders: [] }),
-        safeApiFetch('/api/admin/clear-logs', [])
+        safeApiFetch('/api/admin/clear-logs', []),
+        safeApiFetch('/api/chat/messages', [])
       ]);
 
       studentsCache = Array.isArray(students) ? students : [];
@@ -4288,6 +4456,7 @@
       submissionsListCache = Array.isArray(assignmentsData?.submissions) ? assignmentsData.submissions : [];
       clearLogsCache = Array.isArray(logs) ? logs : [];
       yearlyLeadersCache = Array.isArray(closingsData?.yearly_leaders) ? closingsData.yearly_leaders : [];
+      chatMessagesCache = Array.isArray(chatData) ? chatData : (chatData?.messages || []);
 
       document.getElementById('kpiTotalStudents').textContent = studentsCache.length;
       const totalDeposit = txCache.filter(t => t.type === 'deposit').reduce((a, b) => a + (Number(b.amount) || 0), 0);
@@ -4311,6 +4480,7 @@
       renderDailyAssignmentsHistory();
       renderDailySubmissionsHistory();
       renderDailyClearLogsHistory();
+      renderGeneralChat(chatMessagesCache);
 
       populateStudentReportFilter(studentsCache);
       renderMonthlyClosings(closingsData?.closings || []);
@@ -4749,7 +4919,7 @@
     async function deleteSchedule(id) {
       try {
         await apiFetch(`/api/admin/schedules/${id}`, { method: 'DELETE' });
-        showToast('Jadval o‘chirildi');
+        showToast('Dars jadvali o‘chirildi');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -4764,17 +4934,17 @@
       }
       pendingCloseMonthData = {
         month_key,
-        charge_fee: document.getElementById('optChargeFee').checked,
+        charge_monthly_fee: document.getElementById('optChargeFee').checked,
         reset_skills: document.getElementById('optResetSkills').checked,
-        clear_month_attendance: document.getElementById('optClearAttendance').checked,
+        clear_attendance: document.getElementById('optClearAttendance').checked,
         clear_lessons: document.getElementById('optClearLessons').checked,
         clear_assignments: document.getElementById('optClearAssignments').checked
       };
       document.getElementById('clearSectionKey').value = '__close_month__';
       document.getElementById('clearAdminPass').value = '';
-      document.getElementById('authModalTitle').textContent = `${month_key} oyini yopishni tasdiqlash`;
-      document.getElementById('authModalDesc').textContent = `${month_key} oyini yopish uchun parolni kiriting:`;
-      document.getElementById('authModalSubmitBtn').textContent = 'Tasdiqlash va oyni yopish';
+      document.getElementById('authModalTitle').textContent = `${month_key} oyni yopish (Parol talab qilinadi)`;
+      document.getElementById('authModalDesc').textContent = `Diqqat! ${month_key} oyi yopiladi, oylik to‘lovlar balansdan yechiladi va natijalar arxivga saqlanadi. Tasdiqlash uchun parolni kiriting:`;
+      document.getElementById('authModalSubmitBtn').textContent = 'Oyni yopishni tasdiqlash';
       document.getElementById('clearHistoryModal').classList.add('open');
     });
 
