@@ -293,7 +293,6 @@ async function ensureUserExtraColumns() {
   await dbRun(`ALTER TABLE users ADD COLUMN IF NOT EXISTS parent_chat_id TEXT`).catch(() => {});
 }
 
-// Bazada avval 100 / 200 (ming so'm o'rniga) yozilib qolgan qiymatlarni 100 000 / 200 000 ga tuzatish
 async function migrateSmallUzsAmounts() {
   await dbRun(
     `UPDATE users SET balance = balance * 1000
@@ -1954,7 +1953,6 @@ app.post('/api/admin/students', authMiddleware, adminOnly, async (req, res) => {
       ? normalizeUzsAmount(monthly_fee, false)
       : 500000;
 
-    // To'lov qilmagan o'quvchi balansi oylik to'lovga teng minus (-) bilan boshlanadi
     const initBalance = balance !== undefined && balance !== ''
       ? normalizeUzsAmount(balance, true)
       : -feeAmount;
@@ -1963,8 +1961,8 @@ app.post('/api/admin/students', authMiddleware, adminOnly, async (req, res) => {
     await client.query('BEGIN');
 
     const result = await dbRun(
-      `INSERT INTO users (full_name, username, password, role, level, group_name, balance, monthly_fee, photo_url, created_at)
-       VALUES (?, ?, ?, 'student', ?, ?, ?, ?, ?, ?) RETURNING id`,
+      `INSERT INTO users (full_name, username, password, role, level, group_name, balance, monthly_fee, photo_url, photo_locked, created_at)
+       VALUES (?, ?, ?, 'student', ?, ?, ?, ?, ?, FALSE, ?) RETURNING id`,
       [
         String(full_name).trim(),
         String(username).trim(),
@@ -2319,10 +2317,10 @@ app.put('/api/admin/submissions/:id/grade', authMiddleware, adminOnly, async (re
 });
 
 // ==========================================
-// STUDENT MARSHRUTLARI
+// STUDENT MARSHRUTLARI (RASMNI QAYTA YANGILASH RUXSATI BILAN)
 // ==========================================
 
-async function handleStudentOneTimePhotoUpload(req, res) {
+async function handleStudentPhotoUpload(req, res) {
   try {
     if (req.user.role !== 'student') {
       return res.status(403).json({ error: 'Faqat o‘quvchilar uchun!' });
@@ -2330,16 +2328,11 @@ async function handleStudentOneTimePhotoUpload(req, res) {
     await ensureUserExtraColumns();
     const studentId = req.user.id;
     const student = await dbGet(
-      `SELECT id, photo_url, photo_locked FROM users WHERE id = ? AND role = 'student'`,
+      `SELECT id, photo_url FROM users WHERE id = ? AND role = 'student'`,
       [studentId]
     );
     if (!student) {
       return res.status(404).json({ error: 'O‘quvchi topilmadi!' });
-    }
-    if (student.photo_locked === true || (student.photo_url && String(student.photo_url).trim() !== '')) {
-      return res.status(403).json({
-        error: 'Profil rasmini faqat bir marotaba qo‘yish mumkin! Qayta o‘zgartirish mumkin emas.'
-      });
     }
 
     const { photo_base64, photo_url, avatar_url, photo_name } = req.body || {};
@@ -2353,22 +2346,22 @@ async function handleStudentOneTimePhotoUpload(req, res) {
     }
 
     await dbRun(
-      `UPDATE users SET photo_url = ?, photo_locked = TRUE WHERE id = ? AND role = 'student'`,
+      `UPDATE users SET photo_url = ?, photo_locked = FALSE WHERE id = ? AND role = 'student'`,
       [savedPhotoUrl, studentId]
     );
 
     res.json({
-      message: 'Profil rasmi muvaffaqiyatli o‘rnatildi (endi faqat 1 martalik cheklov kuchda)!',
+      message: 'Profil rasmi muvaffaqiyatli yangilandi!',
       photo_url: savedPhotoUrl,
-      photo_locked: true
+      photo_locked: false
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 }
 
-app.post('/api/student/photo', authMiddleware, handleStudentOneTimePhotoUpload);
-app.post('/api/student/avatar', authMiddleware, handleStudentOneTimePhotoUpload);
+app.post('/api/student/photo', authMiddleware, handleStudentPhotoUpload);
+app.post('/api/student/avatar', authMiddleware, handleStudentPhotoUpload);
 
 app.post('/api/student/assignments/:id/submit', authMiddleware, async (req, res) => {
   try {
@@ -2433,7 +2426,7 @@ app.get('/api/student/dashboard', authMiddleware, async (req, res) => {
 
     const normStudentLevel = normalizeLevel(student.level);
     const normStudentGroup = normalizeGroupCode(student.group_name, normStudentLevel);
-    const isPhotoLocked = Boolean(student.photo_locked || (student.photo_url && String(student.photo_url).trim() !== ''));
+    const isPhotoLocked = false;
 
     const allStudents = await dbAll(
       `SELECT id, full_name, level, group_name, photo_url,
