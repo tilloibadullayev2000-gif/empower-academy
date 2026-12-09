@@ -775,14 +775,14 @@
       margin: 12px 0 7px;
     }
 
-    /* UMUMIY CHAT STYLES */
+    /* BITTA AKURATNIY CHAT BO'LIMI */
     .m-chat-box {
       background: var(--input-bg);
       border: 1px solid var(--border);
       border-radius: 16px;
       display: flex;
       flex-direction: column;
-      min-height: 280px;
+      min-height: 360px;
       overflow: hidden;
     }
     .m-chat-msgs {
@@ -791,7 +791,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 260px;
+      max-height: 340px;
       overflow-y: auto;
     }
     .m-bubble {
@@ -1067,7 +1067,7 @@
       background: rgba(9, 16, 34, 0.98);
       border-top: 1px solid rgba(250, 204, 21, 0.25);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       padding: 6px 4px env(safe-area-inset-bottom, 6px);
       box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
     }
@@ -1082,8 +1082,8 @@
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      padding: 6px 4px;
-      font-size: 10.5px;
+      padding: 6px 2px;
+      font-size: 10px;
       font-weight: 700;
       cursor: pointer;
       border-radius: 10px;
@@ -1169,7 +1169,7 @@
       <button type="button" class="m-sub-pill" data-t-section="tAssignmentsSec">📝 Vazifalar</button>
       <button type="button" class="m-sub-pill" data-t-section="tLessonsSec">📚 Darsliklar</button>
       <button type="button" class="m-sub-pill" data-t-section="tScheduleSec">🗓️ Jadval</button>
-      <button type="button" class="m-sub-pill" data-t-section="tChatSec">💬 Umumiy Chat</button>
+      <button type="button" class="m-sub-pill" data-t-section="tChatSec">💬 Chat</button>
       <button type="button" class="m-sub-pill" data-t-section="tSettingsSec">⚙️ Sozlamalar</button>
     </div>
 
@@ -1218,7 +1218,7 @@
                 <span>📚</span><span>Darslik yuklash</span>
               </button>
               <button type="button" class="quick-action-btn" onclick="activateTeacherSection('tChatSec')">
-                <span>💬</span><span>Umumiy chat</span>
+                <span>💬</span><span>Chat</span>
               </button>
             </div>
           </div>
@@ -1513,17 +1513,17 @@
           </div>
         </section>
 
-        <!-- T_CHAT. BITTA UMUMIY CHAT -->
+        <!-- T_CHAT. BITTA CHAT BO'LIMI -->
         <section id="tChatSec" class="t-section">
           <div class="m-card">
             <div class="m-card-head">
-              <h2>💬 Umumiy Chat (Hamma uchun)</h2>
+              <h2>💬 Chat</h2>
               <button type="button" class="btn-primary" style="min-height:34px; padding:6px 11px; font-size:11.5px;" onclick="syncChatMessages(true)">Yangilash</button>
             </div>
             <div class="m-chat-box">
               <div class="m-chat-msgs" id="sharedChatMessages"></div>
               <form class="m-chat-form" id="sharedChatForm">
-                <input type="text" id="sharedChatInput" placeholder="Hamma ko‘radigan xabar yozing..." autocomplete="off" style="min-height:38px; padding:8px 10px; font-size:13px;" required />
+                <input type="text" id="sharedChatInput" placeholder="Xabar yozing..." autocomplete="off" style="min-height:38px; padding:8px 10px; font-size:13px;" required />
                 <button type="submit" class="btn-primary" style="min-height:38px; padding:8px 13px; font-size:12px;">➤</button>
               </form>
             </div>
@@ -1640,7 +1640,24 @@
           </div>
         </section>
 
-        <!-- 4. OTA-ONA NAZORATI • OYMA-OY ARXIV + TEZKOR KARTOCHKALAR -->
+        <!-- 4. BITTA AKURATNIY CHAT BO'LIMI -->
+        <section id="mTabChat" class="m-section">
+          <div class="m-card">
+            <div class="m-card-head">
+              <h2>💬 Chat</h2>
+              <button type="button" class="btn-primary" style="min-height:34px; padding:6px 11px; font-size:11.5px;" onclick="syncChatMessages(true)">Yangilash</button>
+            </div>
+            <div class="m-chat-box">
+              <div class="m-chat-msgs" id="studentChatMessages"></div>
+              <form class="m-chat-form" id="studentChatForm">
+                <input type="text" id="studentChatInput" placeholder="Xabar yozing..." autocomplete="off" style="min-height:38px; padding:8px 10px; font-size:13px;" required />
+                <button type="submit" class="btn-primary" style="min-height:38px; padding:8px 13px; font-size:12px;">➤</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. OTA-ONA NAZORATI • OYMA-OY ARXIV + TEZKOR KARTOCHKALAR -->
         <section id="mTabReports" class="m-section">
           <div class="m-card">
             <div class="parent-banner">
@@ -1684,21 +1701,6 @@
           </div>
         </section>
       </div>
-
-      <!-- BITTA UMUMIY CHAT KARTASI (HAR IKKALA ROL UCHUN BIR JOYDA) -->
-      <div class="m-card" id="commonChatCard" style="display:none;">
-        <div class="m-card-head">
-          <h2>💬 Umumiy Chat</h2>
-          <button type="button" class="btn-primary" style="min-height:32px; padding:5px 10px; font-size:11px;" onclick="syncChatMessages(true)">Yangilash</button>
-        </div>
-        <div class="m-chat-box" style="min-height:220px;">
-          <div class="m-chat-msgs" id="commonChatMessages" style="max-height:190px;"></div>
-          <form class="m-chat-form" id="commonChatForm">
-            <input type="text" id="commonChatInput" placeholder="Xabar yozing (hamma ko‘radi)..." autocomplete="off" style="min-height:36px; padding:7px 10px; font-size:12.5px;" required />
-            <button type="submit" class="btn-primary" style="min-height:36px; padding:7px 12px; font-size:12px;">➤</button>
-          </form>
-        </div>
-      </div>
     </main>
 
     <!-- ICHKI BO'LIM OYNASI (O'QUVCHI UCHUN) -->
@@ -1726,9 +1728,13 @@
         <span class="ico">📝</span>
         <span id="mNav3Lbl">Vazifalar</span>
       </button>
-      <button type="button" class="b-nav-btn" data-mtab="mTabReports" id="mNav4">
+      <button type="button" class="b-nav-btn" data-mtab="mTabChat" id="mNav4">
+        <span class="ico">💬</span>
+        <span id="mNav4Lbl">Chat</span>
+      </button>
+      <button type="button" class="b-nav-btn" data-mtab="mTabReports" id="mNav5">
         <span class="ico">👨‍👩‍👧</span>
-        <span id="mNav4Lbl">Nazorat/Arxiv</span>
+        <span id="mNav5Lbl">Arxiv</span>
       </button>
     </nav>
   </div>
@@ -1838,7 +1844,7 @@
       return data;
     }
 
-    // ==================== BITTA UMUMIY CHAT (/api/chat/messages) ====================
+    // ==================== BITTA CHAT BO'LIMI (/api/chat/messages) ====================
     const SHARED_CHAT_KEY = 'empower_shared_chat_v1';
     let mChatMessages = (() => {
       try {
@@ -1905,9 +1911,9 @@
               </div>
             `;
           }).join('')
-        : '<div style="margin:auto; text-align:center; color:var(--muted); font-size:12px; font-weight:700;">Hali xabar yo‘q. Yozing, hamma ko‘radi!</div>';
+        : '<div style="margin:auto; text-align:center; color:var(--muted); font-size:12px; font-weight:700;">Hali xabar yo‘q. Birinchi bo‘lib yozing!</div>';
 
-      const ids = ['sharedChatMessages', 'commonChatMessages'];
+      const ids = ['sharedChatMessages', 'studentChatMessages'];
       for (const id of ids) {
         const box = document.getElementById(id);
         if (box) {
@@ -1972,9 +1978,9 @@
       await sendSharedChat(document.getElementById('sharedChatInput'));
     });
 
-    document.getElementById('commonChatForm')?.addEventListener('submit', async (e) => {
+    document.getElementById('studentChatForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      await sendSharedChat(document.getElementById('commonChatInput'));
+      await sendSharedChat(document.getElementById('studentChatInput'));
     });
 
     function downloadExcelXls(filename, headers, rows) {
@@ -2566,13 +2572,13 @@
         tHomeSec: 'tHomeSec',
         tAddStudentSec: 'tAddStudentSec',
         tSettingsSec: 'tHomeSec',
-        tChatSec: 'tHomeSec',
+        tChatSec: 'tChatSec',
         tStudentsSec: 'tStudentsSec',
         tLessonsSec: 'tStudentsSec',
         tAttendanceSec: 'tAttendanceSec',
         tScheduleSec: 'tAttendanceSec',
-        tSkillsSec: 'tSkillsSec',
-        tAssignmentsSec: 'tSkillsSec'
+        tSkillsSec: 'tHomeSec',
+        tAssignmentsSec: 'tHomeSec'
       };
       const activeDock = dockMap[secId] || 'tHomeSec';
       document.querySelectorAll('#mobileBottomNav .b-nav-btn').forEach(b => {
@@ -2890,9 +2896,6 @@
       document.getElementById('teacherMobileContainer').style.display = isTeacherOrAdmin ? 'block' : 'none';
       document.getElementById('teacherSubBar').style.display = isTeacherOrAdmin ? 'flex' : 'none';
 
-      const commonChat = document.getElementById('commonChatCard');
-      if (commonChat) commonChat.style.display = isStudent ? 'block' : 'none';
-
       const kpiWrapper = document.getElementById('teacherOnlyKpiWrapper');
       if (kpiWrapper) kpiWrapper.style.display = isTeacher ? 'block' : 'none';
 
@@ -2934,12 +2937,17 @@
         if (settingsBadge) settingsBadge.textContent = 'Faol o‘qituvchi';
       }
 
+      const nav = document.getElementById('mobileBottomNav');
       const nav1 = document.getElementById('mNav1');
       const nav2 = document.getElementById('mNav2');
       const nav3 = document.getElementById('mNav3');
       const nav4 = document.getElementById('mNav4');
+      const nav5 = document.getElementById('mNav5');
 
       if (isStudent) {
+        nav.style.gridTemplateColumns = 'repeat(5, 1fr)';
+        nav5.style.display = 'flex';
+
         nav1.dataset.mtab = 'mTabHome';
         nav1.querySelector('.ico').textContent = '🏠';
         document.getElementById('mNav1Lbl').textContent = 'Asosiy';
@@ -2952,12 +2960,19 @@
         nav3.querySelector('.ico').textContent = '📝';
         document.getElementById('mNav3Lbl').textContent = 'Vazifalar';
 
-        nav4.dataset.mtab = 'mTabReports';
-        nav4.querySelector('.ico').textContent = '👨‍👩‍👧';
-        document.getElementById('mNav4Lbl').textContent = 'Nazorat/Arxiv';
+        nav4.dataset.mtab = 'mTabChat';
+        nav4.querySelector('.ico').textContent = '💬';
+        document.getElementById('mNav4Lbl').textContent = 'Chat';
+
+        nav5.dataset.mtab = 'mTabReports';
+        nav5.querySelector('.ico').textContent = '👨‍👩‍👧';
+        document.getElementById('mNav5Lbl').textContent = 'Arxiv';
 
         renderParentArchiveSection(selectedParentMonth);
       } else if (isAdmin) {
+        nav.style.gridTemplateColumns = 'repeat(4, 1fr)';
+        nav5.style.display = 'none';
+
         nav1.dataset.tdock = 'tHomeSec';
         nav1.querySelector('.ico').textContent = '🏠';
         document.getElementById('mNav1Lbl').textContent = 'Asosiy';
@@ -2974,6 +2989,9 @@
         nav4.querySelector('.ico').textContent = '💬';
         document.getElementById('mNav4Lbl').textContent = 'Chat';
       } else {
+        nav.style.gridTemplateColumns = 'repeat(4, 1fr)';
+        nav5.style.display = 'none';
+
         nav1.dataset.tdock = 'tHomeSec';
         nav1.querySelector('.ico').textContent = '🏠';
         document.getElementById('mNav1Lbl').textContent = 'Asosiy';
@@ -3301,9 +3319,12 @@
           document.querySelectorAll('#mobileBottomNav .b-nav-btn').forEach(b => b.classList.remove('active'));
           document.getElementById(target)?.classList.add('active');
           btn.classList.add('active');
-          renderMobileChats();
-          syncChatMessages(false);
-          loadUnifiedMobileData(true);
+          if (target === 'mTabChat') {
+            renderMobileChats();
+            syncChatMessages(false);
+          } else {
+            loadUnifiedMobileData(true);
+          }
         } else {
           const tSec = btn.getAttribute('data-tdock') || 'tHomeSec';
           activateTeacherSection(tSec);
