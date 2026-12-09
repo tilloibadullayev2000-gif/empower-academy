@@ -4,7 +4,6 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const path = require('path');
 const fs = require('fs');
-const crypto = require('crypto');
 const {
   startEmpowerBot,
   notifyAttendanceChange,
@@ -209,62 +208,34 @@ async function dbAll(sql, params = [], client = pool) {
   return res.rows || [];
 }
 
-const ALLOWED_EXTENSIONS = new Set([
-  'jpg', 'jpeg', 'png', 'webp', 'gif', 'pdf', 'doc', 'docx', 'ppt', 'pptx', 'txt', 'mp3', 'mp4'
-]);
-
+// Rasmlar Render uyquga ketib qayta yonganda o'chib ketmasligi uchun bazaga data:image/...;base64,... ko'rinishida saqlanadi
 function saveBase64File(base64Str, prefix = 'file', originalName = '') {
   if (!base64Str || typeof base64Str !== 'string') return null;
   const trimmed = base64Str.trim();
   if (!trimmed) return null;
-  if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('/uploads/')) {
+
+  if (
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('data:')
+  ) {
     return trimmed;
   }
 
-  const match = trimmed.match(/^data:([^;]+);base64,(.+)$/);
-  let ext = path.extname(originalName || '').replace('.', '').toLowerCase() || 'jpg';
-  let dataPart = trimmed;
+  const ext = path.extname(originalName || '').replace('.', '').toLowerCase() || 'jpg';
+  const mimeMap = {
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
+    png: 'image/png',
+    webp: 'image/webp',
+    gif: 'image/gif',
+    pdf: 'application/pdf',
+    mp3: 'audio/mpeg',
+    mp4: 'video/mp4'
+  };
+  const outMime = mimeMap[ext] || 'image/jpeg';
 
-  if (match) {
-    const mime = match[1].toLowerCase();
-    dataPart = match[2];
-    if (!originalName) {
-      if (mime.includes('png')) ext = 'png';
-      else if (mime.includes('webp')) ext = 'webp';
-      else if (mime.includes('gif')) ext = 'gif';
-      else if (mime.includes('pdf')) ext = 'pdf';
-      else if (mime.includes('mpeg') || mime.includes('mp3')) ext = 'mp3';
-      else if (mime.includes('mp4')) ext = 'mp4';
-      else ext = 'jpg';
-    }
-  }
-
-  if (!ALLOWED_EXTENSIONS.has(ext)) {
-    ext = 'jpg';
-  }
-
-  try {
-    const buf = Buffer.from(dataPart, 'base64');
-    if (!buf || buf.length === 0) return null;
-    const safePrefix = String(prefix || 'file').replace(/[^a-zA-Z0-9_-]/g, '');
-    const fileName = `${safePrefix}_${Date.now()}_${crypto.randomBytes(4).toString('hex')}.${ext}`;
-    const fullPath = path.join(UPLOADS_DIR, fileName);
-    fs.writeFileSync(fullPath, buf);
-    return `/uploads/${fileName}`;
-  } catch (_) {
-    const mimeMap = {
-      jpg: 'image/jpeg',
-      jpeg: 'image/jpeg',
-      png: 'image/png',
-      webp: 'image/webp',
-      gif: 'image/gif',
-      pdf: 'application/pdf',
-      mp3: 'audio/mpeg',
-      mp4: 'video/mp4'
-    };
-    const outMime = mimeMap[ext] || 'image/jpeg';
-    return `data:${outMime};base64,${dataPart}`;
-  }
+  return `data:${outMime};base64,${trimmed}`;
 }
 
 function calcSkillsAvg(user) {
@@ -2759,6 +2730,14 @@ initDb()
     startEmpowerBot({ dbGet, dbRun, dbAll });
     app.listen(PORT, () => {
       console.log(`Server PostgreSQL bilan ishga tushdi: http://localhost:${PORT}`);
+
+      // Render 15 daqiqa faolliksizlikda uyquga ketmasligi uchun har 10 daqiqada ping yuborish
+      const renderUrl = process.env.RENDER_EXTERNAL_URL;
+      if (renderUrl) {
+        setInterval(() => {
+          fetch(`${renderUrl.replace(/\/+$/, '')}/mobile`).catch(() => {});
+        }, 10 * 60 * 1000);
+      }
     });
   })
   .catch((err) => {
