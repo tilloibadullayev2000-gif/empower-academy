@@ -321,6 +321,38 @@
       white-space: nowrap;
     }
 
+    .m-photo-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--card-2);
+      border: 1px solid rgba(250, 204, 21, 0.22);
+    }
+    .m-photo-upload-btn {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid #3b82f6;
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    body.light-mode .m-photo-upload-btn {
+      color: #1d4ed8;
+      background: rgba(37, 99, 235, 0.1);
+    }
+    .m-photo-locked-note {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
     /* TEACHER KPI & DASHBOARD ELEMENTS */
     .ny-section-ribbon {
       display: inline-flex;
@@ -1406,6 +1438,12 @@
       <div id="studentMobileContainer" style="display:none;">
         <!-- 1. ASOSIY (HOME) -->
         <section id="mTabHome" class="m-section active">
+          <div class="m-photo-bar" id="mStudentPhotoBar">
+            <div class="m-photo-locked-note" id="mStudentPhotoLockedNote" style="display:none;">✓ Rasm 1 marta qo‘yilgan</div>
+            <input type="file" id="mStudentPhotoInput" accept="image/*" style="display:none;" />
+            <button type="button" class="m-photo-upload-btn" id="mStudentPhotoUploadBtn">📷 Rasm qo‘yish (1 marta)</button>
+          </div>
+
           <div class="kpi-grid" id="mKpiGrid">
             <div class="kpi b clickable-kpi" id="mKpiCard1" onclick="handleStudentKpiClick('balance')">
               <div class="kpi-top-row">
@@ -1605,6 +1643,52 @@
       if (!tr) return '/logo.jpg';
       if (tr.startsWith('data:image') || tr.startsWith('http') || tr.startsWith('/')) return tr;
       return `data:image/jpeg;base64,${tr}`;
+    }
+
+    function updateMobileStudentPhotoLockUI(locked) {
+      const btn = document.getElementById('mStudentPhotoUploadBtn');
+      const note = document.getElementById('mStudentPhotoLockedNote');
+      if (!btn || !note) return;
+      if (locked) {
+        btn.style.display = 'none';
+        btn.disabled = true;
+        note.style.display = 'inline-block';
+      } else {
+        btn.style.display = 'inline-block';
+        btn.disabled = false;
+        note.style.display = 'none';
+      }
+    }
+
+    const mPhotoBtn = document.getElementById('mStudentPhotoUploadBtn');
+    const mPhotoInput = document.getElementById('mStudentPhotoInput');
+    if (mPhotoBtn && mPhotoInput) {
+      mPhotoBtn.addEventListener('click', () => {
+        if (mPhotoBtn.disabled) return;
+        mPhotoInput.click();
+      });
+      mPhotoInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          mPhotoBtn.disabled = true;
+          try {
+            await api('/api/student/photo', 'POST', {
+              photo_base64: reader.result,
+              photo_name: file.name
+            });
+            showToast('Profil rasmi 1 marta muvaffaqiyatli qo‘yildi!');
+            await loadUnifiedMobileData(false);
+          } catch (err) {
+            showToast(err.message);
+            mPhotoBtn.disabled = false;
+          } finally {
+            mPhotoInput.value = '';
+          }
+        };
+        reader.readAsDataURL(file);
+      });
     }
 
     async function api(url, method = 'GET', body = null) {
@@ -2610,6 +2694,7 @@
           if (st.full_name) document.getElementById('mUserTitle').textContent = st.full_name;
           const avatar = document.getElementById('mHeaderAvatar');
           if (avatar) avatar.src = getPhotoSrc(st);
+          updateMobileStudentPhotoLockUI(Boolean(st.photo_locked || st.photo_url));
 
           document.getElementById('mKpi1').textContent = Number(st.balance || 0).toLocaleString();
           document.getElementById('mKpi2').textContent = (dash.attendanceSummary?.percent ?? 0) + '%';
