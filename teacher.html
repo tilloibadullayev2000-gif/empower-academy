@@ -28,7 +28,12 @@
       --input-bg: rgba(22, 32, 51, 0.95);
       --row-border: #1e293b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+    }
 
     body {
       background: var(--bg);
@@ -80,23 +85,15 @@
       );
     }
 
-    #fireworksCanvas {
+    #fireworksCanvas, #snowCanvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 2;
     }
-
-    #snowCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 3;
-    }
+    #fireworksCanvas { z-index: 2; }
+    #snowCanvas { z-index: 3; }
 
     .santa-flight-layer {
       position: fixed;
@@ -139,11 +136,7 @@
     .santa-sleigh-runner.fly {
       animation: santaFlySlowly 15s cubic-bezier(0.25, 0.55, 0.35, 1) forwards;
     }
-    .santa-sleigh-svg {
-      width: 315px;
-      height: auto;
-      display: block;
-    }
+    .santa-sleigh-svg { width: 315px; height: auto; display: block; }
     .reindeer-bob {
       animation: reindeerGallop 0.85s ease-in-out infinite alternate;
       transform-origin: center;
@@ -191,17 +184,8 @@
       flex-wrap: wrap;
     }
 
-    .brand-cluster {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
+    .brand-cluster { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 11px; }
     .logo-cap-wrap {
       position: relative;
       display: inline-flex;
@@ -476,7 +460,7 @@
       min-width: 0;
       max-width: 1340px;
       margin: 0 auto;
-      padding: 16px 24px 36px;
+      padding: 16px 24px 44px;
     }
 
     .ny-banner {
@@ -592,6 +576,7 @@
     .section[data-ny-theme="lessons"] .card { border-top: 4px solid #10b981; }
     .section[data-ny-theme="assignments"] .card { border-top: 4px solid #f97316; }
     .section[data-ny-theme="schedule"] .card { border-top: 4px solid #8b5cf6; }
+    .section[data-ny-theme="chat"] .card { border-top: 4px solid #ec4899; }
     .section[data-ny-theme="settings"] .card { border-top: 4px solid #0ea5e9; }
 
     .ny-section-ribbon {
@@ -636,18 +621,8 @@
       gap: 12px;
       margin-bottom: 14px;
     }
-    .kpi-tasks-sub {
-      font-size: 13px;
-      color: #cbd5e1;
-      margin-top: 4px;
-      font-weight: 600;
-    }
-    .kpi-timer-badges {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .kpi-tasks-sub { font-size: 13px; color: #cbd5e1; margin-top: 4px; font-weight: 600; }
+    .kpi-timer-badges { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .kpi-countdown-pill {
       background: rgba(56, 189, 248, 0.16);
       border: 1px solid rgba(56, 189, 248, 0.45);
@@ -667,11 +642,7 @@
       font-size: 13px;
       font-weight: 900;
     }
-    .kpi-task-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .kpi-task-list { display: flex; flex-direction: column; gap: 10px; }
     .kpi-task-item {
       background: rgba(23, 37, 74, 0.9);
       border: 1.5px solid rgba(148, 163, 184, 0.24);
@@ -694,60 +665,24 @@
       background: linear-gradient(90deg, rgba(6, 78, 59, 0.78), rgba(23, 37, 74, 0.94));
       border-color: #22c55e;
     }
-    .kpi-task-item.loading {
-      opacity: 0.65;
-      pointer-events: none;
-    }
-    .kpi-task-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      min-width: 0;
-    }
+    .kpi-task-item.loading { opacity: 0.65; pointer-events: none; }
+    .kpi-task-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
     .kpi-check-circle {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
+      width: 26px; height: 26px; border-radius: 50%;
       border: 2px solid #64748b;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      font-weight: 900;
-      color: transparent;
-      flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 900; color: transparent; flex-shrink: 0;
       transition: all 0.2s ease;
     }
     .kpi-task-item.completed .kpi-check-circle {
-      background: #22c55e;
-      border-color: #22c55e;
-      color: #ffffff;
+      background: #22c55e; border-color: #22c55e; color: #ffffff;
       box-shadow: 0 0 12px rgba(34, 197, 94, 0.55);
     }
-    .kpi-task-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: #f8fafc;
-    }
-    .kpi-task-item.completed .kpi-task-title {
-      text-decoration: line-through;
-      color: #94a3b8;
-    }
-    .kpi-task-meta {
-      font-size: 12px;
-      color: #94a3b8;
-      margin-top: 2px;
-    }
-    .kpi-task-points {
-      font-size: 17px;
-      font-weight: 900;
-      color: #fbbf24;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .kpi-task-item.completed .kpi-task-points {
-      color: #4ade80;
-    }
+    .kpi-task-title { font-size: 15px; font-weight: 800; color: #f8fafc; }
+    .kpi-task-item.completed .kpi-task-title { text-decoration: line-through; color: #94a3b8; }
+    .kpi-task-meta { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .kpi-task-points { font-size: 17px; font-weight: 900; color: #fbbf24; white-space: nowrap; flex-shrink: 0; }
+    .kpi-task-item.completed .kpi-task-points { color: #4ade80; }
 
     .form-hero-header {
       display: flex;
@@ -822,25 +757,17 @@
     }
     .upload-drop-box:hover { border-color: #2563eb; }
     .upload-drop-box input[type="file"] {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      cursor: pointer;
-      width: 100%;
-      height: 100%;
-      z-index: 2;
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; z-index: 2;
     }
     .upload-cloud-ico {
       width: 34px; height: 34px; border-radius: 10px;
       background: rgba(37, 99, 235, 0.12); color: #2563eb;
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 17px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0;
     }
     .upload-file-badge {
       width: 38px; height: 38px; border-radius: 10px;
       background: linear-gradient(135deg, rgba(37, 99, 235, 0.14), rgba(16, 185, 129, 0.16));
-      color: #059669;
-      display: none; align-items: center; justify-content: center;
+      color: #059669; display: none; align-items: center; justify-content: center;
       font-size: 18px; flex-shrink: 0; font-weight: 800;
     }
 
@@ -961,13 +888,7 @@
     th, td { padding: 11px 10px; text-align: left; font-size: 13px; border-bottom: 1px solid var(--row-border); vertical-align: middle; }
     th { color: var(--muted); font-weight: 700; }
 
-    /* KUN BO'YICHA IXCHAM TARIX (ACCORDION) */
-    .history-day-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 10px;
-    }
+    .history-day-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
     .history-day-card {
       background: var(--input-bg);
       border: 1.5px solid rgba(148, 163, 184, 0.28);
@@ -989,63 +910,194 @@
       cursor: pointer;
       user-select: none;
     }
-    .history-day-left {
+    .history-day-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .history-date-title { font-size: 15px; font-weight: 900; color: var(--heading); }
+    .history-group-pill {
+      background: #dcfce7; color: #15803d; padding: 3px 10px;
+      border-radius: 99px; font-size: 11.5px; font-weight: 800;
+    }
+    body.dark .history-group-pill { background: rgba(22, 163, 74, 0.25); color: #4ade80; }
+    .history-count-meta { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .history-day-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .history-toggle-lbl {
+      font-size: 12px; font-weight: 800; color: var(--heading);
+      padding: 4px 10px; border-radius: 8px; background: rgba(148, 163, 184, 0.14);
+    }
+    .history-day-body { display: none; padding: 0 16px 14px; border-top: 1px solid var(--row-border); }
+    .history-day-card.open .history-day-body { display: block; }
+
+    /* CHAT STYLES */
+    .chat-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 16px;
+      min-height: 490px;
+    }
+    .chat-sidebar {
+      background: var(--input-bg);
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      border-radius: 16px;
+      padding: 12px;
       display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 540px;
+      overflow-y: auto;
+    }
+    .chat-thread-item {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--heading);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+    .chat-thread-item:hover { background: rgba(59, 130, 246, 0.12); }
+    .chat-thread-item.active {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #ffffff;
+    }
+    .chat-thread-meta { min-width: 0; flex: 1; }
+    .chat-thread-name { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-thread-sub { font-size: 11px; opacity: 0.78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .chat-panel {
+      background: var(--input-bg);
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 490px;
+    }
+    .chat-panel-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--row-border);
+      display: flex;
+      justify-content: space-between;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
     }
-    .history-date-title {
-      font-size: 15px;
-      font-weight: 900;
-      color: var(--heading);
-    }
-    .history-group-pill {
-      background: #dcfce7;
-      color: #15803d;
-      padding: 3px 10px;
-      border-radius: 99px;
-      font-size: 11.5px;
-      font-weight: 800;
-    }
-    body.dark .history-group-pill {
-      background: rgba(22, 163, 74, 0.25);
-      color: #4ade80;
-    }
-    .history-count-meta {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-    .history-day-right {
+    .chat-messages {
+      flex: 1;
+      padding: 16px;
       display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 350px;
+      overflow-y: auto;
     }
-    .history-toggle-lbl {
-      font-size: 12px;
-      font-weight: 800;
+    .chat-bubble {
+      max-width: 78%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .chat-bubble.me {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-bubble.them {
+      align-self: flex-start;
+      background: rgba(148, 163, 184, 0.18);
       color: var(--heading);
-      padding: 4px 10px;
-      border-radius: 8px;
-      background: rgba(148, 163, 184, 0.14);
+      border-bottom-left-radius: 4px;
     }
-    .history-day-body {
-      display: none;
-      padding: 0 16px 14px;
+    .chat-time { font-size: 10px; opacity: 0.75; margin-top: 4px; text-align: right; }
+
+    .chat-quick-replies {
+      padding: 8px 14px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
       border-top: 1px solid var(--row-border);
     }
-    .history-day-card.open .history-day-body {
-      display: block;
+    .chat-chip-btn {
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      background: rgba(99, 102, 241, 0.1);
+      color: var(--heading);
+      border-radius: 99px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chat-composer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--row-border);
+      display: flex;
+      gap: 8px;
+      align-items: center;
     }
 
-    .settings-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-      margin-top: 14px;
+    /* FLOATING CHAT WIDGET */
+    .floating-chat-fab {
+      position: fixed;
+      right: 22px;
+      bottom: 78px;
+      z-index: 1050;
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 215, 0, 0.7);
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(225, 29, 72, 0.45);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
     }
+    .floating-chat-box {
+      position: fixed;
+      right: 22px;
+      bottom: 132px;
+      width: 340px;
+      max-width: calc(100vw - 32px);
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 215, 0, 0.65);
+      border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(8, 16, 38, 0.35);
+      z-index: 1060;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .floating-chat-box.open { display: flex; }
+    .float-chat-header {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff;
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .float-chat-close {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 3px 8px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .settings-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 14px; }
     .settings-box {
       background: var(--input-bg);
       border: 1.5px solid var(--border);
@@ -1080,15 +1132,12 @@
     @media (max-width: 1050px) {
       .kpi-grid, .quick-actions-grid { grid-template-columns: repeat(2, 1fr); }
       .bottom-form-row { grid-template-columns: 1fr; }
+      .chat-layout { grid-template-columns: 1fr; }
     }
     @media (max-width: 820px) {
       .app-shell { flex-direction: column; }
       .sidebar {
-        width: 100%;
-        flex-direction: row;
-        overflow-x: auto;
-        padding: 10px 16px 4px;
-        gap: 8px;
+        width: 100%; flex-direction: row; overflow-x: auto; padding: 10px 16px 4px; gap: 8px;
       }
       .side-nav-item { min-width: 84px; width: auto; flex-shrink: 0; }
       .container { padding: 12px 16px 28px; }
@@ -1096,7 +1145,7 @@
       .grid-6 { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 768px) {
-      .topbar, .sidebar, .tabs, .ny-banner, .card {
+      .topbar, .sidebar, .tabs, .ny-banner, .card, .floating-chat-box {
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
       }
@@ -1148,7 +1197,7 @@
           <ellipse cx="264" cy="68" rx="16" ry="8.5" fill="#92400E"/>
           <path d="M275 63 L282 49 L288 51 L281 66 Z" fill="#92400E"/>
           <circle cx="286" cy="49" r="5.5" fill="#A16207"/>
-          <path d="M284 44 L281 34 M287 44 L289 34" stroke="#FDE68A" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M284 44 L281 34 M287 44 L289 34" stroke="#FDE047" stroke-width="1.6" stroke-linecap="round"/>
         </g>
         <g class="reindeer-bob" style="animation-delay: 0.25s;">
           <ellipse cx="328" cy="62" rx="17" ry="9" fill="#B45309"/>
@@ -1248,6 +1297,10 @@
         <span class="side-ico">🗓️</span>
         <span>Jadvalim</span>
       </button>
+      <button type="button" class="side-nav-item" data-sync-tab="chatTab">
+        <span class="side-ico">💬</span>
+        <span>Chat</span>
+      </button>
       <button type="button" class="side-nav-item" data-sync-tab="settingsTab">
         <span class="side-ico">⚙️</span>
         <span>Sozlamalar</span>
@@ -1262,7 +1315,7 @@
       <div class="ny-banner">
         <div class="ny-banner-text">
           <span>🎆</span>
-          <span>O‘qituvchi kabineti — 24 soatlik KPI vazifalar, guruhlar, davomat, baholar va darsliklar</span>
+          <span>O‘qituvchi kabineti — 24 soatlik KPI vazifalar, guruhlar, davomat, baholar, darsliklar va chat</span>
         </div>
         <div class="ny-banner-right">
           <div class="refresh-status-pill" id="refreshCountdownBadge">⏳ 20s • Auto: 20s</div>
@@ -1322,6 +1375,7 @@
         <button class="tab-btn" data-tab="assignmentsTab">Vazifalar & Baholash</button>
         <button class="tab-btn" data-tab="lessonsTab">Darsliklar</button>
         <button class="tab-btn" data-tab="scheduleTab">Dars jadvalim</button>
+        <button class="tab-btn" data-tab="chatTab">Chat</button>
         <button class="tab-btn" data-tab="settingsTab">Sozlamalar</button>
       </div>
 
@@ -1338,26 +1392,25 @@
           </div>
 
           <div class="quick-actions-grid">
-            <button type="button" class="quick-action-btn" onclick="activateSection('attendanceTab')">
+            <button type="button" class="quick-action-btn" data-go-tab="attendanceTab">
               <span>📋</span>
               <span>Bugungi davomat</span>
             </button>
-            <button type="button" class="quick-action-btn" onclick="activateSection('skillsTab')">
+            <button type="button" class="quick-action-btn" data-go-tab="skillsTab">
               <span>🏆</span>
               <span>Ko‘nikma baholash</span>
             </button>
-            <button type="button" class="quick-action-btn" onclick="activateSection('assignmentsTab')">
+            <button type="button" class="quick-action-btn" data-go-tab="assignmentsTab">
               <span>📝</span>
               <span>Vazifa berish</span>
             </button>
-            <button type="button" class="quick-action-btn" onclick="activateSection('lessonsTab')">
-              <span>📚</span>
-              <span>Darslik yuklash</span>
+            <button type="button" class="quick-action-btn" data-go-tab="chatTab">
+              <span>💬</span>
+              <span>O‘quvchilar bilan chat</span>
             </button>
           </div>
         </div>
 
-        <!-- 24 SOATLIK KPI ZADANIYALAR KARTASI -->
         <div class="card kpi-tasks-card">
           <div class="kpi-tasks-header">
             <div>
@@ -1369,16 +1422,14 @@
               <span class="kpi-earned-pill" id="kpiDailyPointsBadge">⭐ Bugun: 0 / 100 ball</span>
             </div>
           </div>
-
           <div class="kpi-task-list" id="kpiTaskList"></div>
         </div>
 
-        <!-- USTOZNING O'ZIGA KO'RINADIGAN KPI FAOLLIK / REYTING JADVALI -->
         <div class="card">
           <div class="ny-section-ribbon">🏅 Ustoz KPI faollik ko‘rsatkichi</div>
           <div class="card-header-flex">
             <h2>Bugungi 24 soatlik KPI holatim</h2>
-            <button type="button" class="btn-primary" style="padding:8px 14px; font-size:12px;" onclick="loadTeacherKpiFromServer()">Yangilash</button>
+            <button type="button" class="btn-primary" style="padding:8px 14px; font-size:12px;" id="refreshKpiBtn">Yangilash</button>
           </div>
           <table>
             <thead>
@@ -1444,14 +1495,8 @@
           <table>
             <thead>
               <tr>
-                <th>#</th>
-                <th>O‘quvchi</th>
-                <th>Daraja</th>
-                <th>Guruh</th>
-                <th>Ko‘nikmalar</th>
-                <th>Vazifalar</th>
-                <th>Umumiy ball</th>
-                <th>Tezkor amal</th>
+                <th>#</th><th>O‘quvchi</th><th>Daraja</th><th>Guruh</th>
+                <th>Ko‘nikmalar</th><th>Vazifalar</th><th>Umumiy ball</th><th>Tezkor amal</th>
               </tr>
             </thead>
             <tbody id="studentsTableBody"></tbody>
@@ -1461,7 +1506,6 @@
 
       <!-- 2. DAVOMAT -->
       <div id="attendanceTab" class="section" data-ny-theme="attendance">
-        <!-- 1) BITTA O'QUVCHINI ALOHIDA BELGILASH -->
         <div class="card">
           <div class="form-hero-header">
             <div>
@@ -1493,7 +1537,6 @@
           </form>
         </div>
 
-        <!-- 2) SINF / GURUH VA DARAJA BO'YICHA DAVOMAT -->
         <div class="card">
           <div class="form-hero-header">
             <div>
@@ -1507,9 +1550,7 @@
           <div class="grid-3" style="margin-bottom:14px; align-items:end;">
             <div class="form-group" style="margin-bottom:0;">
               <label for="attGroupFilter">Sinf / Guruh</label>
-              <select id="attGroupFilter">
-                <option value="ALL">Barcha sinf / guruhlar</option>
-              </select>
+              <select id="attGroupFilter"><option value="ALL">Barcha sinf / guruhlar</option></select>
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label for="attLevelFilter">Daraja bo‘yicha filtr</label>
@@ -1547,7 +1588,6 @@
           </table>
         </div>
 
-        <!-- 3) KUN BO'YICHA IXCHAM DAVOMAT TARIXI -->
         <div class="card">
           <div class="ny-section-ribbon">🗓️ Kunlik davomat tarixi</div>
           <div class="card-header-flex">
@@ -1556,10 +1596,8 @@
               <div class="form-hero-sub">Kun qatorini bossangiz, o‘sha kundagi o‘quvchilar ro‘yxati ochiladi</div>
             </div>
             <div class="filter-bar">
-              <input type="date" id="attHistDateFilter" title="Sana bo‘yicha qidirish" />
-              <select id="attHistGroupFilter">
-                <option value="ALL">Barcha guruhlar</option>
-              </select>
+              <input type="date" id="attHistDateFilter" />
+              <select id="attHistGroupFilter"><option value="ALL">Barcha guruhlar</option></select>
               <button type="button" class="btn-select" id="attHistClearBtn" style="padding:9px 12px; font-size:12px;">Tozalash</button>
               <button type="button" class="btn-excel" id="exportAttendanceExcelBtn">Excel (.xls) yuklash</button>
             </div>
@@ -1632,7 +1670,7 @@
               <div class="form-hero-sub">Kun qatorini bossangiz, o‘sha kungi baholash yozuvlari ochiladi</div>
             </div>
             <div class="filter-bar">
-              <input type="date" id="skillHistDateFilter" title="Sana bo‘yicha qidirish" />
+              <input type="date" id="skillHistDateFilter" />
               <button type="button" class="btn-select" id="skillHistClearBtn" style="padding:9px 12px; font-size:12px;">Tozalash</button>
             </div>
           </div>
@@ -1676,12 +1714,9 @@
         <div class="card">
           <div class="ny-section-ribbon">🗓️ Kunlik vazifalar tarixi</div>
           <div class="card-header-flex">
-            <div>
-              <h2>Berilgan vazifalar tarixi (Kun bo‘yicha ixcham)</h2>
-              <div class="form-hero-sub">Kun qatorini bossangiz, o‘sha kuni berilgan vazifalar ochiladi</div>
-            </div>
+            <div><h2>Berilgan vazifalar tarixi (Kun bo‘yicha ixcham)</h2></div>
             <div class="filter-bar">
-              <input type="date" id="asHistDateFilter" title="Sana bo‘yicha qidirish" />
+              <input type="date" id="asHistDateFilter" />
               <button type="button" class="btn-select" id="asHistClearBtn" style="padding:9px 12px; font-size:12px;">Tozalash</button>
             </div>
           </div>
@@ -1691,12 +1726,9 @@
         <div class="card">
           <div class="ny-section-ribbon">✅ Kunlik javoblar va baholash</div>
           <div class="card-header-flex">
-            <div>
-              <h2>O‘quvchilar yuborgan javoblar (Kun bo‘yicha ixcham)</h2>
-              <div class="form-hero-sub">Kun qatorini bossangiz, o‘sha kun kelgan javoblarni tekshirib baholashingiz mumkin</div>
-            </div>
+            <div><h2>O‘quvchilar yuborgan javoblar (Kun bo‘yicha ixcham)</h2></div>
             <div class="filter-bar">
-              <input type="date" id="subHistDateFilter" title="Sana bo‘yicha qidirish" />
+              <input type="date" id="subHistDateFilter" />
               <button type="button" class="btn-select" id="subHistClearBtn" style="padding:9px 12px; font-size:12px;">Tozalash</button>
             </div>
           </div>
@@ -1754,12 +1786,9 @@
         <div class="card">
           <div class="ny-section-ribbon">🗓️ Kunlik darsliklar tarixi</div>
           <div class="card-header-flex">
-            <div>
-              <h2>Yuklangan darsliklar ro‘yxati (Kun bo‘yicha ixcham)</h2>
-              <div class="form-hero-sub">Kun qatorini bossangiz, o‘sha kuni yuklangan darsliklar ochiladi</div>
-            </div>
+            <div><h2>Yuklangan darsliklar ro‘yxati (Kun bo‘yicha ixcham)</h2></div>
             <div class="filter-bar">
-              <input type="date" id="lesHistDateFilter" title="Sana bo‘yicha qidirish" />
+              <input type="date" id="lesHistDateFilter" />
               <button type="button" class="btn-select" id="lesHistClearBtn" style="padding:9px 12px; font-size:12px;">Tozalash</button>
             </div>
           </div>
@@ -1792,7 +1821,48 @@
         </div>
       </div>
 
-      <!-- 7. SOZLAMALAR -->
+      <!-- 7. CHAT -->
+      <div id="chatTab" class="section" data-ny-theme="chat">
+        <div class="card">
+          <div class="ny-section-ribbon">💬 O‘quvchi va guruh chat markazi</div>
+          <div class="card-header-flex">
+            <h2>Yozishmalar</h2>
+            <div class="filter-bar">
+              <input type="text" id="chatSearchInput" placeholder="O‘quvchi yoki guruh qidirish..." />
+              <button type="button" class="btn-select" id="clearCurrentChatBtn" style="padding:9px 12px; font-size:12px;">Suhbatni tozalash</button>
+            </div>
+          </div>
+
+          <div class="chat-layout">
+            <div class="chat-sidebar" id="chatThreadsList"></div>
+
+            <div class="chat-panel">
+              <div class="chat-panel-head">
+                <div>
+                  <div id="chatActiveTitle" style="font-size:15px; font-weight:800; color:var(--heading);">Guruh umumiy chat</div>
+                  <div id="chatActiveSub" style="font-size:12px; color:var(--muted);">Suhbatni tanlang</div>
+                </div>
+                <span class="badge-ok" id="chatSyncModeBadge">Lokal + API tayyor</span>
+              </div>
+
+              <div class="chat-messages" id="chatMessagesBox"></div>
+
+              <div class="chat-quick-replies" id="chatQuickReplies">
+                <button type="button" class="chat-chip-btn" data-quick-msg="Assalomu alaykum! Bugungi uy vazifani tekshirib qo‘ying.">📝 Vazifa eslatma</button>
+                <button type="button" class="chat-chip-btn" data-quick-msg="Darsga 5 daqiqa oldin kiring, yangi mavzu boshlaymiz.">⏰ Dars vaqti</button>
+                <button type="button" class="chat-chip-btn" data-quick-msg="Ajoyib natija! Shunday davom eting.">🌟 Rag‘bat</button>
+              </div>
+
+              <form class="chat-composer" id="chatComposerForm">
+                <input type="text" id="chatMessageInput" placeholder="Xabar yozing..." autocomplete="off" required />
+                <button type="submit" class="btn-primary" style="white-space:nowrap;">Yuborish ➤</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. SOZLAMALAR -->
       <div id="settingsTab" class="section" data-ny-theme="settings">
         <div class="card">
           <div class="ny-section-ribbon">⚙️ Kabinet sozlamalari</div>
@@ -1836,6 +1906,23 @@
       </div>
 
     </div>
+  </div>
+
+  <!-- SUZUVCHI TEZKOR CHAT WIDGET -->
+  <button type="button" class="floating-chat-fab" id="floatingChatFab">💬 Chat</button>
+  <div class="floating-chat-box" id="floatingChatBox" aria-label="Tezkor chat">
+    <div class="float-chat-header">
+      <span id="floatChatTitle">💬 Tezkor chat</span>
+      <button type="button" class="float-chat-close" id="floatChatCloseBtn">✕</button>
+    </div>
+    <div style="padding:8px 10px; border-bottom:1px solid var(--row-border);">
+      <select id="floatChatThreadSelect" style="padding:7px 10px; font-size:12px;"></select>
+    </div>
+    <div class="chat-messages" id="floatChatMessages" style="max-height:240px; padding:10px;"></div>
+    <form class="chat-composer" id="floatChatForm" style="padding:8px 10px;">
+      <input type="text" id="floatChatInput" placeholder="Tezkor xabar..." autocomplete="off" style="padding:8px 10px; font-size:12.5px;" required />
+      <button type="submit" class="btn-primary" style="padding:8px 12px; font-size:12px;">➤</button>
+    </form>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -2009,15 +2096,18 @@
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    function toLocalDateStr(d = new Date()) {
+      const off = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - off).toISOString().slice(0, 10);
+    }
+
     function extractDateOnly(rawVal) {
       if (!rawVal) return 'Noma’lum sana';
       const s = String(rawVal).trim();
       const isoMatch = s.match(/^(\d{4}-\d{2}-\d{2})/);
       if (isoMatch) return isoMatch[1];
       const d = new Date(s);
-      if (!isNaN(d.getTime())) {
-        return d.toISOString().slice(0, 10);
-      }
+      if (!isNaN(d.getTime())) return toLocalDateStr(d);
       return s.slice(0, 10) || 'Noma’lum sana';
     }
 
@@ -2032,6 +2122,13 @@
         else openAccordionKeys.delete(key);
       }
     }
+
+    document.addEventListener('click', (e) => {
+      const header = e.target.closest('.history-day-header');
+      if (header && header.parentElement) {
+        toggleHistoryAccordion(header.parentElement, header.dataset.accKey || '');
+      }
+    });
 
     let toastTimer = null;
     function showToast(msg, durationMs = 3600) {
@@ -2068,6 +2165,9 @@
     document.querySelectorAll('.side-nav-item[data-sync-tab]').forEach(btn => {
       btn.addEventListener('click', () => activateSection(btn.getAttribute('data-sync-tab'), btn));
     });
+    document.querySelectorAll('.quick-action-btn[data-go-tab]').forEach(btn => {
+      btn.addEventListener('click', () => activateSection(btn.getAttribute('data-go-tab')));
+    });
     document.getElementById('logoutBtn').addEventListener('click', () => {
       localStorage.clear();
       window.location.href = '/index.html';
@@ -2094,25 +2194,16 @@
       { key: 'mock_skill_eval', title: 'MOCK TEST / Skill baholash', desc: 'Kunlik yutuq • Bugun kamida 1 o‘quvchini baholash', points: 15 }
     ];
 
-    let kpiStateCache = {
-      day_key: '',
-      completed_keys: [],
-      points_earned: 0,
-      max_points: 100
-    };
+    let kpiStateCache = { day_key: '', completed_keys: [], points_earned: 0, max_points: 100 };
     let activeTogglingKey = null;
 
     function getNext24hResetMs() {
       const now = new Date();
       const tashkentNow = new Date(now.getTime() + 5 * 3600 * 1000);
       const nextMidnightTashkent = new Date(Date.UTC(
-        tashkentNow.getUTCFullYear(),
-        tashkentNow.getUTCMonth(),
-        tashkentNow.getUTCDate() + 1,
-        0, 0, 0, 0
+        tashkentNow.getUTCFullYear(), tashkentNow.getUTCMonth(), tashkentNow.getUTCDate() + 1, 0, 0, 0, 0
       ));
-      const nextResetRealMs = nextMidnightTashkent.getTime() - 5 * 3600 * 1000;
-      return Math.max(0, nextResetRealMs - Date.now());
+      return Math.max(0, (nextMidnightTashkent.getTime() - 5 * 3600 * 1000) - Date.now());
     }
 
     function calculateEarnedKpiPoints(completedKeys, maxPoints = 100) {
@@ -2131,16 +2222,15 @@
 
       const badgeEl = document.getElementById('kpiDailyPointsBadge');
       if (badgeEl) badgeEl.textContent = `⭐ Bugun: ${earnedPoints} / ${maxPoints} ball`;
-
       const topKpiEl = document.getElementById('kpiMyTodayPoints');
       if (topKpiEl) topKpiEl.textContent = `${earnedPoints} ball`;
-
       if (!listEl) return;
+
       listEl.innerHTML = DEFAULT_KPI_TASKS.map(t => {
         const isDone = completedKeys.includes(t.key);
         const isLoading = activeTogglingKey === t.key;
         return `
-          <div class="kpi-task-item ${isDone ? 'completed' : ''} ${isLoading ? 'loading' : ''}" onclick="toggleKpiTask('${t.key}')">
+          <div class="kpi-task-item ${isDone ? 'completed' : ''} ${isLoading ? 'loading' : ''}" data-kpi-key="${escapeHtml(t.key)}">
             <div class="kpi-task-left">
               <span class="kpi-check-circle">${isDone ? '✓' : ''}</span>
               <div>
@@ -2154,6 +2244,11 @@
       }).join('');
     }
 
+    document.getElementById('kpiTaskList')?.addEventListener('click', (e) => {
+      const item = e.target.closest('.kpi-task-item[data-kpi-key]');
+      if (item) toggleKpiTask(item.dataset.kpiKey);
+    });
+
     function renderTeacherKpiSummaryRow() {
       const tbody = document.getElementById('teacherKpiLeaderboardBody');
       if (!tbody) return;
@@ -2165,9 +2260,7 @@
 
       const badge = pts >= 70
         ? '<span class="badge-ok">Juda faol</span>'
-        : pts > 0
-          ? '<span class="badge-warn">Faol</span>'
-          : '<span class="badge-low">Boshlanmagan</span>';
+        : pts > 0 ? '<span class="badge-warn">Faol</span>' : '<span class="badge-low">Boshlanmagan</span>';
 
       tbody.innerHTML = `
         <tr style="background: rgba(59, 130, 246, 0.14);">
@@ -2183,6 +2276,18 @@
           <td>${badge}</td>
         </tr>
       `;
+    }
+
+    async function api(url, method = 'GET', body = null) {
+      const opts = {
+        method,
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }
+      };
+      if (body) opts.body = JSON.stringify(body);
+      const res = await fetch(url, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Xatolik');
+      return data;
     }
 
     async function loadTeacherKpiFromServer() {
@@ -2202,6 +2307,7 @@
       renderKpiTasks();
       renderTeacherKpiSummaryRow();
     }
+    document.getElementById('refreshKpiBtn')?.addEventListener('click', loadTeacherKpiFromServer);
 
     async function toggleKpiTask(taskKey) {
       if (activeTogglingKey) return;
@@ -2210,33 +2316,25 @@
 
       const task = DEFAULT_KPI_TASKS.find(t => t.key === taskKey);
       const currentKeys = Array.isArray(kpiStateCache.completed_keys) ? [...kpiStateCache.completed_keys] : [];
-      const exists = currentKeys.includes(taskKey);
-      const targetCompleted = !exists;
+      const targetCompleted = !currentKeys.includes(taskKey);
 
       try {
-        const res = await api('/api/teacher/kpi/toggle', 'POST', {
-          task_key: taskKey,
-          completed: targetCompleted
-        });
-
+        const res = await api('/api/teacher/kpi/toggle', 'POST', { task_key: taskKey, completed: targetCompleted });
         const nextKeys = Array.isArray(res.completed_keys)
           ? res.completed_keys
           : (targetCompleted ? [...new Set([...currentKeys, taskKey])] : currentKeys.filter(k => k !== taskKey));
-
         const maxPoints = Number(res.max_points) || Number(kpiStateCache.max_points) || 100;
-        const earnedPoints = calculateEarnedKpiPoints(nextKeys, maxPoints);
 
         kpiStateCache = {
           day_key: res.day_key || kpiStateCache.day_key,
           completed_keys: nextKeys,
-          points_earned: earnedPoints,
+          points_earned: calculateEarnedKpiPoints(nextKeys, maxPoints),
           max_points: maxPoints
         };
 
         if (task) {
-          const actuallyCompleted = nextKeys.includes(taskKey);
           showToast(
-            actuallyCompleted
+            nextKeys.includes(taskKey)
               ? `+${task.points} KPI ball tasdiqlandi! 🎉`
               : `-${task.points} KPI ball olib tashlandi`
           );
@@ -2303,7 +2401,7 @@
       syncRefreshUi();
     }, 1000);
 
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = toLocalDateStr();
     document.getElementById('bulkAttDate').value = todayStr;
     document.getElementById('singleAttDate').value = todayStr;
 
@@ -2332,18 +2430,6 @@
       });
     }
 
-    async function api(url, method = 'GET', body = null) {
-      const opts = {
-        method,
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }
-      };
-      if (body) opts.body = JSON.stringify(body);
-      const res = await fetch(url, opts);
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Xatolik');
-      return data;
-    }
-
     function downloadExcelXls(filename, headers, rows) {
       const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const html = `<html><head><meta charset="UTF-8" /></head><body><table border="1"><thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`;
@@ -2362,8 +2448,8 @@
           <tr>
             <td><b>${escapeHtml(g.group_name)}</b></td>
             <td>${escapeHtml(g.level)}</td>
-            <td>${g.students_count} ta</td>
-            <td><b>${g.avg_score}%</b></td>
+            <td>${escapeHtml(g.students_count)} ta</td>
+            <td><b>${escapeHtml(g.avg_score)}%</b></td>
           </tr>
         `).join('') || '<tr><td colspan="4">Guruhlar topilmadi</td></tr>';
       }
@@ -2376,7 +2462,7 @@
             <tr>
               <td><b>${escapeHtml(sub.full_name || '-')}</b></td>
               <td>${escapeHtml(sub.assignment_title || '-')}</td>
-              <td><b>${graded ? sub.grade + '%' : '-'}</b></td>
+              <td><b>${graded ? escapeHtml(sub.grade) + '%' : '-'}</b></td>
               <td>${graded ? '<span class="badge-ok">Baholangan</span>' : '<span class="badge-warn">Kutilmoqda</span>'}</td>
             </tr>
           `;
@@ -2408,16 +2494,29 @@
             </td>
             <td>${escapeHtml(s.level || '-')}</td>
             <td><b>${escapeHtml(s.group_name || '-')}</b></td>
-            <td>${s.skills_avg ?? 0}%</td>
-            <td>${hwText}</td>
-            <td><b>${s.avg_score ?? 0}%</b></td>
-            <td>
-              <button type="button" class="btn-select" onclick="jumpToSkillGrading(${s.id})">Baholash</button>
+            <td>${escapeHtml(s.skills_avg ?? 0)}%</td>
+            <td>${escapeHtml(hwText)}</td>
+            <td><b>${escapeHtml(s.avg_score ?? 0)}%</b></td>
+            <td style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-select" data-grade-student="${Number(s.id)}">Baholash</button>
+              <button type="button" class="btn-select" data-chat-student="st_${Number(s.id)}">Chat</button>
             </td>
           </tr>
         `;
       }).join('') || '<tr><td colspan="8">O‘quvchilar topilmadi</td></tr>';
     }
+
+    document.getElementById('studentsTableBody')?.addEventListener('click', (e) => {
+      const gBtn = e.target.closest('button[data-grade-student]');
+      if (gBtn) return jumpToSkillGrading(Number(gBtn.dataset.gradeStudent));
+      const cBtn = e.target.closest('button[data-chat-student]');
+      if (cBtn) {
+        activeChatThreadId = cBtn.dataset.chatStudent;
+        activateSection('chatTab');
+        renderChatThreads();
+        renderChatMessages();
+      }
+    });
 
     function jumpToSkillGrading(studentId) {
       activateSection('skillsTab');
@@ -2440,13 +2539,12 @@
       downloadExcelXls('oquvchilar_natijalari.xls', ['#', 'Full Name', 'Level', 'Group', 'Grammar', 'Listening', 'Reading', 'Vocabulary', 'Writing', 'Speaking', 'Overall Avg'], rows);
     });
 
-    /* DAVOMAT: GURUHLAR RO'YXATINI TO'LDIRISH VA YAKKA/SINFLIK DAVOMAT */
     function populateAttendanceSelectors() {
       const singleSel = document.getElementById('singleAttStudent');
       if (singleSel) {
         const prev = singleSel.value;
         singleSel.innerHTML = (studentsCache || []).map(s =>
-          `<option value="${s.id}">${escapeHtml(s.full_name)} (Guruh: ${escapeHtml(s.group_name || '-')} • ${escapeHtml(s.level || '-')})</option>`
+          `<option value="${Number(s.id)}">${escapeHtml(s.full_name)} (Guruh: ${escapeHtml(s.group_name || '-')} • ${escapeHtml(s.level || '-')})</option>`
         ).join('') || '<option value="">O‘quvchilar yo‘q</option>';
         if (prev && studentsCache.some(s => String(s.id) === String(prev))) singleSel.value = prev;
       }
@@ -2487,15 +2585,10 @@
       const status = document.getElementById('singleAttStatus').value;
       if (!student_id || !lesson_date) return showToast('O‘quvchi va sanani tanlang!');
       try {
-        await api('/api/teacher/attendance/bulk', 'POST', {
-          lesson_date,
-          records: [{ student_id, status }]
-        });
+        await api('/api/teacher/attendance/bulk', 'POST', { lesson_date, records: [{ student_id, status }] });
         showToast('Bitta o‘quvchi davomati saqlandi! ✅');
         await loadAttendanceHistory();
-      } catch (err) {
-        showToast(err.message);
-      }
+      } catch (err) { showToast(err.message); }
     });
 
     function renderBulkAttendance() {
@@ -2509,9 +2602,7 @@
 
       const badge = document.getElementById('bulkAttCountBadge');
       if (badge) {
-        badge.textContent = grp === 'ALL'
-          ? `Jami: ${list.length} ta o‘quvchi`
-          : `Guruh ${grp}: ${list.length} ta o‘quvchi`;
+        badge.textContent = grp === 'ALL' ? `Jami: ${list.length} ta o‘quvchi` : `Guruh ${grp}: ${list.length} ta o‘quvchi`;
       }
 
       document.getElementById('bulkAttendanceBody').innerHTML = list.map(s => `
@@ -2525,7 +2616,7 @@
           <td><b>${escapeHtml(s.group_name || '-')}</b></td>
           <td>${escapeHtml(s.level || '-')}</td>
           <td>
-            <select class="bulk-att-select" data-student-id="${s.id}" style="max-width:170px;">
+            <select class="bulk-att-select" data-student-id="${Number(s.id)}" style="max-width:170px;">
               <option value="present">Present</option>
               <option value="absent">Absent</option>
               <option value="excused">Excused</option>
@@ -2561,11 +2652,9 @@
       } catch (err) { showToast(err.message); }
     });
 
-    /* KUN BO'YICHA IXCHAM DAVOMAT TARIXI */
     function renderAttendanceDailyAccordion() {
       const container = document.getElementById('attendanceDailyAccordion');
       if (!container) return;
-
       const filterDate = document.getElementById('attHistDateFilter')?.value || '';
       const filterGroup = document.getElementById('attHistGroupFilter')?.value || 'ALL';
 
@@ -2589,7 +2678,6 @@
       });
 
       const dates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
-
       container.innerHTML = dates.map(dKey => {
         const items = byDate[dKey];
         const groups = Array.from(new Set(items.map(x => x.group_name).filter(Boolean)));
@@ -2603,22 +2691,13 @@
           const stLower = String(a.status || '').toLowerCase();
           const badge = stLower === 'present'
             ? '<span class="badge-ok">Present</span>'
-            : stLower === 'absent'
-              ? '<span class="badge-low">Absent</span>'
-              : '<span class="badge-warn">Excused</span>';
-          return `
-            <tr>
-              <td><b>${escapeHtml(a.full_name || '-')}</b></td>
-              <td>${escapeHtml(a.group_name || '-')}</td>
-              <td>${escapeHtml(a.level || '-')}</td>
-              <td>${badge}</td>
-            </tr>
-          `;
+            : stLower === 'absent' ? '<span class="badge-low">Absent</span>' : '<span class="badge-warn">Excused</span>';
+          return `<tr><td><b>${escapeHtml(a.full_name || '-')}</b></td><td>${escapeHtml(a.group_name || '-')}</td><td>${escapeHtml(a.level || '-')}</td><td>${badge}</td></tr>`;
         }).join('');
 
         return `
           <div class="history-day-card ${isOpen ? 'open' : ''}">
-            <div class="history-day-header" onclick="toggleHistoryAccordion(this.parentElement, '${accKey}')">
+            <div class="history-day-header" data-acc-key="${escapeHtml(accKey)}">
               <div class="history-day-left">
                 <span class="history-date-title">🗓️ ${escapeHtml(dKey)}</span>
                 ${groups.length ? `<span class="history-group-pill">Guruh: ${escapeHtml(groups.join(', '))}</span>` : ''}
@@ -2633,9 +2712,7 @@
             </div>
             <div class="history-day-body">
               <table>
-                <thead>
-                  <tr><th>O‘quvchi</th><th>Guruh</th><th>Daraja</th><th>Holat</th></tr>
-                </thead>
+                <thead><tr><th>O‘quvchi</th><th>Guruh</th><th>Daraja</th><th>Holat</th></tr></thead>
                 <tbody>${rowsHtml}</tbody>
               </table>
             </div>
@@ -2647,10 +2724,8 @@
     document.getElementById('attHistDateFilter')?.addEventListener('change', renderAttendanceDailyAccordion);
     document.getElementById('attHistGroupFilter')?.addEventListener('change', renderAttendanceDailyAccordion);
     document.getElementById('attHistClearBtn')?.addEventListener('click', () => {
-      const dInp = document.getElementById('attHistDateFilter');
-      const gSel = document.getElementById('attHistGroupFilter');
-      if (dInp) dInp.value = '';
-      if (gSel) gSel.value = 'ALL';
+      if (document.getElementById('attHistDateFilter')) document.getElementById('attHistDateFilter').value = '';
+      if (document.getElementById('attHistGroupFilter')) document.getElementById('attHistGroupFilter').value = 'ALL';
       renderAttendanceDailyAccordion();
     });
 
@@ -2667,7 +2742,6 @@
       downloadExcelXls('davomat_jurnali.xls', ['Date', 'Student', 'Group', 'Level', 'Status'], rows);
     });
 
-    /* KO'NIKMALAR & REYTING + KUN BO'YICHA BAHOLAR TARIXI */
     function updateLiveSkillPreview() {
       const id = Number(document.getElementById('skStudentSelect')?.value);
       const st = studentsCache.find(x => x.id === id);
@@ -2722,12 +2796,8 @@
     function renderSkillEvaluationsDailyAccordion() {
       const container = document.getElementById('skillEvaluationsAccordion');
       if (!container) return;
-
       const filterDate = document.getElementById('skillHistDateFilter')?.value || '';
-      const filtered = (skillEvalsCache || []).filter(ev => {
-        const dStr = extractDateOnly(ev.created_at);
-        return !filterDate || dStr === filterDate;
-      });
+      const filtered = (skillEvalsCache || []).filter(ev => !filterDate || extractDateOnly(ev.created_at) === filterDate);
 
       if (filtered.length === 0) {
         container.innerHTML = '<div style="padding:14px; color:var(--muted); font-weight:700;">Baholar tarixi topilmadi</div>';
@@ -2742,12 +2812,10 @@
       });
 
       const dates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
-
       container.innerHTML = dates.map(dKey => {
         const items = byDate[dKey];
         const accKey = `skill_${dKey}`;
         const isOpen = openAccordionKeys.has(accKey);
-
         const avgDay = Math.round(items.reduce((sum, ev) => {
           const sAvg = ((Number(ev.grammar)||0)+(Number(ev.listening)||0)+(Number(ev.reading)||0)+(Number(ev.vocabulary)||0)+(Number(ev.writing)||0)+(Number(ev.speaking)||0)) / 6;
           return sum + sAvg;
@@ -2757,15 +2825,15 @@
           <tr>
             <td>${escapeHtml(ev.created_at || '-')}</td>
             <td><b>${escapeHtml(ev.full_name || '-')}</b></td>
-            <td>${ev.grammar ?? 0}%</td><td>${ev.listening ?? 0}%</td><td>${ev.reading ?? 0}%</td>
-            <td>${ev.vocabulary ?? 0}%</td><td>${ev.writing ?? 0}%</td><td>${ev.speaking ?? 0}%</td>
+            <td>${escapeHtml(ev.grammar ?? 0)}%</td><td>${escapeHtml(ev.listening ?? 0)}%</td><td>${escapeHtml(ev.reading ?? 0)}%</td>
+            <td>${escapeHtml(ev.vocabulary ?? 0)}%</td><td>${escapeHtml(ev.writing ?? 0)}%</td><td>${escapeHtml(ev.speaking ?? 0)}%</td>
             <td>${escapeHtml(ev.created_by || '-')}</td>
           </tr>
         `).join('');
 
         return `
           <div class="history-day-card ${isOpen ? 'open' : ''}">
-            <div class="history-day-header" onclick="toggleHistoryAccordion(this.parentElement, '${accKey}')">
+            <div class="history-day-header" data-acc-key="${escapeHtml(accKey)}">
               <div class="history-day-left">
                 <span class="history-date-title">🗓️ ${escapeHtml(dKey)}</span>
                 <span class="history-group-pill">${items.length} ta baholash</span>
@@ -2777,11 +2845,7 @@
             </div>
             <div class="history-day-body">
               <table>
-                <thead>
-                  <tr>
-                    <th>Vaqt</th><th>O‘quvchi</th><th>Grammar</th><th>Listening</th><th>Reading</th><th>Vocab</th><th>Writing</th><th>Speaking</th><th>Ustoz</th>
-                  </tr>
-                </thead>
+                <thead><tr><th>Vaqt</th><th>O‘quvchi</th><th>Grammar</th><th>Listening</th><th>Reading</th><th>Vocab</th><th>Writing</th><th>Speaking</th><th>Ustoz</th></tr></thead>
                 <tbody>${rowsHtml}</tbody>
               </table>
             </div>
@@ -2792,8 +2856,7 @@
 
     document.getElementById('skillHistDateFilter')?.addEventListener('change', renderSkillEvaluationsDailyAccordion);
     document.getElementById('skillHistClearBtn')?.addEventListener('click', () => {
-      const inp = document.getElementById('skillHistDateFilter');
-      if (inp) inp.value = '';
+      if (document.getElementById('skillHistDateFilter')) document.getElementById('skillHistDateFilter').value = '';
       renderSkillEvaluationsDailyAccordion();
     });
 
@@ -2812,10 +2875,10 @@
               </span>
             </td>
             <td>${escapeHtml(s.level || '-')}</td>
-            <td>${s.grammar ?? 0}%</td><td>${s.listening ?? 0}%</td><td>${s.reading ?? 0}%</td>
-            <td>${s.vocabulary ?? 0}%</td><td>${s.writing ?? 0}%</td><td>${s.speaking ?? 0}%</td>
-            <td><b>${s.avg_score ?? 0}%</b></td>
-            <td><button type="button" class="btn-select" onclick="jumpToSkillGrading(${s.id})">Tanlash</button></td>
+            <td>${escapeHtml(s.grammar ?? 0)}%</td><td>${escapeHtml(s.listening ?? 0)}%</td><td>${escapeHtml(s.reading ?? 0)}%</td>
+            <td>${escapeHtml(s.vocabulary ?? 0)}%</td><td>${escapeHtml(s.writing ?? 0)}%</td><td>${escapeHtml(s.speaking ?? 0)}%</td>
+            <td><b>${escapeHtml(s.avg_score ?? 0)}%</b></td>
+            <td><button type="button" class="btn-select" data-select-skill="${Number(s.id)}">Tanlash</button></td>
           </tr>
         `;
       }).join('') || '<tr><td colspan="11">Ma’lumot yo‘q</td></tr>';
@@ -2823,7 +2886,11 @@
       renderSkillEvaluationsDailyAccordion();
     }
 
-    /* VAZIFALAR & JAVOBLAR (KUN BO'YICHA IXCHAM TARIX) */
+    document.getElementById('skillsRankingBody')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-select-skill]');
+      if (btn) jumpToSkillGrading(Number(btn.dataset.selectSkill));
+    });
+
     document.getElementById('assignmentForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
@@ -2841,8 +2908,8 @@
     });
 
     async function gradeSubmission(subId) {
-      const grade = document.getElementById(`gradeInp_${subId}`).value;
-      const feedback = document.getElementById(`fbInp_${subId}`).value;
+      const grade = document.getElementById(`gradeInp_${subId}`)?.value;
+      const feedback = document.getElementById(`fbInp_${subId}`)?.value;
       try {
         await api(`/api/teacher/submissions/${subId}/grade`, 'PUT', { grade, teacher_feedback: feedback });
         showToast('Vazifa baholandi!');
@@ -2850,14 +2917,23 @@
       } catch (err) { showToast(err.message); }
     }
 
+    document.getElementById('submissionsDailyAccordion')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-grade-sub]');
+      if (btn) gradeSubmission(Number(btn.dataset.gradeSub));
+    });
+
+    function safeExternalUrl(rawUrl) {
+      if (!rawUrl || typeof rawUrl !== 'string') return '';
+      const tr = rawUrl.trim();
+      if (/^https?:\/\//i.test(tr) || tr.startsWith('/')) return tr;
+      return '';
+    }
+
     function renderAssignmentsAndSubmissions() {
       const asContainer = document.getElementById('assignmentsDailyAccordion');
       if (asContainer) {
         const filterDate = document.getElementById('asHistDateFilter')?.value || '';
-        const filteredAs = (assignmentsCache || []).filter(a => {
-          const dStr = extractDateOnly(a.created_at || a.due_date);
-          return !filterDate || dStr === filterDate;
-        });
+        const filteredAs = (assignmentsCache || []).filter(a => !filterDate || extractDateOnly(a.created_at || a.due_date) === filterDate);
 
         if (filteredAs.length === 0) {
           asContainer.innerHTML = '<div style="padding:14px; color:var(--muted); font-weight:700;">Hali vazifalar yo‘q</div>';
@@ -2876,32 +2952,23 @@
             const isOpen = openAccordionKeys.has(accKey);
             const rowsHtml = items.map(a => `
               <tr>
-                <td>#${a.id}</td>
-                <td><b>${escapeHtml(a.title)}</b></td>
-                <td>${escapeHtml(a.description || '-')}</td>
-                <td><b>${escapeHtml(a.level || 'ALL')}</b></td>
+                <td>#${escapeHtml(a.id)}</td><td><b>${escapeHtml(a.title)}</b></td>
+                <td>${escapeHtml(a.description || '-')}</td><td><b>${escapeHtml(a.level || 'ALL')}</b></td>
                 <td>${escapeHtml(a.due_date || '-')}</td>
               </tr>
             `).join('');
 
             return `
               <div class="history-day-card ${isOpen ? 'open' : ''}">
-                <div class="history-day-header" onclick="toggleHistoryAccordion(this.parentElement, '${accKey}')">
+                <div class="history-day-header" data-acc-key="${escapeHtml(accKey)}">
                   <div class="history-day-left">
                     <span class="history-date-title">🗓️ ${escapeHtml(dKey)}</span>
                     <span class="history-group-pill">${items.length} ta vazifa</span>
                   </div>
-                  <div class="history-day-right">
-                    <span class="history-toggle-lbl">${isOpen ? '▲ Yopish' : '▼ Ochish'}</span>
-                  </div>
+                  <div class="history-day-right"><span class="history-toggle-lbl">${isOpen ? '▲ Yopish' : '▼ Ochish'}</span></div>
                 </div>
                 <div class="history-day-body">
-                  <table>
-                    <thead>
-                      <tr><th>#</th><th>Nomi</th><th>Izoh</th><th>Daraja</th><th>Muddat</th></tr>
-                    </thead>
-                    <tbody>${rowsHtml}</tbody>
-                  </table>
+                  <table><thead><tr><th>#</th><th>Nomi</th><th>Izoh</th><th>Daraja</th><th>Muddat</th></tr></thead><tbody>${rowsHtml}</tbody></table>
                 </div>
               </div>
             `;
@@ -2912,10 +2979,7 @@
       const subContainer = document.getElementById('submissionsDailyAccordion');
       if (subContainer) {
         const filterDate = document.getElementById('subHistDateFilter')?.value || '';
-        const filteredSub = (submissionsCache || []).filter(sub => {
-          const dStr = extractDateOnly(sub.submitted_at || sub.created_at || sub.updated_at);
-          return !filterDate || dStr === filterDate;
-        });
+        const filteredSub = (submissionsCache || []).filter(sub => !filterDate || extractDateOnly(sub.submitted_at || sub.created_at || sub.updated_at) === filterDate);
 
         if (filteredSub.length === 0) {
           subContainer.innerHTML = '<div style="padding:14px; color:var(--muted); font-weight:700;">Hali javoblar kelmagan</div>';
@@ -2935,21 +2999,24 @@
             const accKey = `sub_${dKey}`;
             const isOpen = openAccordionKeys.has(accKey) || pendingCnt > 0;
 
-            const rowsHtml = items.map(sub => `
-              <tr>
-                <td><b>${escapeHtml(sub.full_name || '-')}</b></td>
-                <td>${escapeHtml(sub.assignment_title || '-')}</td>
-                <td>${escapeHtml(sub.answer_text || '-')}</td>
-                <td>${sub.answer_url ? `<a href="${escapeHtml(sub.answer_url)}" target="_blank">Havola</a>` : '-'}</td>
-                <td><input type="number" id="gradeInp_${sub.id}" value="${sub.grade ?? ''}" min="0" max="100" style="width:78px; padding:6px;" /></td>
-                <td><input type="text" id="fbInp_${sub.id}" value="${escapeHtml(sub.teacher_feedback || '')}" placeholder="Izoh..." style="width:150px; padding:6px;" /></td>
-                <td><button type="button" class="btn-primary" style="padding:6px 12px; font-size:12px;" onclick="gradeSubmission(${sub.id})">Saqlash</button></td>
-              </tr>
-            `).join('');
+            const rowsHtml = items.map(sub => {
+              const safeHref = safeExternalUrl(sub.answer_url);
+              return `
+                <tr>
+                  <td><b>${escapeHtml(sub.full_name || '-')}</b></td>
+                  <td>${escapeHtml(sub.assignment_title || '-')}</td>
+                  <td>${escapeHtml(sub.answer_text || '-')}</td>
+                  <td>${safeHref ? `<a href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer">Havola</a>` : '-'}</td>
+                  <td><input type="number" id="gradeInp_${Number(sub.id)}" value="${escapeHtml(sub.grade ?? '')}" min="0" max="100" style="width:78px; padding:6px;" /></td>
+                  <td><input type="text" id="fbInp_${Number(sub.id)}" value="${escapeHtml(sub.teacher_feedback || '')}" placeholder="Izoh..." style="width:150px; padding:6px;" /></td>
+                  <td><button type="button" class="btn-primary" style="padding:6px 12px; font-size:12px;" data-grade-sub="${Number(sub.id)}">Saqlash</button></td>
+                </tr>
+              `;
+            }).join('');
 
             return `
               <div class="history-day-card ${isOpen ? 'open' : ''}">
-                <div class="history-day-header" onclick="toggleHistoryAccordion(this.parentElement, '${accKey}')">
+                <div class="history-day-header" data-acc-key="${escapeHtml(accKey)}">
                   <div class="history-day-left">
                     <span class="history-date-title">🗓️ ${escapeHtml(dKey)}</span>
                     <span class="history-count-meta">${items.length} ta javob</span>
@@ -2961,12 +3028,7 @@
                   </div>
                 </div>
                 <div class="history-day-body">
-                  <table>
-                    <thead>
-                      <tr><th>O‘quvchi</th><th>Vazifa</th><th>Javob matni</th><th>Havola</th><th>Baho (0-100)</th><th>Izoh</th><th>Amal</th></tr>
-                    </thead>
-                    <tbody>${rowsHtml}</tbody>
-                  </table>
+                  <table><thead><tr><th>O‘quvchi</th><th>Vazifa</th><th>Javob matni</th><th>Havola</th><th>Baho (0-100)</th><th>Izoh</th><th>Amal</th></tr></thead><tbody>${rowsHtml}</tbody></table>
                 </div>
               </div>
             `;
@@ -2977,18 +3039,15 @@
 
     document.getElementById('asHistDateFilter')?.addEventListener('change', renderAssignmentsAndSubmissions);
     document.getElementById('asHistClearBtn')?.addEventListener('click', () => {
-      const inp = document.getElementById('asHistDateFilter');
-      if (inp) inp.value = '';
+      if (document.getElementById('asHistDateFilter')) document.getElementById('asHistDateFilter').value = '';
       renderAssignmentsAndSubmissions();
     });
     document.getElementById('subHistDateFilter')?.addEventListener('change', renderAssignmentsAndSubmissions);
     document.getElementById('subHistClearBtn')?.addEventListener('click', () => {
-      const inp = document.getElementById('subHistDateFilter');
-      if (inp) inp.value = '';
+      if (document.getElementById('subHistDateFilter')) document.getElementById('subHistDateFilter').value = '';
       renderAssignmentsAndSubmissions();
     });
 
-    /* DARSLIKLAR (KUN BO'YICHA IXCHAM TARIX) */
     document.getElementById('lessonForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
@@ -3019,12 +3078,8 @@
     function renderLessons() {
       const container = document.getElementById('lessonsDailyAccordion');
       if (!container) return;
-
       const filterDate = document.getElementById('lesHistDateFilter')?.value || '';
-      const filtered = (lessonsCache || []).filter(l => {
-        const dStr = extractDateOnly(l.created_at);
-        return !filterDate || dStr === filterDate;
-      });
+      const filtered = (lessonsCache || []).filter(l => !filterDate || extractDateOnly(l.created_at) === filterDate);
 
       if (filtered.length === 0) {
         container.innerHTML = '<div style="padding:14px; color:var(--muted); font-weight:700;">Darsliklar topilmadi</div>';
@@ -3039,45 +3094,30 @@
       });
 
       const dates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
-
       container.innerHTML = dates.map(dKey => {
         const items = byDate[dKey];
         const accKey = `les_${dKey}`;
         const isOpen = openAccordionKeys.has(accKey);
-
         const rowsHtml = items.map(l => {
-          const linkHtml = l.file_url
-            ? `<a href="${escapeHtml(l.file_url)}" target="_blank">${escapeHtml(l.file_name || 'Faylni ochish')}</a>`
-            : (l.material_url ? `<a href="${escapeHtml(l.material_url)}" target="_blank">Havolani ochish</a>` : '-');
-          return `
-            <tr>
-              <td>#${l.id}</td>
-              <td><b>${escapeHtml(l.title)}</b></td>
-              <td><b>${escapeHtml(l.level || 'ALL')}</b></td>
-              <td>${escapeHtml(l.description || '-')}</td>
-              <td>${linkHtml}</td>
-            </tr>
-          `;
+          const safeFile = safeExternalUrl(l.file_url);
+          const safeMat = safeExternalUrl(l.material_url);
+          const linkHtml = safeFile
+            ? `<a href="${escapeHtml(safeFile)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.file_name || 'Faylni ochish')}</a>`
+            : (safeMat ? `<a href="${escapeHtml(safeMat)}" target="_blank" rel="noopener noreferrer">Havolani ochish</a>` : '-');
+          return `<tr><td>#${escapeHtml(l.id)}</td><td><b>${escapeHtml(l.title)}</b></td><td><b>${escapeHtml(l.level || 'ALL')}</b></td><td>${escapeHtml(l.description || '-')}</td><td>${linkHtml}</td></tr>`;
         }).join('');
 
         return `
           <div class="history-day-card ${isOpen ? 'open' : ''}">
-            <div class="history-day-header" onclick="toggleHistoryAccordion(this.parentElement, '${accKey}')">
+            <div class="history-day-header" data-acc-key="${escapeHtml(accKey)}">
               <div class="history-day-left">
                 <span class="history-date-title">🗓️ ${escapeHtml(dKey)}</span>
                 <span class="history-group-pill">${items.length} ta darslik</span>
               </div>
-              <div class="history-day-right">
-                <span class="history-toggle-lbl">${isOpen ? '▲ Yopish' : '▼ Ochish'}</span>
-              </div>
+              <div class="history-day-right"><span class="history-toggle-lbl">${isOpen ? '▲ Yopish' : '▼ Ochish'}</span></div>
             </div>
             <div class="history-day-body">
-              <table>
-                <thead>
-                  <tr><th>#</th><th>Nomi</th><th>Daraja</th><th>Izoh</th><th>Fayl / Havola</th></tr>
-                </thead>
-                <tbody>${rowsHtml}</tbody>
-              </table>
+              <table><thead><tr><th>#</th><th>Nomi</th><th>Daraja</th><th>Izoh</th><th>Fayl / Havola</th></tr></thead><tbody>${rowsHtml}</tbody></table>
             </div>
           </div>
         `;
@@ -3086,36 +3126,183 @@
 
     document.getElementById('lesHistDateFilter')?.addEventListener('change', renderLessons);
     document.getElementById('lesHistClearBtn')?.addEventListener('click', () => {
-      const inp = document.getElementById('lesHistDateFilter');
-      if (inp) inp.value = '';
+      if (document.getElementById('lesHistDateFilter')) document.getElementById('lesHistDateFilter').value = '';
       renderLessons();
     });
 
     function renderSchedules() {
       document.getElementById('myTeacherSchedulesBody').innerHTML = (teacherSchedulesCache || []).map((sc, idx) => {
         const extra = [sc.room_name, sc.note].filter(Boolean).join(' • ') || '-';
-        return `
-          <tr>
-            <td>#${idx + 1}</td>
-            <td><b>${escapeHtml(sc.group_name)}</b></td>
-            <td>${escapeHtml(sc.level || '-')}</td>
-            <td>${escapeHtml(sc.days_of_week)}</td>
-            <td><b>${escapeHtml(sc.lesson_time)}</b></td>
-            <td>${escapeHtml(extra)}</td>
-          </tr>
-        `;
+        return `<tr><td>#${idx + 1}</td><td><b>${escapeHtml(sc.group_name)}</b></td><td>${escapeHtml(sc.level || '-')}</td><td>${escapeHtml(sc.days_of_week)}</td><td><b>${escapeHtml(sc.lesson_time)}</b></td><td>${escapeHtml(extra)}</td></tr>`;
       }).join('') || '<tr><td colspan="6">Sizga hali maxsus dars jadvali biriktirilmagan</td></tr>';
 
       document.getElementById('generalSchedulesBody').innerHTML = (generalSchedulesCache || []).map(sc => `
-        <tr>
-          <td><b>${escapeHtml(sc.group_name)}</b></td>
-          <td>${escapeHtml(sc.level)}</td>
-          <td>${escapeHtml(sc.day_of_week)}</td>
-          <td><b>${escapeHtml(sc.lesson_time)}</b></td>
-          <td>${escapeHtml(sc.room_or_teacher)}</td>
-        </tr>
+        <tr><td><b>${escapeHtml(sc.group_name)}</b></td><td>${escapeHtml(sc.level)}</td><td>${escapeHtml(sc.day_of_week)}</td><td><b>${escapeHtml(sc.lesson_time)}</b></td><td>${escapeHtml(sc.room_or_teacher)}</td></tr>
       `).join('') || '<tr><td colspan="5">Umumiy jadval bo‘sh</td></tr>';
     }
+
+    /* ================= CHAT LOGIC ================= */
+    const CHAT_STORAGE_KEY = 'empower_teacher_chat_v1';
+    let chatMessagesStore = (() => {
+      try {
+        return JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY) || '{}');
+      } catch (_) {
+        return {};
+      }
+    })();
+    let activeChatThreadId = 'grp_all';
+
+    function saveChatStore() {
+      try { localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(chatMessagesStore)); } catch (_) {}
+    }
+
+    function getChatThreads() {
+      const list = [
+        { id: 'grp_all', name: '📢 Barcha o‘quvchilar', sub: 'Umumiy e’lonlar va dars xabarlari' }
+      ];
+      (groupsSummaryCache || []).forEach(g => {
+        list.push({
+          id: `grp_${g.group_name}`,
+          name: `🏫 Guruh: ${g.group_name}`,
+          sub: `${g.level || ''} • ${g.students_count || 0} o‘quvchi`
+        });
+      });
+      (studentsCache || []).forEach(s => {
+        list.push({
+          id: `st_${s.id}`,
+          name: `👤 ${s.full_name}`,
+          sub: `Guruh: ${s.group_name || '-'} • ${s.level || '-'}`
+        });
+      });
+      return list;
+    }
+
+    function renderChatThreads() {
+      const q = (document.getElementById('chatSearchInput')?.value || '').toLowerCase().trim();
+      const threads = getChatThreads().filter(t =>
+        !q || t.name.toLowerCase().includes(q) || t.sub.toLowerCase().includes(q)
+      );
+
+      if (!threads.some(t => t.id === activeChatThreadId) && threads.length) {
+        activeChatThreadId = threads[0].id;
+      }
+
+      const listEl = document.getElementById('chatThreadsList');
+      if (listEl) {
+        listEl.innerHTML = threads.map(t => `
+          <button type="button" class="chat-thread-item ${t.id === activeChatThreadId ? 'active' : ''}" data-thread-id="${escapeHtml(t.id)}">
+            <div class="chat-thread-meta">
+              <div class="chat-thread-name">${escapeHtml(t.name)}</div>
+              <div class="chat-thread-sub">${escapeHtml(t.sub)}</div>
+            </div>
+          </button>
+        `).join('') || '<div style="padding:10px; font-size:12px; color:var(--muted);">Suhbat topilmadi</div>';
+      }
+
+      const floatSel = document.getElementById('floatChatThreadSelect');
+      if (floatSel) {
+        floatSel.innerHTML = getChatThreads().map(t =>
+          `<option value="${escapeHtml(t.id)}" ${t.id === activeChatThreadId ? 'selected' : ''}>${escapeHtml(t.name)}</option>`
+        ).join('');
+      }
+
+      const current = getChatThreads().find(t => t.id === activeChatThreadId);
+      const titleEl = document.getElementById('chatActiveTitle');
+      const subEl = document.getElementById('chatActiveSub');
+      const floatTitleEl = document.getElementById('floatChatTitle');
+      if (titleEl) titleEl.textContent = current ? current.name : 'Chat';
+      if (subEl) subEl.textContent = current ? current.sub : '';
+      if (floatTitleEl) floatTitleEl.textContent = `💬 ${current ? current.name : 'Tezkor chat'}`;
+    }
+
+    function renderChatMessages() {
+      const msgs = Array.isArray(chatMessagesStore[activeChatThreadId]) ? chatMessagesStore[activeChatThreadId] : [];
+      const html = msgs.length
+        ? msgs.map(m => `
+            <div class="chat-bubble ${m.sender === 'me' ? 'me' : 'them'}">
+              <div>${escapeHtml(m.text)}</div>
+              <div class="chat-time">${escapeHtml(m.time || '')}</div>
+            </div>
+          `).join('')
+        : '<div style="margin:auto; text-align:center; color:var(--muted); font-size:13px; font-weight:700;">Hali xabarlar yo‘q. Birinchi xabarni yuboring!</div>';
+
+      const mainBox = document.getElementById('chatMessagesBox');
+      if (mainBox) { mainBox.innerHTML = html; mainBox.scrollTop = mainBox.scrollHeight; }
+
+      const floatBox = document.getElementById('floatChatMessages');
+      if (floatBox) { floatBox.innerHTML = html; floatBox.scrollTop = floatBox.scrollHeight; }
+    }
+
+    async function sendChatMessage(rawText) {
+      const text = String(rawText || '').trim();
+      if (!text) return;
+
+      const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      if (!Array.isArray(chatMessagesStore[activeChatThreadId])) {
+        chatMessagesStore[activeChatThreadId] = [];
+      }
+      chatMessagesStore[activeChatThreadId].push({ sender: 'me', text, time: nowTime });
+      saveChatStore();
+      renderChatMessages();
+
+      try {
+        await api('/api/teacher/chat/send', 'POST', { thread_id: activeChatThreadId, message: text });
+      } catch (_) {
+        // Backend chat endpoint hali qo'shilmagan bo'lsa lokal saqlab davom etadi
+      }
+    }
+
+    document.getElementById('chatThreadsList')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chat-thread-item[data-thread-id]');
+      if (!btn) return;
+      activeChatThreadId = btn.dataset.threadId;
+      renderChatThreads();
+      renderChatMessages();
+    });
+
+    document.getElementById('chatSearchInput')?.addEventListener('input', renderChatThreads);
+
+    document.getElementById('chatComposerForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('chatMessageInput');
+      const val = inp.value;
+      inp.value = '';
+      await sendChatMessage(val);
+    });
+
+    document.getElementById('chatQuickReplies')?.addEventListener('click', async (e) => {
+      const chip = e.target.closest('.chat-chip-btn[data-quick-msg]');
+      if (chip) await sendChatMessage(chip.dataset.quickMsg);
+    });
+
+    document.getElementById('clearCurrentChatBtn')?.addEventListener('click', () => {
+      chatMessagesStore[activeChatThreadId] = [];
+      saveChatStore();
+      renderChatMessages();
+      showToast('Tanlangan suhbat tozalandi');
+    });
+
+    const floatBox = document.getElementById('floatingChatBox');
+    document.getElementById('floatingChatFab')?.addEventListener('click', () => {
+      floatBox?.classList.toggle('open');
+      renderChatThreads();
+      renderChatMessages();
+    });
+    document.getElementById('floatChatCloseBtn')?.addEventListener('click', () => {
+      floatBox?.classList.remove('open');
+    });
+    document.getElementById('floatChatThreadSelect')?.addEventListener('change', (e) => {
+      activeChatThreadId = e.target.value;
+      renderChatThreads();
+      renderChatMessages();
+    });
+    document.getElementById('floatChatForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('floatChatInput');
+      const val = inp.value;
+      inp.value = '';
+      await sendChatMessage(val);
+    });
 
     async function loadTeacherDashboard() {
       try {
@@ -3131,19 +3318,6 @@
         if (avatarEl) avatarEl.src = getPhotoSrc(tch);
         document.getElementById('settingsTeacherInfo').textContent =
           `${displayName} • Login: ${tch.username || '-'} • Tel: ${tch.phone || '-'}`;
-
-        if (data.kpi) {
-          const maxPts = Number(data.kpi.max_points) || 100;
-          const keys = Array.isArray(data.kpi.completed_keys) ? data.kpi.completed_keys : [];
-          kpiStateCache = {
-            day_key: data.kpi.day_key || '',
-            completed_keys: keys,
-            points_earned: calculateEarnedKpiPoints(keys, maxPts),
-            max_points: maxPts
-          };
-          renderKpiTasks();
-          renderTeacherKpiSummaryRow();
-        }
 
         studentsCache = Array.isArray(data.students) ? data.students : [];
         groupsSummaryCache = Array.isArray(data.groupsSummary) ? data.groupsSummary : [];
@@ -3164,7 +3338,7 @@
         const skSel = document.getElementById('skStudentSelect');
         if (skSel) {
           skSel.innerHTML = studentsCache.map(s =>
-            `<option value="${s.id}">${escapeHtml(s.full_name)} (${escapeHtml(s.level)} • ${escapeHtml(s.group_name)})</option>`
+            `<option value="${Number(s.id)}">${escapeHtml(s.full_name)} (${escapeHtml(s.level)} • ${escapeHtml(s.group_name)})</option>`
           ).join('');
           if (prevSkId && studentsCache.some(s => String(s.id) === String(prevSkId))) {
             skSel.value = prevSkId;
@@ -3179,7 +3353,23 @@
         renderAssignmentsAndSubmissions();
         renderLessons();
         renderSchedules();
-        await loadTeacherKpiFromServer();
+        renderChatThreads();
+        renderChatMessages();
+
+        if (data.kpi) {
+          const maxPts = Number(data.kpi.max_points) || 100;
+          const keys = Array.isArray(data.kpi.completed_keys) ? data.kpi.completed_keys : [];
+          kpiStateCache = {
+            day_key: data.kpi.day_key || '',
+            completed_keys: keys,
+            points_earned: calculateEarnedKpiPoints(keys, maxPts),
+            max_points: maxPts
+          };
+          renderKpiTasks();
+          renderTeacherKpiSummaryRow();
+        } else {
+          await loadTeacherKpiFromServer();
+        }
 
         try {
           skillEvalsCache = await api('/api/teacher/skill-evaluations');
@@ -3194,6 +3384,8 @@
       }
     }
 
+    renderChatThreads();
+    renderChatMessages();
     loadTeacherDashboard();
   </script>
 </body>
