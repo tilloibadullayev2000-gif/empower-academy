@@ -775,6 +775,86 @@
       margin: 12px 0 7px;
     }
 
+    /* MOBILE CHAT STYLES */
+    .m-chat-box {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 300px;
+      overflow: hidden;
+    }
+    .m-chat-msgs {
+      flex: 1;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .m-bubble {
+      max-width: 82%;
+      padding: 9px 12px;
+      border-radius: 13px;
+      font-size: 13px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .m-bubble.me {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+    .m-bubble.them {
+      align-self: flex-start;
+      background: var(--card-2);
+      color: var(--heading);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-bottom-left-radius: 4px;
+    }
+    .m-bubble-time { font-size: 10px; opacity: 0.75; margin-top: 3px; text-align: right; }
+    .m-chat-form {
+      display: flex;
+      gap: 6px;
+      padding: 8px 10px;
+      border-top: 1px solid var(--row-border);
+      background: var(--card);
+    }
+    .m-float-chat-btn {
+      position: fixed;
+      right: 14px;
+      bottom: 76px;
+      z-index: 65;
+      background: linear-gradient(135deg, #2563eb, #e11d48);
+      color: #ffffff;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+    }
+    .m-float-chat-panel {
+      position: fixed;
+      right: 14px;
+      bottom: 122px;
+      width: 310px;
+      max-width: calc(100vw - 28px);
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      z-index: 75;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .m-float-chat-panel.open { display: flex; }
+
     /* ICHKI BO'LIM (MODAL / OVERLAY) */
     .sub-modal-backdrop {
       display: none;
@@ -1124,6 +1204,7 @@
       <button type="button" class="m-sub-pill" data-t-section="tAssignmentsSec">📝 Vazifalar</button>
       <button type="button" class="m-sub-pill" data-t-section="tLessonsSec">📚 Darsliklar</button>
       <button type="button" class="m-sub-pill" data-t-section="tScheduleSec">🗓️ Jadval</button>
+      <button type="button" class="m-sub-pill" data-t-section="tChatSec">💬 Chat</button>
       <button type="button" class="m-sub-pill" data-t-section="tSettingsSec">⚙️ Sozlamalar</button>
     </div>
 
@@ -1170,6 +1251,9 @@
               </button>
               <button type="button" class="quick-action-btn" onclick="activateTeacherSection('tLessonsSec')">
                 <span>📚</span><span>Darslik yuklash</span>
+              </button>
+              <button type="button" class="quick-action-btn" onclick="activateTeacherSection('tChatSec')">
+                <span>💬</span><span>Chatni ochish</span>
               </button>
             </div>
           </div>
@@ -1465,6 +1549,27 @@
           </div>
         </section>
 
+        <!-- T_CHAT. MOBIL CHAT -->
+        <section id="tChatSec" class="t-section">
+          <div class="m-card">
+            <div class="m-card-head">
+              <h2>💬 Mobil Chat</h2>
+              <select id="tChatChannel" style="max-width:170px; min-height:36px; padding:6px 10px; font-size:12px;">
+                <option value="students">👥 O‘quvchilar</option>
+                <option value="group">🏫 Guruh</option>
+                <option value="admin">🛡️ Admin / Markaz</option>
+              </select>
+            </div>
+            <div class="m-chat-box">
+              <div class="m-chat-msgs" id="tChatMessages"></div>
+              <form class="m-chat-form" id="tChatForm">
+                <input type="text" id="tChatInput" placeholder="Xabar yozing..." autocomplete="off" style="min-height:38px; padding:8px 10px; font-size:13px;" required />
+                <button type="submit" class="btn-primary" style="min-height:38px; padding:8px 13px; font-size:12px;">➤</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
         <!-- T8. SOZLAMALAR -->
         <section id="tSettingsSec" class="t-section">
           <div class="m-card">
@@ -1594,6 +1699,20 @@
             <div id="mParentArchiveBody"></div>
           </div>
 
+          <div class="m-card">
+            <div class="m-card-head">
+              <h2>💬 Ustoz bilan chat</h2>
+              <span class="enter-badge">Jonli</span>
+            </div>
+            <div class="m-chat-box" style="min-height:220px;">
+              <div class="m-chat-msgs" id="sTabChatMessages" style="max-height:170px;"></div>
+              <form class="m-chat-form" id="sTabChatForm">
+                <input type="text" id="sTabChatInput" placeholder="Ustozga xabar yozing..." autocomplete="off" style="min-height:36px; padding:7px 10px; font-size:12.5px;" required />
+                <button type="submit" class="btn-primary" style="min-height:36px; padding:7px 12px; font-size:12px;">➤</button>
+              </form>
+            </div>
+          </div>
+
           <div class="m-card clickable-box" onclick="openStudentSubModal('schedule')">
             <div class="m-card-head">
               <h2>📅 Dars jadvali</h2>
@@ -1620,6 +1739,20 @@
         </section>
       </div>
     </main>
+
+    <!-- SUZUVCHI TEZKOR CHAT -->
+    <button type="button" class="m-float-chat-btn" id="mFloatChatBtn">💬 Chat</button>
+    <div class="m-float-chat-panel" id="mFloatChatPanel">
+      <div style="background:#0f172a; color:#fff; padding:9px 12px; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:12.5px; font-weight:800;">💬 Tezkor chat</span>
+        <button type="button" id="mFloatChatClose" style="background:rgba(255,255,255,0.16); color:#fff; border:none; border-radius:6px; padding:2px 7px; font-weight:800; cursor:pointer;">✕</button>
+      </div>
+      <div class="m-chat-msgs" id="mFloatChatMessages" style="max-height:190px; padding:9px;"></div>
+      <form class="m-chat-form" id="mFloatChatForm">
+        <input type="text" id="mFloatChatInput" placeholder="Xabar..." autocomplete="off" style="min-height:36px; padding:7px 9px; font-size:12.5px;" required />
+        <button type="submit" class="btn-primary" style="min-height:36px; padding:7px 11px; font-size:12px;">➤</button>
+      </form>
+    </div>
 
     <!-- ICHKI BO'LIM OYNASI (O'QUVCHI UCHUN) -->
     <div id="mSubModal" class="sub-modal-backdrop" onclick="if(event.target===this) closeStudentSubModal()">
@@ -1757,6 +1890,89 @@
       if (!res.ok) throw new Error(data.error || 'Xatolik');
       return data;
     }
+
+    // ==================== MOBILE CHAT LOGIC ====================
+    const MOBILE_CHAT_KEY = 'empower_mobile_chat_v1';
+    let mChatStore = (() => {
+      try { return JSON.parse(localStorage.getItem(MOBILE_CHAT_KEY) || '{}'); }
+      catch (_) { return {}; }
+    })();
+    let mActiveChannel = 'students';
+
+    function saveMobileChat() {
+      try { localStorage.setItem(MOBILE_CHAT_KEY, JSON.stringify(mChatStore)); } catch (_) {}
+    }
+
+    function renderMobileChats() {
+      const chKey = currentRole === 'student' ? 'student_teacher' : mActiveChannel;
+      const list = Array.isArray(mChatStore[chKey]) ? mChatStore[chKey] : [];
+      const html = list.length
+        ? list.map(m => `
+            <div class="m-bubble ${m.sender === 'me' ? 'me' : 'them'}">
+              <div>${esc(m.text)}</div>
+              <div class="m-bubble-time">${esc(m.time || '')}</div>
+            </div>
+          `).join('')
+        : '<div style="margin:auto; text-align:center; color:var(--muted); font-size:12px; font-weight:700;">Hali xabarlar yo‘q</div>';
+
+      const tBox = document.getElementById('tChatMessages');
+      if (tBox) { tBox.innerHTML = html; tBox.scrollTop = tBox.scrollHeight; }
+
+      const sBox = document.getElementById('sTabChatMessages');
+      if (sBox) { sBox.innerHTML = html; sBox.scrollTop = sBox.scrollHeight; }
+
+      const fBox = document.getElementById('mFloatChatMessages');
+      if (fBox) { fBox.innerHTML = html; fBox.scrollTop = fBox.scrollHeight; }
+    }
+
+    async function sendMobileChat(rawText) {
+      const text = String(rawText || '').trim();
+      if (!text) return;
+      const chKey = currentRole === 'student' ? 'student_teacher' : mActiveChannel;
+      const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      if (!Array.isArray(mChatStore[chKey])) mChatStore[chKey] = [];
+      mChatStore[chKey].push({ sender: 'me', text, time: nowTime });
+      saveMobileChat();
+      renderMobileChats();
+
+      try {
+        await api('/api/mobile/chat/send', 'POST', { channel: chKey, message: text });
+      } catch (_) {}
+    }
+
+    document.getElementById('tChatChannel')?.addEventListener('change', (e) => {
+      mActiveChannel = e.target.value;
+      renderMobileChats();
+    });
+    document.getElementById('tChatForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('tChatInput');
+      const v = inp.value;
+      inp.value = '';
+      await sendMobileChat(v);
+    });
+    document.getElementById('sTabChatForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('sTabChatInput');
+      const v = inp.value;
+      inp.value = '';
+      await sendMobileChat(v);
+    });
+    const mFloatPanel = document.getElementById('mFloatChatPanel');
+    document.getElementById('mFloatChatBtn')?.addEventListener('click', () => {
+      mFloatPanel?.classList.toggle('open');
+      renderMobileChats();
+    });
+    document.getElementById('mFloatChatClose')?.addEventListener('click', () => {
+      mFloatPanel?.classList.remove('open');
+    });
+    document.getElementById('mFloatChatForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('mFloatChatInput');
+      const v = inp.value;
+      inp.value = '';
+      await sendMobileChat(v);
+    });
 
     function downloadExcelXls(filename, headers, rows) {
       const escCell = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -2347,6 +2563,7 @@
         tHomeSec: 'tHomeSec',
         tAddStudentSec: 'tAddStudentSec',
         tSettingsSec: 'tHomeSec',
+        tChatSec: 'tHomeSec',
         tStudentsSec: 'tStudentsSec',
         tLessonsSec: 'tStudentsSec',
         tAttendanceSec: 'tAttendanceSec',
@@ -2666,7 +2883,6 @@
       document.getElementById('teacherMobileContainer').style.display = isTeacherOrAdmin ? 'block' : 'none';
       document.getElementById('teacherSubBar').style.display = isTeacherOrAdmin ? 'flex' : 'none';
 
-      // Admin va Teacher farqlari
       const kpiWrapper = document.getElementById('teacherOnlyKpiWrapper');
       if (kpiWrapper) kpiWrapper.style.display = isTeacher ? 'block' : 'none';
 
@@ -2764,6 +2980,7 @@
         nav4.querySelector('.ico').textContent = '🏆';
         document.getElementById('mNav4Lbl').textContent = 'Baholar';
       }
+      renderMobileChats();
     }
 
     function showLogin() {
@@ -3080,7 +3297,6 @@
       if (e.target.value) renderParentArchiveSection(e.target.value);
     });
 
-    // Admin: Yangi o'quvchi qo'shish formasi
     document.getElementById('mNewStPhotoFile')?.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       const cloud = document.getElementById('mNewStCloudIco');
@@ -3145,7 +3361,6 @@
       }
     });
 
-    // O'qituvchi / Admin formalar va tugmalar
     document.getElementById('tSearchStudentInput')?.addEventListener('input', renderTeacherStudentsCards);
     document.getElementById('tFilterLevelSelect')?.addEventListener('change', renderTeacherStudentsCards);
     document.getElementById('tExportStudentsBtn')?.addEventListener('click', () => {
@@ -3298,6 +3513,7 @@
     updateTeacherKpiCountdown();
     setInterval(updateTeacherKpiCountdown, 1000);
     restartAutoSync();
+    renderMobileChats();
 
     if (currentToken && currentRole) {
       showApp();
