@@ -288,6 +288,7 @@ function clampScore(val) {
 
 async function ensureUserExtraColumns() {
   await dbRun(`ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_url TEXT`).catch(() => {});
+  await dbRun(`ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_locked BOOLEAN DEFAULT FALSE`).catch(() => {});
   await dbRun(`ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT`).catch(() => {});
   await dbRun(`ALTER TABLE users ADD COLUMN IF NOT EXISTS parent_chat_id TEXT`).catch(() => {});
 }
@@ -320,6 +321,7 @@ async function initDb() {
       group_name TEXT DEFAULT '1001',
       phone TEXT,
       photo_url TEXT,
+      photo_locked BOOLEAN DEFAULT FALSE,
       parent_chat_id TEXT,
       balance DOUBLE PRECISION DEFAULT 0,
       monthly_fee DOUBLE PRECISION DEFAULT 500000,
@@ -1905,7 +1907,7 @@ app.get('/api/admin/students', authMiddleware, adminOnly, async (req, res) => {
     }
 
     const rows = await dbAll(
-      `SELECT id, full_name, username, level, group_name, balance, monthly_fee, photo_url,
+      `SELECT id, full_name, username, level, group_name, balance, monthly_fee, photo_url, photo_locked,
               grammar, listening, reading, vocabulary, writing, speaking
        FROM users WHERE ${conditions.join(' AND ')} ORDER BY id DESC`,
       params
@@ -2320,6 +2322,54 @@ app.put('/api/admin/submissions/:id/grade', authMiddleware, adminOnly, async (re
 // STUDENT MARSHRUTLARI
 // ==========================================
 
+async function handleStudentOneTimePhotoUpload(req, res) {
+  try {
+    if (req.user.role !== 'student') {
+      return res.status(403).json({ error: 'Faqat o‘quvchilar uchun!' });
+    }
+    await ensureUserExtraColumns();
+    const studentId = req.user.id;
+    const student = await dbGet(
+      `SELECT id, photo_url, photo_locked FROM users WHERE id = ? AND role = 'student'`,
+      [studentId]
+    );
+    if (!student) {
+      return res.status(404).json({ error: 'O‘quvchi topilmadi!' });
+    }
+    if (student.photo_locked === true || (student.photo_url && String(student.photo_url).trim() !== '')) {
+      return res.status(403).json({
+        error: 'Profil rasmini faqat bir marotaba qo‘yish mumkin! Qayta o‘zgartirish mumkin emas.'
+      });
+    }
+
+    const { photo_base64, photo_url, avatar_url, photo_name } = req.body || {};
+    const savedPhotoUrl = saveBase64File(
+      photo_base64 || photo_url || avatar_url || '',
+      'student',
+      photo_name
+    );
+    if (!savedPhotoUrl) {
+      return res.status(400).json({ error: 'Rasm fayli topilmadi yoki yaroqsiz!' });
+    }
+
+    await dbRun(
+      `UPDATE users SET photo_url = ?, photo_locked = TRUE WHERE id = ? AND role = 'student'`,
+      [savedPhotoUrl, studentId]
+    );
+
+    res.json({
+      message: 'Profil rasmi muvaffaqiyatli o‘rnatildi (endi faqat 1 martalik cheklov kuchda)!',
+      photo_url: savedPhotoUrl,
+      photo_locked: true
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
+app.post('/api/student/photo', authMiddleware, handleStudentOneTimePhotoUpload);
+app.post('/api/student/avatar', authMiddleware, handleStudentOneTimePhotoUpload);
+
 app.post('/api/student/assignments/:id/submit', authMiddleware, async (req, res) => {
   try {
     if (req.user.role !== 'student') {
@@ -2383,6 +2433,7 @@ app.get('/api/student/dashboard', authMiddleware, async (req, res) => {
 
     const normStudentLevel = normalizeLevel(student.level);
     const normStudentGroup = normalizeGroupCode(student.group_name, normStudentLevel);
+    const isPhotoLocked = Boolean(student.photo_locked || (student.photo_url && String(student.photo_url).trim() !== ''));
 
     const allStudents = await dbAll(
       `SELECT id, full_name, level, group_name, photo_url,
@@ -2521,6 +2572,7 @@ app.get('/api/student/dashboard', authMiddleware, async (req, res) => {
         level: normStudentLevel,
         group_name: normStudentGroup,
         photo_url: student.photo_url || null,
+        photo_locked: isPhotoLocked,
         balance: student.balance,
         monthly_fee: student.monthly_fee,
         grammar: student.grammar,
