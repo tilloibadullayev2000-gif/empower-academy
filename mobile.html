@@ -203,7 +203,7 @@
       cursor: pointer;
     }
 
-    /* TEACHER MOBILE SUB-BAR */
+    /* TEACHER / ADMIN MOBILE SUB-BAR */
     .mobile-sub-bar {
       display: none;
       gap: 8px;
@@ -1080,7 +1080,7 @@
       <div class="login-brand">
         <img src="/logo.jpg" alt="Empower Academy" onerror="this.style.display='none'" />
         <h1>EMPOWER ACADEMY</h1>
-        <p>Mobil ilovaga kirish (O‘qituvchi / O‘quvchi)</p>
+        <p>Mobil ilovaga kirish (Admin / O‘qituvchi / O‘quvchi)</p>
       </div>
       <div id="mLoginError" class="err-box"></div>
       <form id="mLoginForm">
@@ -1114,15 +1114,16 @@
       </div>
     </header>
 
-    <!-- FAQAT O'QITUVCHI / ADMIN UCHUN BO'LIM PILLARI -->
-    <div class="mobile-sub-bar" id="teacherSubBar" aria-label="O‘qituvchi bo‘limlari">
-      <button type="button" class="m-sub-pill active" data-t-section="tHomeSec">🏠 Asosiy & KPI</button>
+    <!-- O'QITUVCHI / ADMIN UCHUN BO'LIM PILLARI -->
+    <div class="mobile-sub-bar" id="teacherSubBar" aria-label="Boshqaruv bo‘limlari">
+      <button type="button" class="m-sub-pill active" data-t-section="tHomeSec" id="tPillHome">🏠 Asosiy</button>
+      <button type="button" class="m-sub-pill" data-t-section="tAddStudentSec" id="tPillAddStudent" style="display:none;">➕ O‘quvchi qo‘shish</button>
       <button type="button" class="m-sub-pill" data-t-section="tStudentsSec">👥 Guruhlar</button>
       <button type="button" class="m-sub-pill" data-t-section="tAttendanceSec">📋 Davomat</button>
       <button type="button" class="m-sub-pill" data-t-section="tSkillsSec">🏆 Baholar</button>
       <button type="button" class="m-sub-pill" data-t-section="tAssignmentsSec">📝 Vazifalar</button>
       <button type="button" class="m-sub-pill" data-t-section="tLessonsSec">📚 Darsliklar</button>
-      <button type="button" class="m-sub-pill" data-t-section="tScheduleSec">🗓️ Jadvalim</button>
+      <button type="button" class="m-sub-pill" data-t-section="tScheduleSec">🗓️ Jadval</button>
       <button type="button" class="m-sub-pill" data-t-section="tSettingsSec">⚙️ Sozlamalar</button>
     </div>
 
@@ -1142,19 +1143,22 @@
             <div class="kpi-top-row"><div class="kpi-lbl">O‘RTACHA BALL</div></div>
             <div class="kpi-val" id="tKpiAvg">0%</div>
           </div>
-          <div class="kpi a">
-            <div class="kpi-top-row"><div class="kpi-lbl">MENING BUGUNGI KPI</div></div>
+          <div class="kpi a" id="tKpi4Card">
+            <div class="kpi-top-row"><div class="kpi-lbl" id="tKpi4Lbl">MENING BUGUNGI KPI</div></div>
             <div class="kpi-val" id="tKpiPoints">0 ball</div>
           </div>
         </div>
 
-        <!-- T1. ASOSIY & 24 SOATLIK KPI -->
+        <!-- T1. ASOSIY & (FAQAT USTOZ UCHUN) 24 SOATLIK KPI -->
         <section id="tHomeSec" class="t-section active">
           <div class="m-card">
-            <div class="ny-section-ribbon">🏠 Ustoz boshqaruv markazi</div>
+            <div class="ny-section-ribbon" id="tHomeRibbon">🏠 Ustoz boshqaruv markazi</div>
             <h2>Xush kelibsiz, <span id="tHomeName">Ustoz</span>!</h2>
             <div class="item-sub" id="tRefreshStatusText">⏳ Avto-yangilanish faol</div>
             <div class="quick-actions-grid">
+              <button type="button" class="quick-action-btn" id="tAdminQuickAddBtn" style="display:none;" onclick="activateTeacherSection('tAddStudentSec')">
+                <span>➕</span><span>O‘quvchi qo‘shish</span>
+              </button>
               <button type="button" class="quick-action-btn" onclick="activateTeacherSection('tAttendanceSec')">
                 <span>📋</span><span>Bugungi davomat</span>
               </button>
@@ -1170,26 +1174,29 @@
             </div>
           </div>
 
-          <div class="m-card kpi-tasks-card">
-            <div class="kpi-tasks-header">
-              <div>
-                <h2 style="color:#ffffff;">🎯 24 soatlik ustoz KPI vazifalari</h2>
-                <div class="kpi-tasks-sub">Vazifani bajargach galochka qo‘ying — ball hisoblanadi.</div>
+          <!-- FAQAT O'QITUVCHI (TEACHER) UCHUN KPI BLOKLARI (ADMINDA YASHIRIN) -->
+          <div id="teacherOnlyKpiWrapper">
+            <div class="m-card kpi-tasks-card">
+              <div class="kpi-tasks-header">
+                <div>
+                  <h2 style="color:#ffffff;">🎯 24 soatlik ustoz KPI vazifalari</h2>
+                  <div class="kpi-tasks-sub">Vazifani bajargach galochka qo‘ying — ball hisoblanadi.</div>
+                </div>
+                <div class="kpi-timer-badges">
+                  <span class="kpi-countdown-pill" id="tKpiResetTimer">⏳ 24:00:00</span>
+                  <span class="kpi-earned-pill" id="tKpiDailyBadge">⭐ Bugun: 0 / 100 ball</span>
+                </div>
               </div>
-              <div class="kpi-timer-badges">
-                <span class="kpi-countdown-pill" id="tKpiResetTimer">⏳ 24:00:00</span>
-                <span class="kpi-earned-pill" id="tKpiDailyBadge">⭐ Bugun: 0 / 100 ball</span>
-              </div>
+              <div class="kpi-task-list" id="tKpiTaskList"></div>
             </div>
-            <div class="kpi-task-list" id="tKpiTaskList"></div>
-          </div>
 
-          <div class="m-card">
-            <div class="m-card-head">
-              <h2>🏅 Bugungi 24 soatlik KPI holatim</h2>
-              <button type="button" class="btn-primary" style="min-height:34px; padding:6px 10px; font-size:11.5px;" onclick="loadTeacherKpiFromServer()">Yangilash</button>
+            <div class="m-card">
+              <div class="m-card-head">
+                <h2>🏅 Bugungi 24 soatlik KPI holatim</h2>
+                <button type="button" class="btn-primary" style="min-height:34px; padding:6px 10px; font-size:11.5px;" onclick="loadTeacherKpiFromServer()">Yangilash</button>
+              </div>
+              <div id="tKpiSummaryCard"></div>
             </div>
-            <div id="tKpiSummaryCard"></div>
           </div>
 
           <div class="grid-2">
@@ -1204,10 +1211,72 @@
           </div>
         </section>
 
+        <!-- T_ADMIN_ADD. YANGI O'QUVCHI QO'SHISH (ADMIN UCHUN) -->
+        <section id="tAddStudentSec" class="t-section">
+          <div class="m-card">
+            <div class="ny-section-ribbon">➕ Admin • Yangi o‘quvchi ro‘yxatga olish</div>
+            <h2 style="margin-bottom:12px;">Yangi o‘quvchi qo‘shish</h2>
+            <form id="mAdminAddStudentForm">
+              <div class="form-group">
+                <label for="mNewStFullName">Ism-familiyasi *</label>
+                <input type="text" id="mNewStFullName" placeholder="Masalan: Karimov Aziz" required />
+              </div>
+              <div class="form-group">
+                <label for="mNewStUsername">Login *</label>
+                <input type="text" id="mNewStUsername" placeholder="Masalan: aziz2026" required />
+              </div>
+              <div class="form-group">
+                <label for="mNewStPassword">Parol *</label>
+                <input type="text" id="mNewStPassword" placeholder="Parol kiriting" required />
+              </div>
+              <div class="form-group">
+                <label for="mNewStLevel">Daraja (Level)</label>
+                <select id="mNewStLevel">
+                  <option value="Starter">Starter</option>
+                  <option value="Beginner" selected>Beginner</option>
+                  <option value="Elementary (A1)">Elementary (A1)</option>
+                  <option value="Pre-Intermediate">Pre-Intermediate</option>
+                  <option value="Intermediate (A2)">Intermediate (A2)</option>
+                  <option value="CEFR">CEFR</option>
+                  <option value="Prime">Prime</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="mNewStGroup">Guruh nomi</label>
+                <input type="text" id="mNewStGroup" placeholder="Masalan: Group A1" />
+              </div>
+              <div class="form-group">
+                <label for="mNewStFee">Oylik to‘lov (so‘m)</label>
+                <input type="number" id="mNewStFee" placeholder="350000" min="0" />
+              </div>
+              <div class="form-group">
+                <label for="mNewStPhone">Telefon raqami</label>
+                <input type="text" id="mNewStPhone" placeholder="+998 90 123 45 67" />
+              </div>
+              <div class="form-group">
+                <label>O‘quvchi rasmi (ixtiyoriy)</label>
+                <div class="upload-drop-box">
+                  <span class="upload-cloud-ico" id="mNewStCloudIco">📷</span>
+                  <span class="upload-file-badge" id="mNewStFileBadge">✓</span>
+                  <div style="min-width:0; flex:1;">
+                    <div id="mNewStFileName" style="font-size:12.5px; font-weight:700; color:var(--heading); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Rasm tanlash (JPG, PNG)</div>
+                    <div style="font-size:11px; color:var(--muted);">Profil rasmi sifatida saqlanadi</div>
+                  </div>
+                  <input type="file" id="mNewStPhotoFile" accept="image/*" />
+                </div>
+              </div>
+              <button type="submit" class="btn-main" id="mNewStSubmitBtn">➕ O‘quvchini saqlash</button>
+            </form>
+          </div>
+        </section>
+
         <!-- T2. GURUHLAR & O'QUVCHILAR -->
         <section id="tStudentsSec" class="t-section">
           <div class="m-card">
-            <h2>👥 Guruhlar va o‘quvchilar</h2>
+            <div class="m-card-head">
+              <h2>👥 Guruhlar va o‘quvchilar</h2>
+              <button type="button" class="btn-primary" id="tStudentsQuickAddBtn" style="display:none; min-height:34px; padding:6px 11px; font-size:11.5px;" onclick="activateTeacherSection('tAddStudentSec')">+ Qo‘shish</button>
+            </div>
             <div class="filter-bar">
               <input type="text" id="tSearchStudentInput" placeholder="Ism, login yoki guruh kodi..." />
               <select id="tFilterLevelSelect">
@@ -1410,10 +1479,10 @@
               </div>
               <div class="settings-box">
                 <div>
-                  <div class="settings-box-title">👨‍🏫 Ustoz profili</div>
+                  <div class="settings-box-title" id="tSettingsRoleTitle">👨‍🏫 Profil</div>
                   <div class="settings-box-desc" id="tSettingsInfo">Ma’lumotlar yuklanmoqda...</div>
                 </div>
-                <span class="badge-ok">Faol o‘qituvchi</span>
+                <span class="badge-ok" id="tSettingsRoleBadge">Faol</span>
               </div>
               <div class="settings-box">
                 <div>
@@ -2090,7 +2159,7 @@
       }
     }
 
-    // ==================== O'QITUVCHI MOBIL HOLATI & FUNKSIYALARI ====================
+    // ==================== O'QITUVCHI / ADMIN MOBIL HOLATI & FUNKSIYALARI ====================
     let tStudentsCache = [];
     let tGroupsSummaryCache = [];
     let tAssignmentsCache = [];
@@ -2142,6 +2211,7 @@
     }
 
     function renderTeacherKpiTasks() {
+      if (currentRole !== 'teacher') return;
       const listEl = document.getElementById('tKpiTaskList');
       const completedKeys = Array.isArray(tKpiStateCache.completed_keys) ? tKpiStateCache.completed_keys : [];
       const maxPoints = Number(tKpiStateCache.max_points) || 100;
@@ -2173,6 +2243,7 @@
     }
 
     function renderTeacherKpiSummaryCard() {
+      if (currentRole !== 'teacher') return;
       const box = document.getElementById('tKpiSummaryCard');
       if (!box) return;
       const myName = document.getElementById('mUserTitle')?.textContent || 'Ustoz';
@@ -2199,6 +2270,7 @@
     }
 
     async function loadTeacherKpiFromServer() {
+      if (currentRole !== 'teacher') return;
       try {
         const data = await api('/api/teacher/kpi');
         const maxPoints = Number(data.max_points) || 100;
@@ -2217,7 +2289,7 @@
     }
 
     async function toggleTeacherKpiTask(taskKey) {
-      if (activeTogglingKey) return;
+      if (currentRole !== 'teacher' || activeTogglingKey) return;
       activeTogglingKey = taskKey;
       renderTeacherKpiTasks();
 
@@ -2273,6 +2345,7 @@
 
       const dockMap = {
         tHomeSec: 'tHomeSec',
+        tAddStudentSec: 'tAddStudentSec',
         tSettingsSec: 'tHomeSec',
         tStudentsSec: 'tStudentsSec',
         tLessonsSec: 'tStudentsSec',
@@ -2565,7 +2638,7 @@
               <div class="m-att-sub">${esc(extra)}</div>
             </div>
           `;
-        }).join('') || '<div class="item-sub">Sizga hali maxsus dars jadvali biriktirilmagan</div>';
+        }).join('') || '<div class="item-sub">Maxsus dars jadvali biriktirilmagan</div>';
       }
 
       const genBox = document.getElementById('tGeneralSchedulesList');
@@ -2585,11 +2658,55 @@
     // ==================== ROLGA MOS INTERFEYSNI SOZLASH ====================
     function configureRoleNavigation() {
       const isStudent = currentRole === 'student';
-      const isTeacherOrAdmin = currentRole === 'teacher' || currentRole === 'admin';
+      const isAdmin = currentRole === 'admin';
+      const isTeacher = currentRole === 'teacher';
+      const isTeacherOrAdmin = isTeacher || isAdmin;
 
       document.getElementById('studentMobileContainer').style.display = isStudent ? 'block' : 'none';
       document.getElementById('teacherMobileContainer').style.display = isTeacherOrAdmin ? 'block' : 'none';
       document.getElementById('teacherSubBar').style.display = isTeacherOrAdmin ? 'flex' : 'none';
+
+      // Admin va Teacher farqlari
+      const kpiWrapper = document.getElementById('teacherOnlyKpiWrapper');
+      if (kpiWrapper) kpiWrapper.style.display = isTeacher ? 'block' : 'none';
+
+      const pillAddSt = document.getElementById('tPillAddStudent');
+      if (pillAddSt) pillAddSt.style.display = isAdmin ? 'inline-block' : 'none';
+
+      const adminQuickAdd = document.getElementById('tAdminQuickAddBtn');
+      if (adminQuickAdd) adminQuickAdd.style.display = isAdmin ? 'flex' : 'none';
+
+      const stQuickAdd = document.getElementById('tStudentsQuickAddBtn');
+      if (stQuickAdd) stQuickAdd.style.display = isAdmin ? 'inline-block' : 'none';
+
+      const kpi4Lbl = document.getElementById('tKpi4Lbl');
+      const kpiPts = document.getElementById('tKpiPoints');
+      const homeRibbon = document.getElementById('tHomeRibbon');
+      const settingsTitle = document.getElementById('tSettingsRoleTitle');
+      const settingsBadge = document.getElementById('tSettingsRoleBadge');
+
+      if (isAdmin) {
+        if (kpi4Lbl) kpi4Lbl.textContent = 'YANGI O‘QUVCHI';
+        if (kpiPts) kpiPts.textContent = '+ Qo‘shish';
+        const kpi4Card = document.getElementById('tKpi4Card');
+        if (kpi4Card) {
+          kpi4Card.classList.add('clickable-kpi');
+          kpi4Card.onclick = () => activateTeacherSection('tAddStudentSec');
+        }
+        if (homeRibbon) homeRibbon.textContent = '🛡️ Admin boshqaruv markazi';
+        if (settingsTitle) settingsTitle.textContent = '🛡️ Admin profili';
+        if (settingsBadge) settingsBadge.textContent = 'Admin';
+      } else if (isTeacher) {
+        if (kpi4Lbl) kpi4Lbl.textContent = 'MENING BUGUNGI KPI';
+        const kpi4Card = document.getElementById('tKpi4Card');
+        if (kpi4Card) {
+          kpi4Card.classList.remove('clickable-kpi');
+          kpi4Card.onclick = null;
+        }
+        if (homeRibbon) homeRibbon.textContent = '🏠 Ustoz boshqaruv markazi';
+        if (settingsTitle) settingsTitle.textContent = '👨‍🏫 Ustoz profili';
+        if (settingsBadge) settingsBadge.textContent = 'Faol o‘qituvchi';
+      }
 
       const nav1 = document.getElementById('mNav1');
       const nav2 = document.getElementById('mNav2');
@@ -2614,6 +2731,22 @@
         document.getElementById('mNav4Lbl').textContent = 'Nazorat/Arxiv';
 
         renderParentArchiveSection(selectedParentMonth);
+      } else if (isAdmin) {
+        nav1.dataset.tdock = 'tHomeSec';
+        nav1.querySelector('.ico').textContent = '🏠';
+        document.getElementById('mNav1Lbl').textContent = 'Asosiy';
+
+        nav2.dataset.tdock = 'tAddStudentSec';
+        nav2.querySelector('.ico').textContent = '➕';
+        document.getElementById('mNav2Lbl').textContent = 'Qo‘shish';
+
+        nav3.dataset.tdock = 'tStudentsSec';
+        nav3.querySelector('.ico').textContent = '👥';
+        document.getElementById('mNav3Lbl').textContent = 'Guruhlar';
+
+        nav4.dataset.tdock = 'tAttendanceSec';
+        nav4.querySelector('.ico').textContent = '📋';
+        document.getElementById('mNav4Lbl').textContent = 'Davomat';
       } else {
         nav1.dataset.tdock = 'tHomeSec';
         nav1.querySelector('.ico').textContent = '🏠';
@@ -2642,7 +2775,8 @@
     function showApp() {
       document.getElementById('mobileLoginScreen').style.display = 'none';
       document.getElementById('mobileAppScreen').style.display = 'block';
-      const fullName = localStorage.getItem('full_name') || 'Empower Academy';
+      const defaultTitle = currentRole === 'admin' ? 'Admin' : 'Empower Academy';
+      const fullName = localStorage.getItem('full_name') || defaultTitle;
       document.getElementById('mUserTitle').textContent = fullName;
       document.getElementById('tHomeName').textContent = fullName;
       document.getElementById('mRoleSubtitle').textContent = (currentRole || 'USER').toUpperCase() + ' • MOBILE';
@@ -2749,7 +2883,7 @@
           const data = await api('/api/teacher/dashboard');
 
           const tch = data.teacher || {};
-          const displayName = tch.full_name || localStorage.getItem('full_name') || 'Ustoz';
+          const displayName = tch.full_name || localStorage.getItem('full_name') || (currentRole === 'admin' ? 'Admin' : 'Ustoz');
           document.getElementById('mUserTitle').textContent = displayName;
           document.getElementById('tHomeName').textContent = displayName;
           const avatarEl = document.getElementById('mHeaderAvatar');
@@ -2757,7 +2891,7 @@
           document.getElementById('tSettingsInfo').textContent =
             `${displayName} • Login: ${tch.username || '-'} • Tel: ${tch.phone || '-'}`;
 
-          if (data.kpi) {
+          if (currentRole === 'teacher' && data.kpi) {
             const maxPts = Number(data.kpi.max_points) || 100;
             const keys = Array.isArray(data.kpi.completed_keys) ? data.kpi.completed_keys : [];
             tKpiStateCache = {
@@ -2803,7 +2937,9 @@
           renderTeacherAssignmentsAndSubs();
           renderTeacherLessons();
           renderTeacherSchedules();
-          await loadTeacherKpiFromServer();
+          if (currentRole === 'teacher') {
+            await loadTeacherKpiFromServer();
+          }
 
           try {
             tSkillEvalsCache = await api('/api/teacher/skill-evaluations');
@@ -2944,7 +3080,72 @@
       if (e.target.value) renderParentArchiveSection(e.target.value);
     });
 
-    // O'qituvchi formalar va tugmalar
+    // Admin: Yangi o'quvchi qo'shish formasi
+    document.getElementById('mNewStPhotoFile')?.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      const cloud = document.getElementById('mNewStCloudIco');
+      const badge = document.getElementById('mNewStFileBadge');
+      const label = document.getElementById('mNewStFileName');
+      if (!file) {
+        if (label) label.textContent = 'Rasm tanlash (JPG, PNG)';
+        if (badge) badge.style.display = 'none';
+        if (cloud) cloud.style.display = 'inline-flex';
+        return;
+      }
+      if (label) label.textContent = file.name;
+      if (badge) { badge.style.display = 'inline-flex'; }
+      if (cloud) cloud.style.display = 'none';
+    });
+
+    document.getElementById('mAdminAddStudentForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('mNewStSubmitBtn');
+      if (btn) btn.disabled = true;
+
+      try {
+        const photoInput = document.getElementById('mNewStPhotoFile');
+        let photo_base64 = null;
+        let photo_name = null;
+        if (photoInput && photoInput.files && photoInput.files[0]) {
+          photo_base64 = await fileToBase64(photoInput.files[0]);
+          photo_name = photoInput.files[0].name;
+        }
+
+        const payload = {
+          full_name: document.getElementById('mNewStFullName').value.trim(),
+          username: document.getElementById('mNewStUsername').value.trim(),
+          password: document.getElementById('mNewStPassword').value.trim(),
+          level: document.getElementById('mNewStLevel').value,
+          group_name: document.getElementById('mNewStGroup').value.trim() || 'Group 1',
+          monthly_fee: Number(document.getElementById('mNewStFee').value) || 0,
+          phone: document.getElementById('mNewStPhone').value.trim(),
+          photo_base64,
+          photo_name
+        };
+
+        try {
+          await api('/api/admin/students', 'POST', payload);
+        } catch (errAdmin) {
+          await api('/api/teacher/students', 'POST', payload);
+        }
+
+        e.target.reset();
+        document.getElementById('mNewStLevel').value = 'Beginner';
+        document.getElementById('mNewStFileName').textContent = 'Rasm tanlash (JPG, PNG)';
+        document.getElementById('mNewStFileBadge').style.display = 'none';
+        document.getElementById('mNewStCloudIco').style.display = 'inline-flex';
+
+        showToast('Yangi o‘quvchi muvaffaqiyatli qo‘shildi!');
+        await loadUnifiedMobileData(false);
+        activateTeacherSection('tStudentsSec');
+      } catch (err) {
+        showToast(err.message || 'O‘quvchi qo‘shishda xatolik');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+
+    // O'qituvchi / Admin formalar va tugmalar
     document.getElementById('tSearchStudentInput')?.addEventListener('input', renderTeacherStudentsCards);
     document.getElementById('tFilterLevelSelect')?.addEventListener('change', renderTeacherStudentsCards);
     document.getElementById('tExportStudentsBtn')?.addEventListener('click', () => {
@@ -3090,8 +3291,10 @@
     document.getElementById('tBulkAttDate').value = today;
     document.getElementById('mParentMonthInput').value = selectedParentMonth;
 
-    renderTeacherKpiTasks();
-    renderTeacherKpiSummaryCard();
+    if (currentRole === 'teacher') {
+      renderTeacherKpiTasks();
+      renderTeacherKpiSummaryCard();
+    }
     updateTeacherKpiCountdown();
     setInterval(updateTeacherKpiCountdown, 1000);
     restartAutoSync();
