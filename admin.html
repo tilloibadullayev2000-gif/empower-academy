@@ -1201,10 +1201,11 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      background: var(--card); backdrop-filter: blur(12px); color: var(--heading); border-radius: 22px; padding: 26px; width: 100%; max-width: 480px;
+      background: var(--card); backdrop-filter: blur(12px); color: var(--heading); border-radius: 22px; padding: 24px; width: 100%; max-width: 480px;
+      max-height: 90vh; overflow-y: auto;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25); border: 1px solid var(--border);
     }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; position: sticky; bottom: 0; padding-top: 8px; }
     .btn-cancel {
       background: var(--input-bg); color: var(--text); border: 1px solid var(--border);
       padding: 11px 18px; border-radius: 12px; font-weight: 600; cursor: pointer;
@@ -2798,6 +2799,15 @@
         .replace(/'/g, '&#39;');
     }
 
+    function escapeJsStr(str) {
+      return String(str ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '\\"')
+        .replace(/\n/g, '\\n')
+        .replace(/\r/g, '\\r');
+    }
+
     const failedPhotoUrls = new Set();
 
     function safeAvatarUrl(rawUrl) {
@@ -2822,7 +2832,7 @@
 
     function renderAvatarImg(rawUrl, altText, className) {
       const safeSrc = safeAvatarUrl(rawUrl);
-      const rawAttr = escapeHtml(rawUrl || '');
+      const rawAttr = escapeHtml(escapeJsStr(rawUrl || ''));
       return `<img src="${escapeHtml(safeSrc)}" alt="${escapeHtml(altText || '')}" class="${escapeHtml(className)}" onerror="onAvatarImgError(this, '${rawAttr}')" />`;
     }
 
@@ -3114,11 +3124,11 @@
     function exportTableToExcel(filename, headers, rows) {
       let html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
         <head><meta charset="utf-8" /></head><body><table border="1"><thead><tr>`;
-      headers.forEach(h => { html += `<th style="background:#2563eb;color:#ffffff;font-weight:bold;">${h}</th>`; });
+      headers.forEach(h => { html += `<th style="background:#2563eb;color:#ffffff;font-weight:bold;">${escapeHtml(h)}</th>`; });
       html += `</tr></thead><tbody>`;
       rows.forEach(r => {
         html += `<tr>`;
-        r.forEach(cell => { html += `<td>${cell ?? ''}</td>`; });
+        r.forEach(cell => { html += `<td>${escapeHtml(cell ?? '')}</td>`; });
         html += `</tr>`;
       });
       html += `</tbody></table></body></html>`;
@@ -3256,10 +3266,12 @@
         const isOpen = openSet.has(d.date);
         const extraBadges = typeof buildBadgesFn === 'function' ? buildBadgesFn(d.records, d.date) : '';
         const rowsHtml = d.records.map(renderRowFn).join('');
+        const safeSection = escapeHtml(escapeJsStr(sectionKey));
+        const safeDate = escapeHtml(escapeJsStr(d.date));
 
         return `
           <div class="day-group-card ${isOpen ? 'open' : ''}">
-            <div class="day-group-header" onclick="toggleGroupedHistoryDay('${escapeHtml(sectionKey)}', '${escapeHtml(d.date)}')">
+            <div class="day-group-header" onclick="toggleGroupedHistoryDay('${safeSection}', '${safeDate}')">
               <div class="day-group-title">
                 <span>📅 ${escapeHtml(d.date)}</span>
                 <span style="font-size:12px; color:var(--muted);">${d.records.length} ta yozuv</span>
@@ -3614,7 +3626,7 @@
             <td>${ev.writing}%</td>
             <td>${ev.speaking}%</td>
             <td>${escapeHtml(ev.created_by || '-')}</td>
-            <td><button class="btn-del" onclick="deleteSkillEvaluation(${ev.id})">O‘chirish</button></td>
+            <td><button class="btn-del" onclick="deleteSkillEvaluation(${Number(ev.id)})">O‘chirish</button></td>
           </tr>
         `,
         emptyText: 'Tanlangan sana bo‘yicha baholash yozuvlari topilmadi'
@@ -3639,7 +3651,7 @@
             <td>${escapeHtml(a.level)}</td>
             <td>${escapeHtml(a.due_date || '-')}</td>
             <td>${escapeHtml(a.created_at || '-')}</td>
-            <td><button class="btn-del" onclick="deleteAssignment(${a.id})">O‘chirish</button></td>
+            <td><button class="btn-del" onclick="deleteAssignment(${Number(a.id)})">O‘chirish</button></td>
           </tr>
         `,
         emptyText: 'Tanlangan sana bo‘yicha topshiriqlar topilmadi'
@@ -3662,9 +3674,9 @@
             <td>${escapeHtml(sub.assignment_title)}</td>
             <td>${escapeHtml(sub.answer_text || '-')}</td>
             <td>${sub.answer_url ? `<a href="${escapeHtml(sub.answer_url)}" target="_blank">Havola</a>` : '-'}</td>
-            <td><input type="number" id="grade_${sub.id}" min="0" max="100" value="${sub.grade ?? ''}" style="width:75px;" /></td>
-            <td><input type="text" id="fb_${sub.id}" value="${escapeHtml(sub.teacher_feedback || '')}" style="width:140px;" /></td>
-            <td><button class="btn-primary" style="padding:7px 12px;font-size:12px;" onclick="gradeSubmission(${sub.id})">Baholash</button></td>
+            <td><input type="number" id="grade_${Number(sub.id)}" min="0" max="100" value="${escapeHtml(sub.grade ?? '')}" style="width:75px;" /></td>
+            <td><input type="text" id="fb_${Number(sub.id)}" value="${escapeHtml(sub.teacher_feedback || '')}" style="width:140px;" /></td>
+            <td><button class="btn-primary" style="padding:7px 12px;font-size:12px;" onclick="gradeSubmission(${Number(sub.id)})">Baholash</button></td>
           </tr>
         `,
         emptyText: 'Tanlangan sana bo‘yicha javoblar topilmadi'
@@ -3809,7 +3821,13 @@
         const optionsHtml = students.map(s => `<option value="${s.id}">${escapeHtml(s.full_name)} (${escapeHtml(s.group_name || '-')} — ${escapeHtml(s.level || 'Starter')})</option>`).join('');
         ['finStudentSelect', 'singleAttStudent', 'skStudentSelect'].forEach(id => {
           const el = document.getElementById(id);
-          if (el) el.innerHTML = optionsHtml;
+          if (el) {
+            const prevVal = el.value;
+            el.innerHTML = optionsHtml;
+            if (prevVal && students.some(s => String(s.id) === String(prevVal))) {
+              el.value = prevVal;
+            }
+          }
         });
 
         syncAttendanceClassSelectors();
@@ -3837,7 +3855,7 @@
               <td>${s.grammar}%</td><td>${s.listening}%</td><td>${s.reading}%</td>
               <td>${s.vocabulary}%</td><td>${s.writing}%</td><td>${s.speaking}%</td>
               <td><span class="badge-ok">${avg}%</span></td>
-              <td><button class="btn-select" onclick="selectStudentForSkill(${s.id})">Tanlash</button></td>
+              <td><button class="btn-select" onclick="selectStudentForSkill(${Number(s.id)})">Tanlash</button></td>
             </tr>
           `;
         }).join('');
@@ -3854,7 +3872,7 @@
             <tr>
               <td>#${l.id}</td><td><b>${escapeHtml(l.title)}</b></td><td>${escapeHtml(l.level)}</td>
               <td>${links.length > 0 ? links.join(' | ') : '-'}</td>
-              <td><button class="btn-del" onclick="deleteLesson(${l.id})">O‘chirish</button></td>
+              <td><button class="btn-del" onclick="deleteLesson(${Number(l.id)})">O‘chirish</button></td>
             </tr>
           `;
         }).join('');
@@ -3863,7 +3881,7 @@
           <tr>
             <td><b>${escapeHtml(a.title)}</b><br><small style="color:var(--muted);">${escapeHtml(a.message)}</small></td>
             <td>${escapeHtml(a.target_level)}</td>
-            <td><button class="btn-del" onclick="deleteAnn(${a.id})">O‘chirish</button></td>
+            <td><button class="btn-del" onclick="deleteAnn(${Number(a.id)})">O‘chirish</button></td>
           </tr>
         `).join('');
 
@@ -3872,7 +3890,7 @@
             <td><b>${escapeHtml(s.group_name)}</b> (${escapeHtml(s.level)})</td>
             <td>${escapeHtml(s.day_of_week)} • ${escapeHtml(s.lesson_time)}</td>
             <td>${escapeHtml(s.room_or_teacher)}</td>
-            <td><button class="btn-del" onclick="deleteSch(${s.id})">O‘chirish</button></td>
+            <td><button class="btn-del" onclick="deleteSch(${Number(s.id)})">O‘chirish</button></td>
           </tr>
         `).join('');
 
@@ -3915,7 +3933,7 @@
             <td><b>${escapeHtml(groupsStr)}</b></td>
             <td>${stCount} ta</td>
             <td><span class="teacher-score-pill ${scoreCls}">⭐ ${avgSc}%</span></td>
-            <td><button class="btn-del" onclick="deleteTeacher(${t.id})">O‘chirish</button></td>
+            <td><button class="btn-del" onclick="deleteTeacher(${Number(t.id)})">O‘chirish</button></td>
           </tr>
         `;
       }).join('');
@@ -3963,7 +3981,7 @@
             <td>${escapeHtml(item.days_of_week)}</td>
             <td><span class="badge-ok">${escapeHtml(item.lesson_time)}</span></td>
             <td>${escapeHtml(roomNote)}</td>
-            <td><button class="btn-del" onclick="deleteTeacherSchedule(${item.id})">O‘chirish</button></td>
+            <td><button class="btn-del" onclick="deleteTeacherSchedule(${Number(item.id)})">O‘chirish</button></td>
           </tr>
         `;
       }).join('');
@@ -4015,17 +4033,20 @@
         tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">${dict.noClosedMonthsLabel}</td></tr>`;
         return;
       }
-      tbody.innerHTML = monthlyClosingsCache.map(c => `
-        <tr>
-          <td><b>${escapeHtml(c.month_key)}</b></td>
-          <td>${c.students_count} ta</td>
-          <td><span class="badge-ok">${c.avg_score}%</span></td>
-          <td>${c.avg_attendance}%</td>
-          <td><span class="${Number(c.total_debt) > 0 ? 'badge-low' : 'badge-ok'}">${Number(c.total_debt).toLocaleString()} so‘m</span></td>
-          <td>${escapeHtml(c.closed_at || '-')}</td>
-          <td><button type="button" class="btn-del" onclick="openDeleteMonthCloseModal('${escapeHtml(c.month_key)}')">O‘chirish</button></td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = monthlyClosingsCache.map(c => {
+        const safeMonthAttr = escapeHtml(escapeJsStr(c.month_key));
+        return `
+          <tr>
+            <td><b>${escapeHtml(c.month_key)}</b></td>
+            <td>${c.students_count} ta</td>
+            <td><span class="badge-ok">${c.avg_score}%</span></td>
+            <td>${c.avg_attendance}%</td>
+            <td><span class="${Number(c.total_debt) > 0 ? 'badge-low' : 'badge-ok'}">${Number(c.total_debt).toLocaleString()} so‘m</span></td>
+            <td>${escapeHtml(c.closed_at || '-')}</td>
+            <td><button type="button" class="btn-del" onclick="openDeleteMonthCloseModal('${safeMonthAttr}')">O‘chirish</button></td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function populateReportFilters() {
@@ -4138,6 +4159,7 @@
       document.getElementById('studentsTableBody').innerHTML = filtered.map(s => {
         const isLow = Number(s.balance) < Number(s.monthly_fee);
         const avatarHtml = renderAvatarImg(s.photo_url, s.full_name, 'st-avatar');
+        const safeNameJs = escapeHtml(escapeJsStr(s.full_name));
         return `
           <tr>
             <td>#${s.id}</td>
@@ -4151,9 +4173,9 @@
             </td>
             <td><b>${calcAvg(s)}%</b></td>
             <td>
-              <button class="btn-fee" onclick="chargeMonthlyFee(${s.id}, ${Number(s.monthly_fee)}, '${escapeHtml(s.full_name).replace(/'/g, "\\'")}')">-Oylik</button>
-              <button class="btn-edit" onclick="openEditModal(${s.id})">Tahrir</button>
-              <button class="btn-del" onclick="deleteStudent(${s.id})">O‘chirish</button>
+              <button class="btn-fee" onclick="chargeMonthlyFee(${Number(s.id)}, ${Number(s.monthly_fee)}, '${safeNameJs}')">-Oylik</button>
+              <button class="btn-edit" onclick="openEditModal(${Number(s.id)})">Tahrir</button>
+              <button class="btn-del" onclick="deleteStudent(${Number(s.id)})">O‘chirish</button>
             </td>
           </tr>
         `;
@@ -4333,12 +4355,12 @@
       const st = studentsCache.find(s => s.id === id);
       if (!st) return;
       document.getElementById('previewStudentName').textContent = `${st.full_name} (${st.level})`;
-      document.getElementById('skGrammar').value = 0;
-      document.getElementById('skListening').value = 0;
-      document.getElementById('skReading').value = 0;
-      document.getElementById('skVocabulary').value = 0;
-      document.getElementById('skWriting').value = 0;
-      document.getElementById('skSpeaking').value = 0;
+      document.getElementById('skGrammar').value = Number(st.grammar || 0);
+      document.getElementById('skListening').value = Number(st.listening || 0);
+      document.getElementById('skReading').value = Number(st.reading || 0);
+      document.getElementById('skVocabulary').value = Number(st.vocabulary || 0);
+      document.getElementById('skWriting').value = Number(st.writing || 0);
+      document.getElementById('skSpeaking').value = Number(st.speaking || 0);
       recalcLivePreview();
     }
 
@@ -4507,9 +4529,11 @@
 
     async function deleteStudent(id) {
       if (!confirm('O‘quvchini o‘chirmoqchimisiz?')) return;
-      await api(`/api/admin/students/${id}`, { method: 'DELETE' });
-      showToast('O‘quvchi o‘chirildi!');
-      loadAllAdminData();
+      try {
+        await api(`/api/admin/students/${id}`, { method: 'DELETE' });
+        showToast('O‘quvchi o‘chirildi!');
+        loadAllAdminData();
+      } catch (err) { showToast(err.message); }
     }
 
     document.getElementById('balanceForm').addEventListener('submit', async (e) => {
@@ -4623,8 +4647,10 @@
     });
 
     async function deleteLesson(id) {
-      await api(`/api/admin/lessons/${id}`, { method: 'DELETE' });
-      showToast('Darslik o‘chirildi!'); loadAllAdminData();
+      try {
+        await api(`/api/admin/lessons/${id}`, { method: 'DELETE' });
+        showToast('Darslik o‘chirildi!'); loadAllAdminData();
+      } catch (err) { showToast(err.message); }
     }
 
     document.getElementById('assignmentForm').addEventListener('submit', async (e) => {
@@ -4668,37 +4694,53 @@
 
     document.getElementById('announcementForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      await api('/api/admin/announcements', {
-        method: 'POST',
-        body: JSON.stringify({
-          title: document.getElementById('annTitle').value,
-          target_level: document.getElementById('annLevel').value,
-          message: document.getElementById('annMsg').value
-        })
-      });
-      showToast('E’lon joylandi!'); e.target.reset();
-      document.getElementById('annLevel').value = 'ALL';
-      loadAllAdminData();
+      try {
+        await api('/api/admin/announcements', {
+          method: 'POST',
+          body: JSON.stringify({
+            title: document.getElementById('annTitle').value,
+            target_level: document.getElementById('annLevel').value,
+            message: document.getElementById('annMsg').value
+          })
+        });
+        showToast('E’lon joylandi!'); e.target.reset();
+        document.getElementById('annLevel').value = 'ALL';
+        loadAllAdminData();
+      } catch (err) { showToast(err.message); }
     });
-    async function deleteAnn(id) { await api(`/api/admin/announcements/${id}`, { method: 'DELETE' }); loadAllAdminData(); }
+    async function deleteAnn(id) {
+      try {
+        await api(`/api/admin/announcements/${id}`, { method: 'DELETE' });
+        showToast('E’lon o‘chirildi!');
+        loadAllAdminData();
+      } catch (err) { showToast(err.message); }
+    }
 
     document.getElementById('scheduleForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      await api('/api/admin/schedules', {
-        method: 'POST',
-        body: JSON.stringify({
-          group_name: document.getElementById('schGroup').value,
-          level: document.getElementById('schLevel').value,
-          day_of_week: document.getElementById('schDay').value,
-          lesson_time: document.getElementById('schTime').value,
-          room_or_teacher: document.getElementById('schRoom').value
-        })
-      });
-      showToast('Jadval qo‘shildi!'); e.target.reset();
-      document.getElementById('schLevel').value = 'Starter';
-      loadAllAdminData();
+      try {
+        await api('/api/admin/schedules', {
+          method: 'POST',
+          body: JSON.stringify({
+            group_name: document.getElementById('schGroup').value,
+            level: document.getElementById('schLevel').value,
+            day_of_week: document.getElementById('schDay').value,
+            lesson_time: document.getElementById('schTime').value,
+            room_or_teacher: document.getElementById('schRoom').value
+          })
+        });
+        showToast('Jadval qo‘shildi!'); e.target.reset();
+        document.getElementById('schLevel').value = 'Starter';
+        loadAllAdminData();
+      } catch (err) { showToast(err.message); }
     });
-    async function deleteSch(id) { await api(`/api/admin/schedules/${id}`, { method: 'DELETE' }); loadAllAdminData(); }
+    async function deleteSch(id) {
+      try {
+        await api(`/api/admin/schedules/${id}`, { method: 'DELETE' });
+        showToast('Jadval o‘chirildi!');
+        loadAllAdminData();
+      } catch (err) { showToast(err.message); }
+    }
 
     loadAllAdminData();
   </script>
