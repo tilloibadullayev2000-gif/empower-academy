@@ -775,14 +775,14 @@
       margin: 12px 0 7px;
     }
 
-    /* MOBILE CHAT STYLES */
+    /* UMUMIY CHAT STYLES */
     .m-chat-box {
       background: var(--input-bg);
       border: 1px solid var(--border);
       border-radius: 16px;
       display: flex;
       flex-direction: column;
-      min-height: 300px;
+      min-height: 280px;
       overflow: hidden;
     }
     .m-chat-msgs {
@@ -795,12 +795,18 @@
       overflow-y: auto;
     }
     .m-bubble {
-      max-width: 82%;
+      max-width: 84%;
       padding: 9px 12px;
       border-radius: 13px;
       font-size: 13px;
       line-height: 1.4;
       word-break: break-word;
+    }
+    .m-bubble-sender {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #fde047;
+      margin-bottom: 2px;
     }
     .m-bubble.me {
       align-self: flex-end;
@@ -823,37 +829,6 @@
       border-top: 1px solid var(--row-border);
       background: var(--card);
     }
-    .m-float-chat-btn {
-      position: fixed;
-      right: 14px;
-      bottom: 76px;
-      z-index: 65;
-      background: linear-gradient(135deg, #2563eb, #e11d48);
-      color: #ffffff;
-      border: 1px solid rgba(250, 204, 21, 0.45);
-      border-radius: 999px;
-      padding: 9px 14px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
-    }
-    .m-float-chat-panel {
-      position: fixed;
-      right: 14px;
-      bottom: 122px;
-      width: 310px;
-      max-width: calc(100vw - 28px);
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 18px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
-      z-index: 75;
-      display: none;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .m-float-chat-panel.open { display: flex; }
 
     /* ICHKI BO'LIM (MODAL / OVERLAY) */
     .sub-modal-backdrop {
@@ -995,16 +970,6 @@
       font-weight: 800;
       cursor: pointer;
       min-height: 44px;
-    }
-    .btn-sm-del {
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      border-radius: 8px;
-      padding: 5px 9px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
     }
     .btn-link-mini {
       display: inline-block;
@@ -1204,7 +1169,7 @@
       <button type="button" class="m-sub-pill" data-t-section="tAssignmentsSec">📝 Vazifalar</button>
       <button type="button" class="m-sub-pill" data-t-section="tLessonsSec">📚 Darsliklar</button>
       <button type="button" class="m-sub-pill" data-t-section="tScheduleSec">🗓️ Jadval</button>
-      <button type="button" class="m-sub-pill" data-t-section="tChatSec">💬 Chat</button>
+      <button type="button" class="m-sub-pill" data-t-section="tChatSec">💬 Umumiy Chat</button>
       <button type="button" class="m-sub-pill" data-t-section="tSettingsSec">⚙️ Sozlamalar</button>
     </div>
 
@@ -1253,12 +1218,11 @@
                 <span>📚</span><span>Darslik yuklash</span>
               </button>
               <button type="button" class="quick-action-btn" onclick="activateTeacherSection('tChatSec')">
-                <span>💬</span><span>Chatni ochish</span>
+                <span>💬</span><span>Umumiy chat</span>
               </button>
             </div>
           </div>
 
-          <!-- FAQAT O'QITUVCHI (TEACHER) UCHUN KPI BLOKLARI (ADMINDA YASHIRIN) -->
           <div id="teacherOnlyKpiWrapper">
             <div class="m-card kpi-tasks-card">
               <div class="kpi-tasks-header">
@@ -1295,7 +1259,7 @@
           </div>
         </section>
 
-        <!-- T_ADMIN_ADD. YANGI O'QUVCHI QO'SHISH (ADMIN UCHUN) -->
+        <!-- T_ADMIN_ADD. YANGI O'QUVCHI QO'SHISH -->
         <section id="tAddStudentSec" class="t-section">
           <div class="m-card">
             <div class="ny-section-ribbon">➕ Admin • Yangi o‘quvchi ro‘yxatga olish</div>
@@ -1549,21 +1513,17 @@
           </div>
         </section>
 
-        <!-- T_CHAT. MOBIL CHAT -->
+        <!-- T_CHAT. BITTA UMUMIY CHAT -->
         <section id="tChatSec" class="t-section">
           <div class="m-card">
             <div class="m-card-head">
-              <h2>💬 Mobil Chat</h2>
-              <select id="tChatChannel" style="max-width:170px; min-height:36px; padding:6px 10px; font-size:12px;">
-                <option value="students">👥 O‘quvchilar</option>
-                <option value="group">🏫 Guruh</option>
-                <option value="admin">🛡️ Admin / Markaz</option>
-              </select>
+              <h2>💬 Umumiy Chat (Hamma uchun)</h2>
+              <button type="button" class="btn-primary" style="min-height:34px; padding:6px 11px; font-size:11.5px;" onclick="syncChatMessages(true)">Yangilash</button>
             </div>
             <div class="m-chat-box">
-              <div class="m-chat-msgs" id="tChatMessages"></div>
-              <form class="m-chat-form" id="tChatForm">
-                <input type="text" id="tChatInput" placeholder="Xabar yozing..." autocomplete="off" style="min-height:38px; padding:8px 10px; font-size:13px;" required />
+              <div class="m-chat-msgs" id="sharedChatMessages"></div>
+              <form class="m-chat-form" id="sharedChatForm">
+                <input type="text" id="sharedChatInput" placeholder="Hamma ko‘radigan xabar yozing..." autocomplete="off" style="min-height:38px; padding:8px 10px; font-size:13px;" required />
                 <button type="submit" class="btn-primary" style="min-height:38px; padding:8px 13px; font-size:12px;">➤</button>
               </form>
             </div>
@@ -1699,20 +1659,6 @@
             <div id="mParentArchiveBody"></div>
           </div>
 
-          <div class="m-card">
-            <div class="m-card-head">
-              <h2>💬 Ustoz bilan chat</h2>
-              <span class="enter-badge">Jonli</span>
-            </div>
-            <div class="m-chat-box" style="min-height:220px;">
-              <div class="m-chat-msgs" id="sTabChatMessages" style="max-height:170px;"></div>
-              <form class="m-chat-form" id="sTabChatForm">
-                <input type="text" id="sTabChatInput" placeholder="Ustozga xabar yozing..." autocomplete="off" style="min-height:36px; padding:7px 10px; font-size:12.5px;" required />
-                <button type="submit" class="btn-primary" style="min-height:36px; padding:7px 12px; font-size:12px;">➤</button>
-              </form>
-            </div>
-          </div>
-
           <div class="m-card clickable-box" onclick="openStudentSubModal('schedule')">
             <div class="m-card-head">
               <h2>📅 Dars jadvali</h2>
@@ -1738,21 +1684,22 @@
           </div>
         </section>
       </div>
-    </main>
 
-    <!-- SUZUVCHI TEZKOR CHAT -->
-    <button type="button" class="m-float-chat-btn" id="mFloatChatBtn">💬 Chat</button>
-    <div class="m-float-chat-panel" id="mFloatChatPanel">
-      <div style="background:#0f172a; color:#fff; padding:9px 12px; display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:12.5px; font-weight:800;">💬 Tezkor chat</span>
-        <button type="button" id="mFloatChatClose" style="background:rgba(255,255,255,0.16); color:#fff; border:none; border-radius:6px; padding:2px 7px; font-weight:800; cursor:pointer;">✕</button>
+      <!-- BITTA UMUMIY CHAT KARTASI (HAR IKKALA ROL UCHUN BIR JOYDA) -->
+      <div class="m-card" id="commonChatCard" style="display:none;">
+        <div class="m-card-head">
+          <h2>💬 Umumiy Chat</h2>
+          <button type="button" class="btn-primary" style="min-height:32px; padding:5px 10px; font-size:11px;" onclick="syncChatMessages(true)">Yangilash</button>
+        </div>
+        <div class="m-chat-box" style="min-height:220px;">
+          <div class="m-chat-msgs" id="commonChatMessages" style="max-height:190px;"></div>
+          <form class="m-chat-form" id="commonChatForm">
+            <input type="text" id="commonChatInput" placeholder="Xabar yozing (hamma ko‘radi)..." autocomplete="off" style="min-height:36px; padding:7px 10px; font-size:12.5px;" required />
+            <button type="submit" class="btn-primary" style="min-height:36px; padding:7px 12px; font-size:12px;">➤</button>
+          </form>
+        </div>
       </div>
-      <div class="m-chat-msgs" id="mFloatChatMessages" style="max-height:190px; padding:9px;"></div>
-      <form class="m-chat-form" id="mFloatChatForm">
-        <input type="text" id="mFloatChatInput" placeholder="Xabar..." autocomplete="off" style="min-height:36px; padding:7px 9px; font-size:12.5px;" required />
-        <button type="submit" class="btn-primary" style="min-height:36px; padding:7px 11px; font-size:12px;">➤</button>
-      </form>
-    </div>
+    </main>
 
     <!-- ICHKI BO'LIM OYNASI (O'QUVCHI UCHUN) -->
     <div id="mSubModal" class="sub-modal-backdrop" onclick="if(event.target===this) closeStudentSubModal()">
@@ -1792,13 +1739,13 @@
     let currentRole = localStorage.getItem('role') || '';
     let currentToken = localStorage.getItem('token') || '';
     let isSyncing = false;
+    let isChatSyncing = false;
     let autoTimer = null;
 
     if (localStorage.getItem('mobileTheme') === 'light') {
       document.body.classList.add('light-mode');
     }
 
-    // ==================== UMUMIY YORDAMCHI FUNKSIYALAR ====================
     const AUTO_MODES = [5000, 10000, 20000, 0];
     let autoModeIndex = Number(localStorage.getItem('mAutoModeIdx') || '0');
     if (autoModeIndex < 0 || autoModeIndex >= AUTO_MODES.length) autoModeIndex = 0;
@@ -1891,87 +1838,143 @@
       return data;
     }
 
-    // ==================== MOBILE CHAT LOGIC ====================
-    const MOBILE_CHAT_KEY = 'empower_mobile_chat_v1';
-    let mChatStore = (() => {
-      try { return JSON.parse(localStorage.getItem(MOBILE_CHAT_KEY) || '{}'); }
-      catch (_) { return {}; }
-    })();
-    let mActiveChannel = 'students';
-
-    function saveMobileChat() {
-      try { localStorage.setItem(MOBILE_CHAT_KEY, JSON.stringify(mChatStore)); } catch (_) {}
-    }
-
-    function renderMobileChats() {
-      const chKey = currentRole === 'student' ? 'student_teacher' : mActiveChannel;
-      const list = Array.isArray(mChatStore[chKey]) ? mChatStore[chKey] : [];
-      const html = list.length
-        ? list.map(m => `
-            <div class="m-bubble ${m.sender === 'me' ? 'me' : 'them'}">
-              <div>${esc(m.text)}</div>
-              <div class="m-bubble-time">${esc(m.time || '')}</div>
-            </div>
-          `).join('')
-        : '<div style="margin:auto; text-align:center; color:var(--muted); font-size:12px; font-weight:700;">Hali xabarlar yo‘q</div>';
-
-      const tBox = document.getElementById('tChatMessages');
-      if (tBox) { tBox.innerHTML = html; tBox.scrollTop = tBox.scrollHeight; }
-
-      const sBox = document.getElementById('sTabChatMessages');
-      if (sBox) { sBox.innerHTML = html; sBox.scrollTop = sBox.scrollHeight; }
-
-      const fBox = document.getElementById('mFloatChatMessages');
-      if (fBox) { fBox.innerHTML = html; fBox.scrollTop = fBox.scrollHeight; }
-    }
-
-    async function sendMobileChat(rawText) {
-      const text = String(rawText || '').trim();
-      if (!text) return;
-      const chKey = currentRole === 'student' ? 'student_teacher' : mActiveChannel;
-      const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      if (!Array.isArray(mChatStore[chKey])) mChatStore[chKey] = [];
-      mChatStore[chKey].push({ sender: 'me', text, time: nowTime });
-      saveMobileChat();
-      renderMobileChats();
-
+    // ==================== BITTA UMUMIY CHAT (/api/chat/messages) ====================
+    const SHARED_CHAT_KEY = 'empower_shared_chat_v1';
+    let mChatMessages = (() => {
       try {
-        await api('/api/mobile/chat/send', 'POST', { channel: chKey, message: text });
+        const parsed = JSON.parse(localStorage.getItem(SHARED_CHAT_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    })();
+    let mLastChatId = mChatMessages.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0);
+
+    function saveChatCache() {
+      try {
+        localStorage.setItem(SHARED_CHAT_KEY, JSON.stringify(mChatMessages.slice(-100)));
       } catch (_) {}
     }
 
-    document.getElementById('tChatChannel')?.addEventListener('change', (e) => {
-      mActiveChannel = e.target.value;
-      renderMobileChats();
-    });
-    document.getElementById('tChatForm')?.addEventListener('submit', async (e) => {
+    function mergeChatMessages(incomingList) {
+      if (!Array.isArray(incomingList) || incomingList.length === 0) return false;
+      const existingIds = new Set(mChatMessages.map(m => Number(m.id)).filter(Boolean));
+      let added = false;
+
+      for (const row of incomingList) {
+        const rid = Number(row.id) || 0;
+        if (rid > 0 && !existingIds.has(rid)) {
+          mChatMessages.push({
+            id: rid,
+            sender_name: row.sender_name || 'Foydalanuvchi',
+            sender_role: row.sender_role || 'student',
+            message: row.message || '',
+            created_at: row.created_at || ''
+          });
+          existingIds.add(rid);
+          if (rid > mLastChatId) mLastChatId = rid;
+          added = true;
+        }
+      }
+
+      if (added) {
+        mChatMessages.sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
+        saveChatCache();
+      }
+      return added;
+    }
+
+    function formatShortTime(tsStr) {
+      if (!tsStr) return '';
+      const parts = String(tsStr).trim().split(' ');
+      if (parts.length >= 2 && parts[1].length >= 5) return parts[1].slice(0, 5);
+      return String(tsStr).slice(-5);
+    }
+
+    function renderMobileChats() {
+      const myName = String(localStorage.getItem('full_name') || '').trim().toLowerCase();
+      const html = mChatMessages.length
+        ? mChatMessages.map(m => {
+            const isMe = myName && String(m.sender_name || '').trim().toLowerCase() === myName;
+            const roleTag = m.sender_role === 'admin' ? 'Admin' : (m.sender_role === 'teacher' ? 'Ustoz' : 'O‘quvchi');
+            return `
+              <div class="m-bubble ${isMe ? 'me' : 'them'}">
+                ${!isMe ? `<div class="m-bubble-sender">${esc(m.sender_name)} (${roleTag})</div>` : ''}
+                <div>${esc(m.message)}</div>
+                <div class="m-bubble-time">${esc(formatShortTime(m.created_at))}</div>
+              </div>
+            `;
+          }).join('')
+        : '<div style="margin:auto; text-align:center; color:var(--muted); font-size:12px; font-weight:700;">Hali xabar yo‘q. Yozing, hamma ko‘radi!</div>';
+
+      const ids = ['sharedChatMessages', 'commonChatMessages'];
+      for (const id of ids) {
+        const box = document.getElementById(id);
+        if (box) {
+          box.innerHTML = html;
+          box.scrollTop = box.scrollHeight;
+        }
+      }
+    }
+
+    async function syncChatMessages(forceFull = false) {
+      if (!currentToken || isChatSyncing) return;
+      isChatSyncing = true;
+      try {
+        const afterParam = forceFull ? 0 : mLastChatId;
+        const data = await api(`/api/chat/messages?afterId=${afterParam}`);
+        const rows = Array.isArray(data.messages) ? data.messages : [];
+        if (forceFull && afterParam === 0) {
+          mChatMessages = rows.map(r => ({
+            id: Number(r.id) || 0,
+            sender_name: r.sender_name || 'Foydalanuvchi',
+            sender_role: r.sender_role || 'student',
+            message: r.message || '',
+            created_at: r.created_at || ''
+          }));
+          mLastChatId = mChatMessages.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0);
+          saveChatCache();
+          renderMobileChats();
+        } else if (mergeChatMessages(rows)) {
+          renderMobileChats();
+        }
+      } catch (_) {
+      } finally {
+        isChatSyncing = false;
+      }
+    }
+
+    async function sendSharedChat(inputEl) {
+      const text = String(inputEl?.value || '').trim();
+      if (!text) return;
+      if (!currentToken) {
+        showToast('Avval tizimga kiring!');
+        return;
+      }
+      inputEl.disabled = true;
+      try {
+        const res = await api('/api/chat/messages', 'POST', { message: text });
+        inputEl.value = '';
+        if (res && res.message) {
+          mergeChatMessages([res.message]);
+          renderMobileChats();
+        }
+        await syncChatMessages(false);
+      } catch (err) {
+        showToast(err.message || 'Xabar yuborilmadi');
+      } finally {
+        inputEl.disabled = false;
+      }
+    }
+
+    document.getElementById('sharedChatForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const inp = document.getElementById('tChatInput');
-      const v = inp.value;
-      inp.value = '';
-      await sendMobileChat(v);
+      await sendSharedChat(document.getElementById('sharedChatInput'));
     });
-    document.getElementById('sTabChatForm')?.addEventListener('submit', async (e) => {
+
+    document.getElementById('commonChatForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const inp = document.getElementById('sTabChatInput');
-      const v = inp.value;
-      inp.value = '';
-      await sendMobileChat(v);
-    });
-    const mFloatPanel = document.getElementById('mFloatChatPanel');
-    document.getElementById('mFloatChatBtn')?.addEventListener('click', () => {
-      mFloatPanel?.classList.toggle('open');
-      renderMobileChats();
-    });
-    document.getElementById('mFloatChatClose')?.addEventListener('click', () => {
-      mFloatPanel?.classList.remove('open');
-    });
-    document.getElementById('mFloatChatForm')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const inp = document.getElementById('mFloatChatInput');
-      const v = inp.value;
-      inp.value = '';
-      await sendMobileChat(v);
+      await sendSharedChat(document.getElementById('commonChatInput'));
     });
 
     function downloadExcelXls(filename, headers, rows) {
@@ -2575,6 +2578,10 @@
       document.querySelectorAll('#mobileBottomNav .b-nav-btn').forEach(b => {
         b.classList.toggle('active', b.getAttribute('data-tdock') === activeDock);
       });
+      if (secId === 'tChatSec') {
+        renderMobileChats();
+        syncChatMessages(false);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -2883,6 +2890,9 @@
       document.getElementById('teacherMobileContainer').style.display = isTeacherOrAdmin ? 'block' : 'none';
       document.getElementById('teacherSubBar').style.display = isTeacherOrAdmin ? 'flex' : 'none';
 
+      const commonChat = document.getElementById('commonChatCard');
+      if (commonChat) commonChat.style.display = isStudent ? 'block' : 'none';
+
       const kpiWrapper = document.getElementById('teacherOnlyKpiWrapper');
       if (kpiWrapper) kpiWrapper.style.display = isTeacher ? 'block' : 'none';
 
@@ -2960,9 +2970,9 @@
         nav3.querySelector('.ico').textContent = '👥';
         document.getElementById('mNav3Lbl').textContent = 'Guruhlar';
 
-        nav4.dataset.tdock = 'tAttendanceSec';
-        nav4.querySelector('.ico').textContent = '📋';
-        document.getElementById('mNav4Lbl').textContent = 'Davomat';
+        nav4.dataset.tdock = 'tChatSec';
+        nav4.querySelector('.ico').textContent = '💬';
+        document.getElementById('mNav4Lbl').textContent = 'Chat';
       } else {
         nav1.dataset.tdock = 'tHomeSec';
         nav1.querySelector('.ico').textContent = '🏠';
@@ -2976,9 +2986,9 @@
         nav3.querySelector('.ico').textContent = '📋';
         document.getElementById('mNav3Lbl').textContent = 'Davomat';
 
-        nav4.dataset.tdock = 'tSkillsSec';
-        nav4.querySelector('.ico').textContent = '🏆';
-        document.getElementById('mNav4Lbl').textContent = 'Baholar';
+        nav4.dataset.tdock = 'tChatSec';
+        nav4.querySelector('.ico').textContent = '💬';
+        document.getElementById('mNav4Lbl').textContent = 'Chat';
       }
       renderMobileChats();
     }
@@ -3005,6 +3015,7 @@
       if (!currentToken || !currentRole || isSyncing) return;
       const activeTag = document.activeElement?.tagName;
       if (silent && (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT')) {
+        await syncChatMessages(false);
         return;
       }
 
@@ -3022,7 +3033,10 @@
 
           lastStudentDash = dash;
           const st = dash.student || {};
-          if (st.full_name) document.getElementById('mUserTitle').textContent = st.full_name;
+          if (st.full_name) {
+            localStorage.setItem('full_name', st.full_name);
+            document.getElementById('mUserTitle').textContent = st.full_name;
+          }
           const avatar = document.getElementById('mHeaderAvatar');
           if (avatar) avatar.src = getPhotoSrc(st);
 
@@ -3095,12 +3109,12 @@
             document.getElementById('mSubModalBody').innerHTML = buildStudentSubHtml(activeStudentModalType, dash);
           }
         } else {
-          // O'QITUVCHI / ADMIN
           const prevSkId = document.getElementById('tSkStudentSelect')?.value;
           const data = await api('/api/teacher/dashboard');
 
           const tch = data.teacher || {};
           const displayName = tch.full_name || localStorage.getItem('full_name') || (currentRole === 'admin' ? 'Admin' : 'Ustoz');
+          localStorage.setItem('full_name', displayName);
           document.getElementById('mUserTitle').textContent = displayName;
           document.getElementById('tHomeName').textContent = displayName;
           const avatarEl = document.getElementById('mHeaderAvatar');
@@ -3166,9 +3180,12 @@
           renderTeacherSkillsAndEvals();
           await loadTeacherAttendanceHistory();
         }
+
+        await syncChatMessages(false);
       } catch (err) {
         if (err.message.includes('Token') || err.message.includes('401')) {
-          localStorage.clear();
+          localStorage.removeItem('token');
+          localStorage.removeItem('role');
           currentToken = '';
           currentRole = '';
           showLogin();
@@ -3206,13 +3223,16 @@
       }
       updateAutoButtonLabel();
       const ms = AUTO_MODES[autoModeIndex];
-      if (ms > 0) {
-        autoTimer = setInterval(() => {
-          if (!document.hidden && currentToken && currentRole) {
+      const pollMs = ms > 0 ? Math.min(ms, 4000) : 4000;
+      autoTimer = setInterval(() => {
+        if (!document.hidden && currentToken && currentRole) {
+          if (ms > 0) {
             loadUnifiedMobileData(true);
+          } else {
+            syncChatMessages(false);
           }
-        }, ms);
-      }
+        }
+      }, pollMs);
     }
 
     document.getElementById('mLoginForm').addEventListener('submit', async (e) => {
@@ -3240,7 +3260,8 @@
         localStorage.setItem('role', data.role);
         localStorage.setItem('full_name', data.full_name || '');
         showApp();
-        loadUnifiedMobileData(false);
+        await syncChatMessages(true);
+        await loadUnifiedMobileData(false);
       } catch (err) {
         errBox.textContent = 'Serverga ulanib bo‘lmadi';
         errBox.style.display = 'block';
@@ -3248,7 +3269,8 @@
     });
 
     document.getElementById('mLogoutBtn').addEventListener('click', () => {
-      localStorage.clear();
+      localStorage.removeItem('token');
+      localStorage.removeItem('role');
       currentToken = '';
       currentRole = '';
       showLogin();
@@ -3264,8 +3286,9 @@
     });
 
     document.getElementById('mRefreshBtn').addEventListener('click', () => {
+      syncChatMessages(true);
       loadUnifiedMobileData(false);
-      showToast('Baza yangilandi');
+      showToast('Baza va chat yangilandi');
     });
 
     document.querySelectorAll('#mobileBottomNav .b-nav-btn').forEach(btn => {
@@ -3278,6 +3301,8 @@
           document.querySelectorAll('#mobileBottomNav .b-nav-btn').forEach(b => b.classList.remove('active'));
           document.getElementById(target)?.classList.add('active');
           btn.classList.add('active');
+          renderMobileChats();
+          syncChatMessages(false);
           loadUnifiedMobileData(true);
         } else {
           const tSec = btn.getAttribute('data-tdock') || 'tHomeSec';
@@ -3517,6 +3542,7 @@
 
     if (currentToken && currentRole) {
       showApp();
+      syncChatMessages(true);
       loadUnifiedMobileData(false);
     } else {
       showLogin();
@@ -3524,12 +3550,14 @@
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && currentToken && currentRole) {
+        syncChatMessages(false);
         loadUnifiedMobileData(true);
       }
     });
 
     window.addEventListener('focus', () => {
       if (currentToken && currentRole) {
+        syncChatMessages(false);
         loadUnifiedMobileData(true);
       }
     });
