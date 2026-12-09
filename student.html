@@ -48,9 +48,6 @@
       color: #2563eb; font-size: 11px; font-weight: 700; cursor: pointer;
     }
     body.dark .avatar-upload-btn { color: #93c5fd; border-color: #60a5fa; }
-    .avatar-locked-note {
-      margin-top: 8px; font-size: 11px; font-weight: 700; color: var(--muted);
-    }
 
     .mini-avatar {
       width: 28px; height: 28px; border-radius: 50%; object-fit: cover;
@@ -233,8 +230,7 @@
           <div class="profile-name" id="studentName">Student</div>
           <div class="profile-level" id="studentLevel">Level: B1</div>
           <input type="file" id="studentPhotoInput" accept="image/*" style="display:none;" />
-          <button type="button" class="avatar-upload-btn" id="studentPhotoUploadBtn">📷 Rasm qo‘yish (1 marta)</button>
-          <div class="avatar-locked-note" id="studentPhotoLockedNote" style="display:none;">✓ Rasm 1 marta qo‘yilgan</div>
+          <button type="button" class="avatar-upload-btn" id="studentPhotoUploadBtn">📷 Rasmni almashtirish</button>
         </div>
 
         <button class="nav-item active" data-page="overviewPage" data-i18n="navOverview">Umumiy ko‘rsatkich</button>
@@ -625,32 +621,17 @@
               photo_base64: reader.result,
               photo_name: file.name
             });
-            showToast('Profil rasmi 1 marta muvaffaqiyatli qo‘yildi!');
+            showToast('Profil rasmi yangilandi!');
             await loadDashboard(false);
           } catch (err) {
             showToast(err.message);
-            photoUploadBtn.disabled = false;
           } finally {
+            photoUploadBtn.disabled = false;
             photoFileInput.value = '';
           }
         };
         reader.readAsDataURL(file);
       });
-    }
-
-    function updatePhotoLockUI(locked) {
-      const btn = document.getElementById('studentPhotoUploadBtn');
-      const note = document.getElementById('studentPhotoLockedNote');
-      if (!btn || !note) return;
-      if (locked) {
-        btn.style.display = 'none';
-        btn.disabled = true;
-        note.style.display = 'block';
-      } else {
-        btn.style.display = 'inline-block';
-        btn.disabled = false;
-        note.style.display = 'none';
-      }
     }
 
     let radarChartInstance = null;
@@ -829,7 +810,6 @@
       document.getElementById('studentLevel').textContent = `${tr('levelPrefix')}: ${myLevel || '-'} | ${st.group_name || myRankEntry?.group_name || ''}`;
       document.getElementById('avatarLetter').textContent = (st.full_name || myRankEntry?.full_name || 'S').charAt(0).toUpperCase();
       renderStudentProfilePhoto(st, myRankEntry);
-      updatePhotoLockUI(Boolean(st.photo_locked || st.photo_url));
 
       const attSum = data.attendanceSummary || { percent: 0, presentCount: 0, totalCount: 0 };
       document.getElementById('attPercent').textContent = (attSum.percent || 0) + '%';
