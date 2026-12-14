@@ -1134,7 +1134,31 @@
       user-select: none;
     }
 
-    /* UMUMIY CHAT USLUBLARI */
+    /* BIRLASHGAN UMUMIY CHAT & APP CHAT USLUBLARI */
+    .unified-chat-mode-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .chat-mode-btn {
+      padding: 8px 14px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--input-bg);
+      color: var(--heading);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .chat-mode-btn.active {
+      background: linear-gradient(135deg, #2563eb, #6366f1);
+      color: #ffffff;
+      border-color: rgba(255, 215, 0, 0.55);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.32);
+    }
+
     .chat-box {
       display: flex;
       flex-direction: column;
@@ -1424,7 +1448,7 @@
       </button>
       <button type="button" class="side-nav-item" data-sync-tab="chatTab">
         <span class="side-ico">💬</span>
-        <span>Umumiy chat</span>
+        <span>Umumiy & App chat</span>
       </button>
       <button type="button" class="side-nav-item" data-sync-tab="analyticsTab">
         <span class="side-ico">📊</span>
@@ -1505,7 +1529,7 @@
         <button type="button" class="tab-btn" data-tab="lessonsTab" data-i18n="tabLessons">Darsliklar</button>
         <button type="button" class="tab-btn" data-tab="assignmentsTab" data-i18n="tabAssignments">Vazifalar & Baholash</button>
         <button type="button" class="tab-btn" data-tab="extraTab" data-i18n="tabExtra">E’lonlar & Jadval</button>
-        <button type="button" class="tab-btn" data-tab="chatTab" data-i18n="tabChat">Umumiy chat</button>
+        <button type="button" class="tab-btn" data-tab="chatTab" data-i18n="tabChat">Umumiy & App chat</button>
         <button type="button" class="tab-btn" data-tab="analyticsTab" data-i18n="tabAnalytics">Statistika</button>
         <button type="button" class="tab-btn" data-tab="closeMonthTab" data-i18n="tabCloseMonth">Oy yopish</button>
         <button type="button" class="tab-btn" data-tab="settingsTab">Sozlamalar</button>
@@ -1534,7 +1558,7 @@
             </button>
             <button type="button" class="quick-action-btn" onclick="activateSection('chatTab')">
               <span>💬</span>
-              <span>Umumiy chat</span>
+              <span>Umumiy & App chat</span>
             </button>
             <a href="https://t.me/empoweracademy_support" target="_blank" rel="noopener noreferrer" class="quick-action-btn" style="text-decoration:none;">
               <span>✈️</span>
@@ -2387,16 +2411,25 @@
         </div>
       </div>
 
-      <!-- 8.5 UMUMIY CHAT -->
+      <!-- 8.5 BIRLASHGAN UMUMIY CHAT & APP CHAT -->
       <div id="chatTab" class="section" data-ny-theme="chat">
         <div class="card">
-          <div class="ny-section-ribbon">💬 Markaz umumiy chat xonasi</div>
+          <div class="ny-section-ribbon">💬 Umumiy chat & App chat xonasi</div>
           <div class="card-header-flex">
             <div>
-              <h2>Umumiy chat</h2>
-              <div class="form-hero-sub">Admin, ustozlar va o‘quvchilar o‘rtasidagi umumiy yozishmalar (`/api/chat/messages`)</div>
+              <h2 id="unifiedChatHeading">Umumiy chat & App chat</h2>
+              <div id="unifiedChatSub" class="form-hero-sub">Admin, ustozlar, o‘quvchilar va APK mobil ilova yozishmalari (`/api/chat/messages` • `/api/app/chat/messages`)</div>
             </div>
-            <button type="button" class="btn-outline-soft" id="refreshChatBtn">🔄 Yangilash</button>
+            <div class="filter-bar">
+              <button type="button" class="btn-outline-soft" id="refreshChatBtn">🔄 Yangilash</button>
+              <button type="button" class="btn-clear-hist" onclick="openClearModal('chat')" data-i18n="btnClearHistory">Tarixni tozalash</button>
+            </div>
+          </div>
+
+          <div class="unified-chat-mode-bar" role="tablist" aria-label="Chat kanali">
+            <button type="button" class="chat-mode-btn active" data-chat-channel="all">🌐 Barchasi</button>
+            <button type="button" class="chat-mode-btn" data-chat-channel="general">💬 Umumiy chat</button>
+            <button type="button" class="chat-mode-btn" data-chat-channel="app">📱 App chat</button>
           </div>
 
           <div class="chat-box">
@@ -3009,11 +3042,13 @@
 
     function escapeJsStr(str) {
       return String(str ?? '')
-        .replace(/\\/g, '\\\\')
-        .replace(/'/g, "\\'")
-        .replace(/"/g, '\\"')
-        .replace(/\n/g, '\\n')
-        .replace(/\r/g, '\\r');
+        .replace(/\/g, '\\')
+        .replace(/'/g, "\'")
+        .replace(/"/g, '\"')
+        .replace(/
+/g, '\n')
+        .replace(/
+/g, '\r');
     }
 
     const failedPhotoUrls = new Set();
@@ -3058,6 +3093,8 @@
     let studentReportsCache = [];
     let yearlyLeadersCache = [];
     let chatMessagesCache = [];
+    let appChatMessagesCache = [];
+    let activeChatChannel = 'all'; // 'all' | 'general' | 'app'
     let smsLogsCache = [];
     let levelsChartInstance = null;
     let topStudentsChartInstance = null;
@@ -3129,7 +3166,7 @@
         kpiSkillsNote: '▲ Barcha fanlar kesimida', kpiLowBalance: 'BALANSI KAM O‘QUVCHILAR', kpiLowNote: '▲ To‘lov eslatmasi kerak',
         tabStudents: 'O‘quvchilar', tabTeachers: 'O‘qituvchilar', tabFinance: 'Balans & Buxgalteriya',
         tabAttendance: 'Davomat', tabSkills: 'Bilim & Reyting',
-        tabLessons: 'Darsliklar', tabAssignments: 'Vazifalar & Baholash', tabExtra: 'E’lonlar & Jadval', tabChat: 'Umumiy chat', tabAnalytics: 'Statistika',
+        tabLessons: 'Darsliklar', tabAssignments: 'Vazifalar & Baholash', tabExtra: 'E’lonlar & Jadval', tabChat: 'Umumiy & App chat', tabAnalytics: 'Statistika',
         tabCloseMonth: 'Oy yopish',
         addStudentTitle: 'Yangi o‘quvchini ro‘yxatdan o‘tkazish', addTeacherTitle: 'Yangi o‘qituvchi qo‘shish',
         btnAddTeacher: '+ O‘qituvchini qo‘shish', allTeachersTitle: 'Barcha o‘qituvchilar ro‘yxati va ballari',
@@ -3171,7 +3208,7 @@
         kpiSkillsNote: '▲ Across all 6 skills', kpiLowBalance: 'LOW BALANCE STUDENTS', kpiLowNote: '▲ Payment reminder needed',
         tabStudents: 'Students', tabTeachers: 'Teachers', tabFinance: 'Balance & Accounting',
         tabAttendance: 'Attendance', tabSkills: 'Skills & Ranking',
-        tabLessons: 'Lessons', tabAssignments: 'Assignments & Grading', tabExtra: 'Announcements & Schedule', tabChat: 'General Chat', tabAnalytics: 'Analytics',
+        tabLessons: 'Lessons', tabAssignments: 'Assignments & Grading', tabExtra: 'Announcements & Schedule', tabChat: 'General & App Chat', tabAnalytics: 'Analytics',
         tabCloseMonth: 'Close Month',
         addStudentTitle: 'Register New Student', addTeacherTitle: 'Add New Teacher',
         btnAddTeacher: '+ Add Teacher', allTeachersTitle: 'All Teachers & Scores',
@@ -3213,7 +3250,7 @@
         kpiSkillsNote: '▲ По всем 6 навыкам', kpiLowBalance: 'НИЗКИЙ БАЛАНС', kpiLowNote: '▲ Требуется напоминание',
         tabStudents: 'Ученики', tabTeachers: 'Учителя', tabFinance: 'Баланс и Бухгалтерия',
         tabAttendance: 'Посещаемость', tabSkills: 'Навыки и Рейтинг',
-        tabLessons: 'Уроки', tabAssignments: 'Задания и Оценки', tabExtra: 'Объявления и Расписание', tabChat: 'Общий чат', tabAnalytics: 'Статистика',
+        tabLessons: 'Уроки', tabAssignments: 'Задания и Оценки', tabExtra: 'Объявления и Расписание', tabChat: 'Общий и App чат', tabAnalytics: 'Статистика',
         tabCloseMonth: 'Закрыть месяц',
         addStudentTitle: 'Регистрация нового ученика', addTeacherTitle: 'Добавить нового учителя',
         btnAddTeacher: '+ Добавить учителя', allTeachersTitle: 'Список учителей и баллы',
@@ -3411,11 +3448,74 @@
       }
     });
 
-    // UMUMIY CHAT FUNKSIYALARI
-    function renderGeneralChat(messages) {
+    // BIRLASHGAN UMUMIY CHAT & APP CHAT FUNKSIYALARI
+    function setChatChannelMode(mode) {
+      activeChatChannel = ['all', 'general', 'app'].includes(mode) ? mode : 'all';
+      document.querySelectorAll('.chat-mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-chat-channel') === activeChatChannel);
+      });
+      const heading = document.getElementById('unifiedChatHeading');
+      const sub = document.getElementById('unifiedChatSub');
+      const input = document.getElementById('generalChatInput');
+      if (heading) {
+        heading.textContent = activeChatChannel === 'general'
+          ? 'Umumiy chat'
+          : activeChatChannel === 'app'
+            ? 'App chat'
+            : 'Umumiy chat & App chat';
+      }
+      if (sub) {
+        sub.textContent = activeChatChannel === 'general'
+          ? 'Admin, ustozlar va o‘quvchilar umumiy yozishmalari (`/api/chat/messages`)'
+          : activeChatChannel === 'app'
+            ? 'APK mobil ilova foydalanuvchilari yozishmalari (`/api/app/chat/messages`)'
+            : 'Umumiy chat (`/api/chat/messages`) va App chat (`/api/app/chat/messages`) bitta oynada';
+      }
+      if (input) {
+        input.placeholder = activeChatChannel === 'app'
+          ? 'App chatga xabar yozing... (Yuborish uchun Enter bosing)'
+          : activeChatChannel === 'general'
+            ? 'Umumiy chatga xabar yozing... (Yuborish uchun Enter bosing)'
+            : 'Xabar yozing... (Yuborish uchun Enter bosing)';
+      }
+      renderGeneralChat();
+    }
+
+    document.querySelectorAll('.chat-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setChatChannelMode(btn.getAttribute('data-chat-channel'));
+      });
+    });
+
+    function getCombinedChatMessages() {
+      const gen = (Array.isArray(chatMessagesCache) ? chatMessagesCache : []).map((m, idx) => ({
+        ...m,
+        _source: m._source || 'general',
+        _sortIdx: idx
+      }));
+      const app = (Array.isArray(appChatMessagesCache) ? appChatMessagesCache : []).map((m, idx) => ({
+        ...m,
+        _source: m._source || 'app',
+        _sortIdx: idx + 100000
+      }));
+
+      let merged = [];
+      if (activeChatChannel === 'general') merged = gen;
+      else if (activeChatChannel === 'app') merged = app;
+      else merged = [...gen, ...app];
+
+      return merged.sort((a, b) => {
+        const ta = Date.parse(a.created_at || '') || 0;
+        const tb = Date.parse(b.created_at || '') || 0;
+        if (ta !== tb) return ta - tb;
+        return (a.id || a._sortIdx) - (b.id || b._sortIdx);
+      });
+    }
+
+    function renderGeneralChat() {
       const feed = document.getElementById('generalChatFeed');
       if (!feed) return;
-      const list = Array.isArray(messages) ? messages : [];
+      const list = getCombinedChatMessages();
       if (!list.length) {
         feed.innerHTML = `<div style="color:var(--muted); font-size:13px;">Hali xabarlar yo‘q. Birinchi bo‘lib yozing!</div>`;
         return;
@@ -3424,6 +3524,7 @@
       feed.innerHTML = list.map(m => {
         const senderName = m.sender_name || m.full_name || m.username || 'Foydalanuvchi';
         const senderRole = m.sender_role || m.role || 'member';
+        const sourceTag = m._source === 'app' ? 'APP CHAT' : 'UMUMIY CHAT';
         const isMine = currentUsername && String(m.username || '').toLowerCase() === currentUsername;
         return `
           <div class="chat-msg-item ${isMine ? 'mine' : ''}">
@@ -3431,6 +3532,7 @@
               <span>
                 <b>${escapeHtml(senderName)}</b>
                 <span class="chat-role-badge">${escapeHtml(senderRole)}</span>
+                <span class="chat-role-badge" style="background:${m._source === 'app' ? '#dcfce7' : '#fef3c7'};color:${m._source === 'app' ? '#15803d' : '#b45309'};">${escapeHtml(sourceTag)}</span>
               </span>
               <span>${escapeHtml(m.created_at || '')}</span>
             </div>
@@ -3442,10 +3544,13 @@
     }
 
     async function loadGeneralChat() {
-      const data = await safeApiFetch('/api/chat/messages', []);
-      const messages = Array.isArray(data) ? data : (data.messages || []);
-      chatMessagesCache = messages;
-      renderGeneralChat(chatMessagesCache);
+      const [genData, appData] = await Promise.all([
+        safeApiFetch('/api/chat/messages', []),
+        safeApiFetch('/api/app/chat/messages', [])
+      ]);
+      chatMessagesCache = Array.isArray(genData) ? genData : (genData?.messages || []);
+      appChatMessagesCache = Array.isArray(appData) ? appData : (appData?.messages || []);
+      renderGeneralChat();
     }
 
     document.getElementById('refreshChatBtn')?.addEventListener('click', async () => {
@@ -3458,10 +3563,14 @@
       const input = document.getElementById('generalChatInput');
       const message = (input?.value || '').trim();
       if (!message) return;
+      const endpoint = activeChatChannel === 'app' ? '/api/app/chat/messages' : '/api/chat/messages';
       try {
-        await apiFetch('/api/chat/messages', {
+        await apiFetch(endpoint, {
           method: 'POST',
-          body: JSON.stringify({ message })
+          body: JSON.stringify({
+            message,
+            channel: activeChatChannel === 'app' ? 'app' : 'general'
+          })
         });
         input.value = '';
         await loadGeneralChat();
@@ -3639,7 +3748,7 @@
       const thead = '<tr>' + headers.map(h => `<th style="background:#1e293b;color:#ffffff;font-weight:bold;border:1px solid #cbd5e1;padding:8px;">${escapeCell(h)}</th>`).join('') + '</tr>';
       const tbody = rows.map(r => '<tr>' + r.map(c => `<td style="border:1px solid #cbd5e1;padding:6px;">${escapeCell(c)}</td>`).join('') + '</tr>').join('');
       const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /></head><body><table><thead>${thead}</thead><tbody>${tbody}</tbody></table></body></html>`;
-      const blob = new Blob(['\ufeff', html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const blob = new Blob(['﻿', html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -4621,6 +4730,7 @@
         closingsData,
         logs,
         chatData,
+        appChatData,
         smsData
       ] = await Promise.all([
         safeApiFetch('/api/admin/students', []),
@@ -4636,6 +4746,7 @@
         safeApiFetch('/api/admin/monthly-closings', { closings: [], student_reports: [], yearly_leaders: [] }),
         safeApiFetch('/api/admin/clear-logs', []),
         safeApiFetch('/api/chat/messages', []),
+        safeApiFetch('/api/app/chat/messages', []),
         safeApiFetch('/api/admin/sms/logs', [])
       ]);
 
@@ -4650,6 +4761,7 @@
       clearLogsCache = Array.isArray(logs) ? logs : [];
       yearlyLeadersCache = Array.isArray(closingsData?.yearly_leaders) ? closingsData.yearly_leaders : [];
       chatMessagesCache = Array.isArray(chatData) ? chatData : (chatData?.messages || []);
+      appChatMessagesCache = Array.isArray(appChatData) ? appChatData : (appChatData?.messages || []);
       smsLogsCache = Array.isArray(smsData) ? smsData : (smsData?.logs || []);
 
       document.getElementById('kpiTotalStudents').textContent = studentsCache.length;
@@ -4674,7 +4786,7 @@
       renderDailyAssignmentsHistory();
       renderDailySubmissionsHistory();
       renderDailyClearLogsHistory();
-      renderGeneralChat(chatMessagesCache);
+      renderGeneralChat();
       renderSmsLogs(smsLogsCache);
 
       populateStudentReportFilter(studentsCache);
@@ -4787,7 +4899,22 @@
       if (!confirm('O‘qituvchini o‘chirishni xohlaysizmi?')) return;
       try {
         await apiFetch(`/api/admin/teachers/${id}`, { method: 'DELETE' });
-        showToast('O‘qituvchi o‘chirildi');
+        showToast('O‘qituvchi o‘chirildi!');
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function chargeMonthlyFee(studentId, feeAmount, fullName) {
+      const amount = Number(feeAmount) || 500000;
+      if (!confirm(`${fullName} balansidan oylik to‘lov (${amount.toLocaleString()} so‘m) yechildimi?`)) return;
+      try {
+        await apiFetch('/api/admin/transactions', {
+          method: 'POST',
+          body: JSON.stringify({ student_id: studentId, type: 'charge', amount, description: 'Oylik to‘lov yechildi' })
+        });
+        showToast('Oylik to‘lov yechildi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -4801,22 +4928,21 @@
       document.getElementById('editName').value = s.full_name;
       document.getElementById('editLevel').value = s.level;
       document.getElementById('editGroup').value = s.group_name || getDefaultGroupForLevel(s.level);
-      document.getElementById('editFee').value = s.monthly_fee || 500000;
+      document.getElementById('editFee').value = s.monthly_fee;
       document.getElementById('editNewPass').value = '';
       document.getElementById('editPhoto').value = '';
-
       const prev = document.getElementById('editPhotoPreview');
-      const cloud = document.getElementById('editCloudIco');
+      const cloudEl = document.getElementById('editCloudIco');
       const nameEl = document.getElementById('editPhotoName');
       if (s.photo_url) {
         prev.src = safeAvatarUrl(s.photo_url);
         prev.style.display = 'block';
-        if (cloud) cloud.style.display = 'none';
-        if (nameEl) nameEl.textContent = 'Joriy rasm saqlangan (yangi tanlash mumkin)';
+        if (cloudEl) cloudEl.style.display = 'none';
+        if (nameEl) nameEl.textContent = 'Joriy profil rasmi';
       } else {
         prev.src = '';
         prev.style.display = 'none';
-        if (cloud) cloud.style.display = 'inline-flex';
+        if (cloudEl) cloudEl.style.display = 'inline-flex';
         if (nameEl) nameEl.textContent = 'Yangi rasm yuklash yoki tanlash';
       }
       document.getElementById('editModal').classList.add('open');
@@ -4828,53 +4954,36 @@
 
     document.getElementById('editStudentForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const id = Number(document.getElementById('editId').value);
+      const photoFile = document.getElementById('editPhoto').files[0];
+      const photoBase64 = photoFile ? await fileToBase64(photoFile) : null;
+      const body = {
+        full_name: document.getElementById('editName').value.trim(),
+        level: document.getElementById('editLevel').value,
+        group_name: document.getElementById('editGroup').value.trim(),
+        monthly_fee: Number(document.getElementById('editFee').value) || 500000
+      };
+      if (photoBase64) {
+        body.photo_base64 = photoBase64;
+        body.photo_name = photoFile.name;
+      }
+      const newPass = document.getElementById('editNewPass').value.trim();
+      if (newPass) body.password = newPass;
       try {
-        const id = document.getElementById('editId').value;
-        const photoFile = document.getElementById('editPhoto').files[0];
-        const photoBase64 = photoFile ? await fileToBase64(photoFile) : null;
-        const chosenLevel = document.getElementById('editLevel').value;
-        const chosenGroup = document.getElementById('editGroup').value.trim() || getDefaultGroupForLevel(chosenLevel);
-
-        await apiFetch(`/api/admin/students/${id}`, {
-          method: 'PUT',
-          body: JSON.stringify({
-            full_name: document.getElementById('editName').value.trim(),
-            level: chosenLevel,
-            group_name: chosenGroup,
-            monthly_fee: Number(document.getElementById('editFee').value) || 500000,
-            new_password: document.getElementById('editNewPass').value.trim(),
-            photo_base64: photoBase64,
-            photo_name: photoFile ? photoFile.name : ''
-          })
-        });
+        await apiFetch(`/api/admin/students/${id}`, { method: 'PUT', body: JSON.stringify(body) });
         document.getElementById('editModal').classList.remove('open');
-        showToast('O‘quvchi yangilandi');
+        showToast('O‘quvchi ma’lumotlari yangilandi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
       }
     });
 
-    async function chargeMonthlyFee(studentId, fee, name) {
-      const amount = Number(fee) || 500000;
-      if (!confirm(`${name} balansidan ${amount.toLocaleString()} so‘m oylik to‘lov yechilsinmi?`)) return;
-      try {
-        await apiFetch('/api/admin/balance', {
-          method: 'POST',
-          body: JSON.stringify({ student_id: studentId, amount, type: 'charge', description: 'Oylik dars to‘lovi' })
-        });
-        showToast('Oylik to‘lov yechildi');
-        await loadAllAdminData();
-      } catch (err) {
-        showToast(err.message);
-      }
-    }
-
     async function deleteStudent(id) {
       if (!confirm('O‘quvchini o‘chirishni xohlaysizmi?')) return;
       try {
         await apiFetch(`/api/admin/students/${id}`, { method: 'DELETE' });
-        showToast('O‘quvchi o‘chirildi');
+        showToast('O‘quvchi o‘chirildi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -4884,7 +4993,7 @@
     document.getElementById('balanceForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
-        await apiFetch('/api/admin/balance', {
+        await apiFetch('/api/admin/transactions', {
           method: 'POST',
           body: JSON.stringify({
             student_id: Number(document.getElementById('finStudentSelect').value),
@@ -4895,7 +5004,7 @@
         });
         document.getElementById('finAmount').value = '';
         document.getElementById('finDesc').value = '';
-        showToast('Balans yangilandi');
+        showToast('Balans operatsiyasi bajarildi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -4908,22 +5017,18 @@
     document.getElementById('closeMonthInput').value = todayStr.slice(0, 7);
 
     document.getElementById('saveBulkAttBtn').addEventListener('click', async () => {
+      const lesson_date = document.getElementById('bulkAttDate').value;
+      const records = Array.from(document.querySelectorAll('.bulk-att-select')).map(sel => ({
+        student_id: Number(sel.getAttribute('data-student-id')),
+        status: sel.value
+      }));
+      if (!records.length) {
+        showToast('Saqlash uchun o‘quvchilar topilmadi');
+        return;
+      }
       try {
-        const lesson_date = document.getElementById('bulkAttDate').value;
-        const selects = Array.from(document.querySelectorAll('.bulk-att-select'));
-        if (!selects.length) {
-          showToast('Tanlangan sinfda o‘quvchilar yo‘q!');
-          return;
-        }
-        const records = selects.map(sel => ({
-          student_id: Number(sel.getAttribute('data-student-id')),
-          status: sel.value
-        }));
-        await apiFetch('/api/admin/attendance/bulk', {
-          method: 'POST',
-          body: JSON.stringify({ lesson_date, records })
-        });
-        showToast(`Sinf davomati saqlandi (${records.length} ta o‘quvchi)!`);
+        await apiFetch('/api/admin/attendance/bulk', { method: 'POST', body: JSON.stringify({ lesson_date, records }) });
+        showToast('Davomat saqlandi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -4941,7 +5046,7 @@
             status: document.getElementById('singleAttStatus').value
           })
         });
-        showToast('Davomat saqlandi!');
+        showToast('Davomat belgilandi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -4951,7 +5056,7 @@
     document.getElementById('skillsForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
-        await apiFetch('/api/admin/skills', {
+        const res = await apiFetch('/api/admin/skills', {
           method: 'POST',
           body: JSON.stringify({
             student_id: Number(document.getElementById('skStudentSelect').value),
@@ -4963,7 +5068,7 @@
             speaking: Number(document.getElementById('skSpeaking').value)
           })
         });
-        showToast('Bilim ballari yangilandi va tarixga yozildi!');
+        showToast(res.message || 'Bilim ballari saqlandi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -4973,10 +5078,8 @@
     document.getElementById('lessonForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
-        const fileEl = document.getElementById('lesFile');
-        const fileObj = fileEl && fileEl.files ? fileEl.files[0] : null;
+        const fileObj = document.getElementById('lesFile').files[0];
         const fileBase64 = fileObj ? await fileToBase64(fileObj) : null;
-
         await apiFetch('/api/admin/lessons', {
           method: 'POST',
           body: JSON.stringify({
@@ -4990,9 +5093,9 @@
         });
         e.target.reset();
         document.getElementById('lesLevel').value = 'ALL';
-        if (document.getElementById('lesFileName')) document.getElementById('lesFileName').textContent = 'Fayl yuklash yoki tanlash';
-        if (document.getElementById('lesCloudIco')) document.getElementById('lesCloudIco').style.display = 'inline-flex';
-        if (document.getElementById('lesFileBadge')) document.getElementById('lesFileBadge').style.display = 'none';
+        document.getElementById('lesFileBadge').style.display = 'none';
+        document.getElementById('lesCloudIco').style.display = 'inline-flex';
+        document.getElementById('lesFileName').textContent = 'Fayl yuklash yoki tanlash';
         showToast('Darslik qo‘shildi!');
         await loadAllAdminData();
       } catch (err) {
@@ -5003,7 +5106,7 @@
     async function deleteLesson(id) {
       try {
         await apiFetch(`/api/admin/lessons/${id}`, { method: 'DELETE' });
-        showToast('Darslik o‘chirildi');
+        showToast('Darslik o‘chirildi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -5024,7 +5127,7 @@
         });
         e.target.reset();
         document.getElementById('asLevel').value = 'ALL';
-        showToast('Vazifa berildi!');
+        showToast('Uy vazifasi berildi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -5034,7 +5137,7 @@
     async function deleteAssignment(id) {
       try {
         await apiFetch(`/api/admin/assignments/${id}`, { method: 'DELETE' });
-        showToast('Vazifa o‘chirildi');
+        showToast('Vazifa o‘chirildi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -5042,15 +5145,12 @@
     }
 
     async function gradeSubmission(id) {
+      const gradeVal = Number(document.getElementById(`grade_${id}`).value);
+      const feedbackVal = document.getElementById(`fb_${id}`).value.trim();
       try {
-        const gradeVal = document.getElementById(`grade_${id}`).value;
-        const fbVal = document.getElementById(`fb_${id}`).value;
         await apiFetch(`/api/admin/submissions/${id}/grade`, {
           method: 'POST',
-          body: JSON.stringify({
-            grade: gradeVal === '' ? null : Number(gradeVal),
-            teacher_feedback: fbVal
-          })
+          body: JSON.stringify({ grade: gradeVal, teacher_feedback: feedbackVal })
         });
         showToast('Javob baholandi!');
         await loadAllAdminData();
@@ -5062,7 +5162,7 @@
     document.getElementById('announcementForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
-        await apiFetch('/api/announcements', {
+        await apiFetch('/api/admin/announcements', {
           method: 'POST',
           body: JSON.stringify({
             title: document.getElementById('annTitle').value.trim(),
@@ -5081,8 +5181,8 @@
 
     async function deleteAnnouncement(id) {
       try {
-        await apiFetch(`/api/announcements/${id}`, { method: 'DELETE' });
-        showToast('E’lon o‘chirildi');
+        await apiFetch(`/api/admin/announcements/${id}`, { method: 'DELETE' });
+        showToast('E’lon o‘chirildi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -5092,14 +5192,11 @@
     document.getElementById('scheduleForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
-        const chosenLevel = document.getElementById('schLevel').value;
-        const chosenGroup = document.getElementById('schGroup').value.trim() || getDefaultGroupForLevel(chosenLevel);
-
-        await apiFetch('/api/schedules', {
+        await apiFetch('/api/admin/schedules', {
           method: 'POST',
           body: JSON.stringify({
-            group_name: chosenGroup,
-            level: chosenLevel,
+            group_name: document.getElementById('schGroup').value.trim(),
+            level: document.getElementById('schLevel').value,
             day_of_week: document.getElementById('schDay').value.trim(),
             lesson_time: document.getElementById('schTime').value.trim(),
             room_or_teacher: document.getElementById('schRoom').value.trim()
@@ -5108,7 +5205,7 @@
         e.target.reset();
         document.getElementById('schLevel').value = 'Starter';
         document.getElementById('schGroup').value = getDefaultGroupForLevel('Starter');
-        showToast('Jadvalga qo‘shildi!');
+        showToast('Dars jadvali qo‘shildi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -5117,8 +5214,8 @@
 
     async function deleteSchedule(id) {
       try {
-        await apiFetch(`/api/schedules/${id}`, { method: 'DELETE' });
-        showToast('Jadval o‘chirildi');
+        await apiFetch(`/api/admin/schedules/${id}`, { method: 'DELETE' });
+        showToast('Dars jadvali o‘chirildi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -5126,25 +5223,24 @@
     }
 
     document.getElementById('closeMonthBtn').addEventListener('click', () => {
-      const monthKey = document.getElementById('closeMonthInput').value;
-      if (!monthKey) {
-        showToast('Iltimos, yopiladigan oyni (YYYY-MM) tanlang!');
+      const month_key = document.getElementById('closeMonthInput').value;
+      if (!month_key) {
+        showToast('Yopiladigan oyni tanlang (YYYY-MM)');
         return;
       }
-
       pendingCloseMonthData = {
-        month_key: monthKey,
-        charge_fee: document.getElementById('optChargeFee').checked,
+        action: 'close_month',
+        month_key,
+        charge_monthly_fee: document.getElementById('optChargeFee').checked,
         reset_skills: document.getElementById('optResetSkills').checked,
         clear_attendance: document.getElementById('optClearAttendance').checked,
         clear_lessons: document.getElementById('optClearLessons').checked,
         clear_assignments: document.getElementById('optClearAssignments').checked
       };
-
       document.getElementById('clearSectionKey').value = '__close_month__';
       document.getElementById('clearAdminPass').value = '';
-      document.getElementById('authModalTitle').textContent = `${monthKey} oyni yopish (Parol talab qilinadi)`;
-      document.getElementById('authModalDesc').textContent = `Diqqat! ${monthKey} oy yopilganda oylik to‘lovlar yechiladi va natijalar arxivlanadi. Tasdiqlash uchun parolni kiriting:`;
+      document.getElementById('authModalTitle').textContent = `${month_key} oyni yopish (Parol talab qilinadi)`;
+      document.getElementById('authModalDesc').textContent = `${month_key} oyni yopish, oylik to‘lovlarni yechish va o‘quvchilar hisobotini shakllantirish uchun parolni kiriting:`;
       document.getElementById('authModalSubmitBtn').textContent = 'Tasdiqlash va oyni yopish';
       document.getElementById('clearHistoryModal').classList.add('open');
     });
