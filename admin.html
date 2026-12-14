@@ -622,6 +622,7 @@
     .section[data-ny-theme="lessons"] .card { border-top: 4px solid #10b981; }
     .section[data-ny-theme="assignments"] .card { border-top: 4px solid #f97316; }
     .section[data-ny-theme="extra"] .card { border-top: 4px solid #dc2626; }
+    .section[data-ny-theme="sms"] .card { border-top: 4px solid #0ea5e9; }
     .section[data-ny-theme="chat"] .card { border-top: 4px solid #2563eb; }
     .section[data-ny-theme="analytics"] .card { border-top: 4px solid #8b5cf6; }
     .section[data-ny-theme="close-month"] .card { border-top: 4px solid #e11d48; }
@@ -1111,6 +1112,28 @@
     .m-2 { background: #e2e8f0; color: #475569; }
     .m-3 { background: #ffedd5; color: #c2410c; }
 
+    /* SMS / BOT / APK TARGET CHIPS */
+    .channel-pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .channel-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--heading);
+      cursor: pointer;
+      user-select: none;
+    }
+
     /* UMUMIY CHAT USLUBLARI */
     .chat-box {
       display: flex;
@@ -1391,6 +1414,10 @@
         <span class="side-ico">👨‍🏫</span>
         <span>Ustozlar</span>
       </button>
+      <button type="button" class="side-nav-item" data-sync-tab="smsTab">
+        <span class="side-ico">📲</span>
+        <span>SMS / Bot / APK</span>
+      </button>
       <button type="button" class="side-nav-item" data-sync-tab="lessonsTab">
         <span class="side-ico">📚</span>
         <span>Kurslar</span>
@@ -1471,6 +1498,7 @@
         <button type="button" class="tab-btn active" data-tab="homeDashboardTab">Bosh sahifa</button>
         <button type="button" class="tab-btn" data-tab="studentsTab" data-i18n="tabStudents">O‘quvchilar</button>
         <button type="button" class="tab-btn" data-tab="teachersTab" data-i18n="tabTeachers">O‘qituvchilar</button>
+        <button type="button" class="tab-btn" data-tab="smsTab">SMS • Bot • APK</button>
         <button type="button" class="tab-btn" data-tab="financeTab" data-i18n="tabFinance">Balans & Buxgalteriya</button>
         <button type="button" class="tab-btn" data-tab="attendanceTab" data-i18n="tabAttendance">Davomat</button>
         <button type="button" class="tab-btn" data-tab="skillsTab" data-i18n="tabSkills">Bilim & Reyting</button>
@@ -1500,9 +1528,9 @@
               <span>👤</span>
               <span>O‘quvchi qo‘shish</span>
             </button>
-            <button type="button" class="quick-action-btn" onclick="activateSection('teachersTab')">
-              <span>👨‍🏫</span>
-              <span>Ustozlar & Ballari</span>
+            <button type="button" class="quick-action-btn" onclick="activateSection('smsTab')">
+              <span>📲</span>
+              <span>SMS • Bot • APK</span>
             </button>
             <button type="button" class="quick-action-btn" onclick="activateSection('chatTab')">
               <span>💬</span>
@@ -1859,6 +1887,84 @@
               </tr>
             </thead>
             <tbody id="teacherSchedulesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2.5 SMS • BOT • APK -->
+      <div id="smsTab" class="section" data-ny-theme="sms">
+        <div class="card">
+          <div class="form-hero-header">
+            <div>
+              <div class="ny-section-ribbon">📲 SMS • Telegram Bot • APK Push</div>
+              <h2>Xabar yuborish (Telegram Bot va APK ilovaga)</h2>
+              <div class="form-hero-sub">Bir vaqtning o‘zida Telegram Bot hamda APK mobil ilovaga xabar/SMS jo‘natish (`/api/admin/sms/send`)</div>
+            </div>
+            <div class="calligraphy-note" aria-hidden="true">Tezkor xabarnoma... ✦</div>
+          </div>
+
+          <form id="smsSendForm">
+            <div class="channel-pills">
+              <label class="channel-check">
+                <input type="checkbox" id="chTelegramBot" checked />
+                <span>🤖 Telegram Bot (sendMessage)</span>
+              </label>
+              <label class="channel-check">
+                <input type="checkbox" id="chApkApp" checked />
+                <span>📱 APK Mobil Ilova (Push / Polling)</span>
+              </label>
+            </div>
+
+            <div class="grid-3">
+              <div class="form-group">
+                <label for="smsTargetType">Qabul qiluvchi</label>
+                <select id="smsTargetType">
+                  <option value="all_students">Barcha o‘quvchilar</option>
+                  <option value="group">Guruh bo‘yicha</option>
+                  <option value="student">Bitta o‘quvchi</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="smsGroupInput">Guruh kodi (agar guruh tanlansa)</label>
+                <input type="text" id="smsGroupInput" list="groupCodesDatalist" placeholder="1001, 1002..." />
+              </div>
+              <div class="form-group">
+                <label for="smsStudentSelect">O‘quvchi (agar bitta o‘quvchi tanlansa)</label>
+                <select id="smsStudentSelect"></select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="smsMessageText">Xabar / SMS matni</label>
+              <textarea id="smsMessageText" rows="3" placeholder="Masalan: Hurmatli o‘quvchi, ertangi dars soat 14:00 da boshlanadi!" required></textarea>
+            </div>
+
+            <div class="form-submit-row">
+              <button type="submit" class="btn-save-gradient">
+                <span>➤</span>
+                <span>Bot va APK ga yuborish</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="ny-section-ribbon">🧾 Yuborilgan xabarlar tarixi</div>
+          <div class="card-header-flex">
+            <h2>SMS / Bot / APK yuborish jurnali (`/api/admin/sms/logs`)</h2>
+            <button type="button" class="btn-outline-soft" id="refreshSmsLogsBtn">🔄 Yangilash</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Qabul qiluvchi</th>
+                <th>Kanallar</th>
+                <th>Xabar</th>
+                <th>Vaqt</th>
+              </tr>
+            </thead>
+            <tbody id="smsLogsBody"></tbody>
           </table>
         </div>
       </div>
@@ -2952,6 +3058,7 @@
     let studentReportsCache = [];
     let yearlyLeadersCache = [];
     let chatMessagesCache = [];
+    let smsLogsCache = [];
     let levelsChartInstance = null;
     let topStudentsChartInstance = null;
     let monthlyChartInstance = null;
@@ -3180,6 +3287,9 @@
       const sec = document.getElementById(tabId);
       if (sec) sec.classList.add('active');
 
+      if (tabId === 'smsTab') {
+        loadSmsLogs();
+      }
       if (tabId === 'chatTab') {
         loadGeneralChat();
       }
@@ -3225,6 +3335,81 @@
         return fallback;
       }
     }
+
+    // SMS • BOT • APK FUNKSIYALARI
+    function renderSmsLogs(logs) {
+      const tbody = document.getElementById('smsLogsBody');
+      if (!tbody) return;
+      const list = Array.isArray(logs) ? logs : [];
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Hali SMS / Bot / APK xabar yuborilmagan</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(item => {
+        const channels = Array.isArray(item.channels)
+          ? item.channels.join(', ')
+          : (item.channels || 'Bot + APK');
+        const targetLabel = item.target_label || item.target_type || 'Barcha o‘quvchilar';
+        return `
+          <tr>
+            <td>#${escapeHtml(item.id ?? '')}</td>
+            <td><b>${escapeHtml(targetLabel)}</b></td>
+            <td><span class="badge-ok">${escapeHtml(channels)}</span></td>
+            <td>${escapeHtml(item.message ?? '')}</td>
+            <td>${escapeHtml(item.created_at ?? '')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function loadSmsLogs() {
+      const data = await safeApiFetch('/api/admin/sms/logs', []);
+      smsLogsCache = Array.isArray(data) ? data : (data.logs || []);
+      renderSmsLogs(smsLogsCache);
+    }
+
+    document.getElementById('refreshSmsLogsBtn')?.addEventListener('click', async () => {
+      await loadSmsLogs();
+      showToast('SMS jurnali yangilandi');
+    });
+
+    document.getElementById('smsSendForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const send_telegram = Boolean(document.getElementById('chTelegramBot')?.checked);
+      const send_apk = Boolean(document.getElementById('chApkApp')?.checked);
+      if (!send_telegram && !send_apk) {
+        showToast('Kamida bitta kanalni (Telegram Bot yoki APK) tanlang!');
+        return;
+      }
+      const target_type = document.getElementById('smsTargetType')?.value || 'all_students';
+      const group_name = (document.getElementById('smsGroupInput')?.value || '').trim();
+      const student_id = Number(document.getElementById('smsStudentSelect')?.value) || null;
+      const message = (document.getElementById('smsMessageText')?.value || '').trim();
+      if (!message) return;
+
+      try {
+        const res = await apiFetch('/api/admin/sms/send', {
+          method: 'POST',
+          body: JSON.stringify({
+            message,
+            target_type,
+            group_name,
+            student_id,
+            channels: [
+              ...(send_telegram ? ['telegram_bot'] : []),
+              ...(send_apk ? ['apk'] : [])
+            ],
+            send_telegram,
+            send_apk
+          })
+        });
+        document.getElementById('smsMessageText').value = '';
+        showToast(res.message || 'Xabar Bot va APK ga yuborildi!');
+        await loadSmsLogs();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
 
     // UMUMIY CHAT FUNKSIYALARI
     function renderGeneralChat(messages) {
@@ -3567,6 +3752,12 @@
       const opts = students.map(s => `<option value="${Number(s.id)}">${escapeHtml(s.full_name)} (${escapeHtml(s.level)})</option>`).join('');
       document.getElementById('finStudentSelect').innerHTML = opts;
       document.getElementById('singleAttStudent').innerHTML = opts;
+      const smsStSel = document.getElementById('smsStudentSelect');
+      if (smsStSel) {
+        const prevSms = smsStSel.value;
+        smsStSel.innerHTML = opts;
+        if (prevSms && students.some(s => String(s.id) === String(prevSms))) smsStSel.value = prevSms;
+      }
       const skSel = document.getElementById('skStudentSelect');
       const prevSelectedId = skSel.value;
       skSel.innerHTML = opts;
@@ -4429,7 +4620,8 @@
         scheds,
         closingsData,
         logs,
-        chatData
+        chatData,
+        smsData
       ] = await Promise.all([
         safeApiFetch('/api/admin/students', []),
         safeApiFetch('/api/admin/teachers', []),
@@ -4443,7 +4635,8 @@
         safeApiFetch('/api/schedules', []),
         safeApiFetch('/api/admin/monthly-closings', { closings: [], student_reports: [], yearly_leaders: [] }),
         safeApiFetch('/api/admin/clear-logs', []),
-        safeApiFetch('/api/chat/messages', [])
+        safeApiFetch('/api/chat/messages', []),
+        safeApiFetch('/api/admin/sms/logs', [])
       ]);
 
       studentsCache = Array.isArray(students) ? students : [];
@@ -4457,6 +4650,7 @@
       clearLogsCache = Array.isArray(logs) ? logs : [];
       yearlyLeadersCache = Array.isArray(closingsData?.yearly_leaders) ? closingsData.yearly_leaders : [];
       chatMessagesCache = Array.isArray(chatData) ? chatData : (chatData?.messages || []);
+      smsLogsCache = Array.isArray(smsData) ? smsData : (smsData?.logs || []);
 
       document.getElementById('kpiTotalStudents').textContent = studentsCache.length;
       const totalDeposit = txCache.filter(t => t.type === 'deposit').reduce((a, b) => a + (Number(b.amount) || 0), 0);
@@ -4481,6 +4675,7 @@
       renderDailySubmissionsHistory();
       renderDailyClearLogsHistory();
       renderGeneralChat(chatMessagesCache);
+      renderSmsLogs(smsLogsCache);
 
       populateStudentReportFilter(studentsCache);
       renderMonthlyClosings(closingsData?.closings || []);
@@ -4724,8 +4919,11 @@
           student_id: Number(sel.getAttribute('data-student-id')),
           status: sel.value
         }));
-        await apiFetch('/api/admin/attendance/bulk', { method: 'POST', body: JSON.stringify({ lesson_date, records }) });
-        showToast('Sinf davomati saqlandi');
+        await apiFetch('/api/admin/attendance/bulk', {
+          method: 'POST',
+          body: JSON.stringify({ lesson_date, records })
+        });
+        showToast(`Sinf davomati saqlandi (${records.length} ta o‘quvchi)!`);
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -4743,7 +4941,7 @@
             status: document.getElementById('singleAttStatus').value
           })
         });
-        showToast('Davomat saqlandi');
+        showToast('Davomat saqlandi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -4753,10 +4951,10 @@
     document.getElementById('skillsForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
-        const id = document.getElementById('skStudentSelect').value;
-        await apiFetch(`/api/admin/skills/${id}`, {
-          method: 'PUT',
+        await apiFetch('/api/admin/skills', {
+          method: 'POST',
           body: JSON.stringify({
+            student_id: Number(document.getElementById('skStudentSelect').value),
             grammar: Number(document.getElementById('skGrammar').value),
             listening: Number(document.getElementById('skListening').value),
             reading: Number(document.getElementById('skReading').value),
@@ -4765,7 +4963,7 @@
             speaking: Number(document.getElementById('skSpeaking').value)
           })
         });
-        showToast('Yangi baho qo‘shildi va o‘rtacha ball hisoblandi!');
+        showToast('Bilim ballari yangilandi va tarixga yozildi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -4776,8 +4974,8 @@
       e.preventDefault();
       try {
         const fileEl = document.getElementById('lesFile');
-        const file = fileEl && fileEl.files ? fileEl.files[0] : null;
-        const fileBase64 = file ? await fileToBase64(file) : null;
+        const fileObj = fileEl && fileEl.files ? fileEl.files[0] : null;
+        const fileBase64 = fileObj ? await fileToBase64(fileObj) : null;
 
         await apiFetch('/api/admin/lessons', {
           method: 'POST',
@@ -4787,18 +4985,15 @@
             material_url: document.getElementById('lesUrl').value.trim(),
             description: document.getElementById('lesDesc').value.trim(),
             file_base64: fileBase64,
-            file_name: file ? file.name : ''
+            file_name: fileObj ? fileObj.name : ''
           })
         });
         e.target.reset();
         document.getElementById('lesLevel').value = 'ALL';
-        const nameEl = document.getElementById('lesFileName');
-        const cloudEl = document.getElementById('lesCloudIco');
-        const badgeEl = document.getElementById('lesFileBadge');
-        if (nameEl) nameEl.textContent = 'Fayl yuklash yoki tanlash';
-        if (cloudEl) cloudEl.style.display = 'inline-flex';
-        if (badgeEl) badgeEl.style.display = 'none';
-        showToast('Darslik qo‘shildi');
+        if (document.getElementById('lesFileName')) document.getElementById('lesFileName').textContent = 'Fayl yuklash yoki tanlash';
+        if (document.getElementById('lesCloudIco')) document.getElementById('lesCloudIco').style.display = 'inline-flex';
+        if (document.getElementById('lesFileBadge')) document.getElementById('lesFileBadge').style.display = 'none';
+        showToast('Darslik qo‘shildi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -4829,7 +5024,7 @@
         });
         e.target.reset();
         document.getElementById('asLevel').value = 'ALL';
-        showToast('Vazifa yaratildi');
+        showToast('Vazifa berildi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -4837,25 +5032,27 @@
     });
 
     async function deleteAssignment(id) {
-      if (!confirm('Topshiriqni o‘chirishni xohlaysizmi?')) return;
       try {
         await apiFetch(`/api/admin/assignments/${id}`, { method: 'DELETE' });
-        showToast('Topshiriq o‘chirildi');
+        showToast('Vazifa o‘chirildi');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
       }
     }
 
-    async function gradeSubmission(subId) {
+    async function gradeSubmission(id) {
       try {
-        const grade = Number(document.getElementById(`grade_${subId}`).value);
-        const teacher_feedback = document.getElementById(`fb_${subId}`).value.trim();
-        await apiFetch(`/api/admin/submissions/${subId}/grade`, {
-          method: 'PUT',
-          body: JSON.stringify({ grade, teacher_feedback })
+        const gradeVal = document.getElementById(`grade_${id}`).value;
+        const fbVal = document.getElementById(`fb_${id}`).value;
+        await apiFetch(`/api/admin/submissions/${id}/grade`, {
+          method: 'POST',
+          body: JSON.stringify({
+            grade: gradeVal === '' ? null : Number(gradeVal),
+            teacher_feedback: fbVal
+          })
         });
-        showToast('Vazifa baholandi');
+        showToast('Javob baholandi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -4865,7 +5062,7 @@
     document.getElementById('announcementForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
-        await apiFetch('/api/admin/announcements', {
+        await apiFetch('/api/announcements', {
           method: 'POST',
           body: JSON.stringify({
             title: document.getElementById('annTitle').value.trim(),
@@ -4875,7 +5072,7 @@
         });
         e.target.reset();
         document.getElementById('annLevel').value = 'ALL';
-        showToast('E’lon joylandi');
+        showToast('E’lon joylandi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -4884,7 +5081,7 @@
 
     async function deleteAnnouncement(id) {
       try {
-        await apiFetch(`/api/admin/announcements/${id}`, { method: 'DELETE' });
+        await apiFetch(`/api/announcements/${id}`, { method: 'DELETE' });
         showToast('E’lon o‘chirildi');
         await loadAllAdminData();
       } catch (err) {
@@ -4897,7 +5094,8 @@
       try {
         const chosenLevel = document.getElementById('schLevel').value;
         const chosenGroup = document.getElementById('schGroup').value.trim() || getDefaultGroupForLevel(chosenLevel);
-        await apiFetch('/api/admin/schedules', {
+
+        await apiFetch('/api/schedules', {
           method: 'POST',
           body: JSON.stringify({
             group_name: chosenGroup,
@@ -4909,7 +5107,8 @@
         });
         e.target.reset();
         document.getElementById('schLevel').value = 'Starter';
-        showToast('Dars jadvali qo‘shildi');
+        document.getElementById('schGroup').value = getDefaultGroupForLevel('Starter');
+        showToast('Jadvalga qo‘shildi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -4918,8 +5117,8 @@
 
     async function deleteSchedule(id) {
       try {
-        await apiFetch(`/api/admin/schedules/${id}`, { method: 'DELETE' });
-        showToast('Dars jadvali o‘chirildi');
+        await apiFetch(`/api/schedules/${id}`, { method: 'DELETE' });
+        showToast('Jadval o‘chirildi');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -4927,24 +5126,26 @@
     }
 
     document.getElementById('closeMonthBtn').addEventListener('click', () => {
-      const month_key = document.getElementById('closeMonthInput').value.trim();
-      if (!month_key) {
+      const monthKey = document.getElementById('closeMonthInput').value;
+      if (!monthKey) {
         showToast('Iltimos, yopiladigan oyni (YYYY-MM) tanlang!');
         return;
       }
+
       pendingCloseMonthData = {
-        month_key,
-        charge_monthly_fee: document.getElementById('optChargeFee').checked,
+        month_key: monthKey,
+        charge_fee: document.getElementById('optChargeFee').checked,
         reset_skills: document.getElementById('optResetSkills').checked,
         clear_attendance: document.getElementById('optClearAttendance').checked,
         clear_lessons: document.getElementById('optClearLessons').checked,
         clear_assignments: document.getElementById('optClearAssignments').checked
       };
+
       document.getElementById('clearSectionKey').value = '__close_month__';
       document.getElementById('clearAdminPass').value = '';
-      document.getElementById('authModalTitle').textContent = `${month_key} oyni yopish (Parol talab qilinadi)`;
-      document.getElementById('authModalDesc').textContent = `Diqqat! ${month_key} oyi yopiladi, oylik to‘lovlar balansdan yechiladi va natijalar arxivga saqlanadi. Tasdiqlash uchun parolni kiriting:`;
-      document.getElementById('authModalSubmitBtn').textContent = 'Oyni yopishni tasdiqlash';
+      document.getElementById('authModalTitle').textContent = `${monthKey} oyni yopish (Parol talab qilinadi)`;
+      document.getElementById('authModalDesc').textContent = `Diqqat! ${monthKey} oy yopilganda oylik to‘lovlar yechiladi va natijalar arxivlanadi. Tasdiqlash uchun parolni kiriting:`;
+      document.getElementById('authModalSubmitBtn').textContent = 'Tasdiqlash va oyni yopish';
       document.getElementById('clearHistoryModal').classList.add('open');
     });
 
