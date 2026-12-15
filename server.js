@@ -680,6 +680,18 @@ async function initDb() {
     )
   `);
 
+  await dbRun(`
+    CREATE TABLE IF NOT EXISTS sms_logs (
+      id SERIAL PRIMARY KEY,
+      target_type TEXT NOT NULL,
+      target_label TEXT,
+      channels TEXT,
+      message TEXT NOT NULL,
+      sent_by TEXT,
+      created_at TEXT
+    )
+  `);
+
   await ensureChatTable();
 
   const adminExists = await dbGet(`SELECT id FROM users WHERE role = 'admin' LIMIT 1`);
@@ -1900,11 +1912,21 @@ app.post('/api/admin/close-month', authMiddleware, adminOnly, async (req, res) =
       month_key,
       password,
       reset_skills = true,
-      charge_fee = true,
-      clear_month_attendance = true,
+      charge_fee,
+      charge_monthly_fee,
+      clear_month_attendance,
+      clear_attendance,
       clear_lessons = true,
       clear_assignments = true
     } = req.body || {};
+
+    const shouldChargeFee = charge_fee !== undefined
+      ? Boolean(charge_fee)
+      : (charge_monthly_fee !== undefined ? Boolean(charge_monthly_fee) : true);
+
+    const shouldClearAttendance = clear_month_attendance !== undefined
+      ? Boolean(clear_month_attendance)
+      : (clear_attendance !== undefined ? Boolean(clear_attendance) : true);
 
     await verifyAdminPassword(req.user.id, password);
 
@@ -1946,7 +1968,7 @@ app.post('/api/admin/close-month', authMiddleware, adminOnly, async (req, res) =
         st,
         cleanMonth,
         gradedMap.get(st.id) || [],
-        Boolean(charge_fee),
+        shouldChargeFee,
         client
       );
       studentReports.push(report);
@@ -1990,7 +2012,7 @@ app.post('/api/admin/close-month', authMiddleware, adminOnly, async (req, res) =
         client
       );
 
-      if (charge_fee && report.monthly_fee > 0) {
+      if (shouldChargeFee && report.monthly_fee > 0) {
         await dbRun(
           `INSERT INTO transactions (student_id, amount, type, description, created_at) VALUES (?, ?, 'charge', ?, ?)`,
           [st.id, report.monthly_fee, `${cleanMonth} oy yakuni — oylik to'lov hisoblandi`, closedTime],
@@ -2020,7 +2042,7 @@ app.post('/api/admin/close-month', authMiddleware, adminOnly, async (req, res) =
       await dbRun(`DELETE FROM skill_evaluations`, [], client);
     }
 
-    if (clear_month_attendance) {
+    if (shouldClearAttendance) {
       await dbRun(`DELETE FROM attendance WHERE SUBSTRING(lesson_date, 1, 7) = ?`, [cleanMonth], client);
     }
 
@@ -2074,6 +2096,7 @@ app.post('/api/admin/clear-history', authMiddleware, adminOnly, async (req, res)
       announcements: `DELETE FROM announcements`,
       schedules: `DELETE FROM schedules`,
       chat: `DELETE FROM general_chat_messages`,
+      sms_logs: `DELETE FROM sms_logs`,
       clear_logs: `DELETE FROM history_clear_logs`
     };
 
@@ -2220,7 +2243,7 @@ app.post('/api/admin/students', authMiddleware, adminOnly, async (req, res) => {
 app.put('/api/admin/students/:id', authMiddleware, adminOnly, async (req, res) => {
   try {
     const {
-      full_name, level, group_name, monthly_fee, balance, new_password,
+      full_name, level, group_name, monthly_fee, balance, new_password, password,
       photo_base64, photo_url, avatar_url, photo_name
     } = req.body;
     await ensureUserExtraColumns();
@@ -2244,9 +2267,11 @@ app.put('/api/admin/students/:id', authMiddleware, adminOnly, async (req, res) =
       sets.push('photo_url = ?');
       params.push(savedPhotoUrl);
     }
-    if (new_password && new_password.trim().length > 0) {
+
+    const finalNewPass = String(new_password || password || '').trim();
+    if (finalNewPass.length > 0) {
       sets.push('password = ?');
-      params.push(bcrypt.hashSync(new_password.trim(), 10));
+      params.push(bcrypt.hashSync(finalNewPass, 10));
     }
     params.push(req.params.id);
 
@@ -2277,7 +2302,7 @@ app.delete('/api/admin/students/:id', authMiddleware, adminOnly, async (req, res
   }
 });
 
-app.post('/api/admin/balance', authMiddleware, adminOnly, async (req, res) => {
+async function handleAdminBalanceTransaction(req, res) {
   try {
     const { student_id, amount, type, description } = req.body;
     const numAmount = normalizeUzsAmount(amount, false);
@@ -2296,7 +2321,10 @@ app.post('/api/admin/balance', authMiddleware, adminOnly, async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-});
+}
+
+app.post('/api/admin/balance', authMiddleware, adminOnly, handleAdminBalanceTransaction);
+app.post('/api/admin/transactions', authMiddleware, adminOnly, handleAdminBalanceTransaction);
 
 app.get('/api/admin/transactions', authMiddleware, adminOnly, async (req, res) => {
   try {
@@ -2385,6 +2413,22 @@ app.put('/api/admin/skills/:id', authMiddleware, adminOnly, async (req, res) => 
       req.user.full_name || req.user.username || 'admin'
     );
     await notifySkillsUpdated(dbAll, req.params.id, averages).catch(() => {});
+    res.json({ message: 'Yangi baho qo‘shildi va o‘rtacha ball hisoblandi!', averages });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/admin/skills', authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const studentId = Number(req.body.student_id);
+    if (!studentId) return res.status(400).json({ error: 'O‘quvchi tanlanmagan!' });
+    const averages = await recordAndRecalculateSkills(
+      studentId,
+      req.body,
+      req.user.full_name || req.user.username || 'admin'
+    );
+    await notifySkillsUpdated(dbAll, studentId, averages).catch(() => {});
     res.json({ message: 'Yangi baho qo‘shildi va o‘rtacha ball hisoblandi!', averages });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -2525,7 +2569,7 @@ app.delete('/api/admin/assignments/:id', authMiddleware, adminOnly, async (req, 
   }
 });
 
-app.put('/api/admin/submissions/:id/grade', authMiddleware, adminOnly, async (req, res) => {
+async function handleAdminGradeSubmission(req, res) {
   try {
     const { grade, teacher_feedback } = req.body;
     const cleanGrade = clampScore(grade);
@@ -2536,6 +2580,109 @@ app.put('/api/admin/submissions/:id/grade', authMiddleware, adminOnly, async (re
     );
     await notifyHomeworkGraded(dbAll, req.params.id, cleanGrade, fb).catch(() => {});
     res.json({ message: 'Vazifa baholandi' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
+app.put('/api/admin/submissions/:id/grade', authMiddleware, adminOnly, handleAdminGradeSubmission);
+app.post('/api/admin/submissions/:id/grade', authMiddleware, adminOnly, handleAdminGradeSubmission);
+
+// ==========================================
+// ADMIN: SMS • TELEGRAM BOT • APK XABAR YUBORISH
+// ==========================================
+
+app.get('/api/admin/sms/logs', authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const rows = await dbAll(`SELECT * FROM sms_logs ORDER BY id DESC LIMIT 100`);
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/admin/sms/send', authMiddleware, adminOnly, async (req, res) => {
+  try {
+    const {
+      message,
+      target_type = 'all_students',
+      group_name = '',
+      student_id = null,
+      send_telegram = true,
+      send_apk = true
+    } = req.body || {};
+
+    const cleanMsg = String(message || '').trim();
+    if (!cleanMsg) {
+      return res.status(400).json({ error: 'Xabar matni bo‘sh!' });
+    }
+
+    let targetLabel = 'Barcha o‘quvchilar';
+    let targetStudents = [];
+
+    if (target_type === 'group' && group_name) {
+      targetLabel = `Guruh: ${group_name}`;
+      targetStudents = await dbAll(
+        `SELECT id, full_name, parent_chat_id, fcm_token FROM users WHERE role = 'student' AND group_name ILIKE ?`,
+        [`%${String(group_name).trim()}%`]
+      );
+    } else if (target_type === 'student' && student_id) {
+      const st = await dbGet(
+        `SELECT id, full_name, parent_chat_id, fcm_token FROM users WHERE id = ? AND role = 'student'`,
+        [Number(student_id)]
+      );
+      if (st) {
+        targetLabel = st.full_name;
+        targetStudents = [st];
+      }
+    } else {
+      targetStudents = await dbAll(
+        `SELECT id, full_name, parent_chat_id, fcm_token FROM users WHERE role = 'student'`
+      );
+    }
+
+    const channelsList = [];
+    if (send_telegram) channelsList.push('Telegram Bot');
+    if (send_apk) channelsList.push('APK App');
+
+    const createdAt = nowFormatted();
+    const senderName = req.user.full_name || req.user.username || 'Admin';
+
+    await dbRun(
+      `INSERT INTO sms_logs (target_type, target_label, channels, message, sent_by, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [target_type, targetLabel, channelsList.join(' + '), cleanMsg, senderName, createdAt]
+    );
+
+    const smsPayload = {
+      id: Date.now(),
+      sender_name: `${senderName} (${targetLabel})`,
+      sender_role: 'admin',
+      message: cleanMsg,
+      created_at: createdAt
+    };
+
+    if (send_telegram) {
+      forwardChatSmsToTelegram(smsPayload).catch(() => {});
+    }
+    if (send_apk) {
+      forwardChatSmsToApk(smsPayload).catch(() => {});
+      broadcastChatEvent({
+        type: 'sms_notification',
+        target_type,
+        group_name,
+        student_id,
+        notification: {
+          title: `Empower Academy • ${targetLabel}`,
+          body: cleanMsg,
+          created_at: createdAt
+        }
+      });
+    }
+
+    res.json({
+      message: `Xabar yuborildi (${targetStudents.length} ta o‘quvchi bazasi bo‘yicha)!`
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -3066,6 +3213,24 @@ app.get('/api/chat/common', authMiddleware, handleGetChatMessages);
 app.post('/api/chat/common', authMiddleware, handlePostChatMessage);
 app.delete('/api/chat/common', authMiddleware, adminOnly, handleClearChatHistory);
 app.get('/api/chat/stream', handleChatStream);
+
+// App Chat (/api/app/chat/messages) endpointlari
+app.get('/api/app/chat/messages', authMiddleware, async (req, res) => {
+  try {
+    await ensureChatTable();
+    const rows = await dbAll(
+      `SELECT id, sender_id, sender_name, sender_role, photo_url, message, created_at
+       FROM general_chat_messages
+       WHERE sender_role = 'student' OR message LIKE '[APP]%'
+       ORDER BY id DESC LIMIT 60`
+    );
+    res.json({ messages: (rows || []).reverse() });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/app/chat/messages', authMiddleware, handlePostChatMessage);
 
 initDb()
   .then(() => {
