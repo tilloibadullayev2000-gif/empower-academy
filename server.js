@@ -95,6 +95,9 @@ if (!process.env.DATABASE_URL) {
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
+  max: 10,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 10000,
   ssl: process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('localhost')
     ? { rejectUnauthorized: false }
     : false
@@ -103,6 +106,22 @@ const pool = new Pool({
 pool.on('error', (err) => {
   console.error('PostgreSQL Pool xatoligi:', err.message);
 });
+
+let dbReady = false;
+let dbInitPromise = null;
+
+async function ensureDbReady() {
+  if (dbReady) return;
+  if (!dbInitPromise) {
+    dbInitPromise = initDb().then(() => {
+      dbReady = true;
+    }).catch((err) => {
+      dbInitPromise = null;
+      throw err;
+    });
+  }
+  return dbInitPromise;
+}
 
 const ACADEMY_LEVELS = [
   { id: 1, level: 'Starter', groupCodes: ['1001'], defaultGroup: '1001' },
@@ -345,6 +364,7 @@ async function ensureUserExtraColumns() {
   await dbRun(`ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT`).catch(() => {});
   await dbRun(`ALTER TABLE users ADD COLUMN IF NOT EXISTS parent_chat_id TEXT`).catch(() => {});
   await dbRun(`ALTER TABLE users ADD COLUMN IF NOT EXISTS fcm_token TEXT`).catch(() => {});
+  await dbRun(`CREATE INDEX IF NOT EXISTS idx_users_username_lower ON users (LOWER(username))`).catch(() => {});
 }
 
 async function migrateSmallUzsAmounts() {
@@ -525,6 +545,8 @@ async function forwardChatSmsToApk(msg) {
 }
 
 async function initDb() {
+  if (!process.env.DATABASE_URL) return;
+
   await dbRun(`
     CREATE TABLE IF NOT EXISTS users (
       id SERIAL PRIMARY KEY,
@@ -1176,11 +1198,25 @@ app.get('/api/meta/levels', authMiddleware, async (req, res) => {
 
 app.post('/api/login', async (req, res) => {
   try {
-    const { username, password } = req.body;
-    const user = await dbGet(`SELECT * FROM users WHERE username = ?`, [(username || '').trim()]);
-    if (!user || !bcrypt.compareSync(String(password || ''), user.password)) {
+    await ensureDbReady().catch(() => {});
+    const cleanUsername = String(req.body?.username || '').trim();
+    const rawPassword = String(req.body?.password || '');
+    if (!cleanUsername || !rawPassword) {
+      return res.status(400).json({ error: 'Login va parolni kiriting!' });
+    }
+
+    const user = await dbGet(
+      `SELECT id, full_name, username, password, role, photo_url
+       FROM users
+       WHERE LOWER(username) = LOWER(?)
+       LIMIT 1`,
+      [cleanUsername]
+    );
+
+    if (!user || !bcrypt.compareSync(rawPassword, user.password)) {
       return res.status(401).json({ error: 'Login yoki parol noto‘g‘ri!' });
     }
+
     const token = jwt.sign(
       { id: user.id, username: user.username, role: user.role, full_name: user.full_name },
       JWT_SECRET,
@@ -1193,7 +1229,8 @@ app.post('/api/login', async (req, res) => {
       photo_url: user.photo_url || null
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error('Login xatoligi:', err.message);
+    res.status(500).json({ error: 'Server bilan ulanishda vaqtinchalik xatolik. Qayta urinib ko‘ring!' });
   }
 });
 
@@ -3141,7 +3178,6 @@ async function handlePostChatMessage(req, res) {
 
     const chatState = await getChatState();
 
-    // Real-time SSE, Telegram Bot va APK xabarnomaga yuborish
     broadcastChatEvent({
       type: 'new_chat_message',
       message: createdRow,
@@ -3287,19 +3323,27 @@ app.get('/api/app/chat/messages', authMiddleware, async (req, res) => {
 
 app.post('/api/app/chat/messages', authMiddleware, handlePostChatMessage);
 
-initDb()
-  .then(() => {
-    startEmpowerBot({ dbGet, dbRun, dbAll });
-    app.listen(PORT, () => {
-      console.log(`Server PostgreSQL bilan ishga tushdi: http://localhost:${PORT}`);
+// Serverni darhol ishga tushiramiz — baza va bot fonda ulanadi (login qotib qolmasligi uchun)
+app.listen(PORT, () => {
+  console.log(`Server ishga tushdi: http://localhost:${PORT}`);
 
-      // Render 15 daqiqa faolliksizlikda uyquga ketmasligi uchun har 10 daqiqada ping yuborish
-      const renderUrl = process.env.RENDER_EXTERNAL_URL || `http://localhost:${PORT}`;
-      setInterval(() => {
-        fetch(`${renderUrl.replace(/\/+$/, '')}/health`).catch(() => {});
-      }, 10 * 60 * 1000);
+  ensureDbReady()
+    .then(() => {
+      dbReady = true;
+      console.log('PostgreSQL muvaffaqiyatli tayyorlandi.');
+      try {
+        startEmpowerBot({ dbGet, dbRun, dbAll });
+      } catch (botErr) {
+        console.warn('Bot ishga tushishida ogohlantirish:', botErr.message);
+      }
+    })
+    .catch((err) => {
+      console.error('Baza xatoligi:', err.message);
     });
-  })
-  .catch((err) => {
-    console.error('Baza xatoligi:', err);
-  });
+
+  // Render 15 daqiqa faolliksizlikda uyquga ketmasligi uchun har 8 daqiqada ping yuborish
+  const renderUrl = process.env.RENDER_EXTERNAL_URL || `http://localhost:${PORT}`;
+  setInterval(() => {
+    fetch(`${renderUrl.replace(/\/+$/, '')}/health`).catch(() => {});
+  }, 8 * 60 * 1000);
+});
