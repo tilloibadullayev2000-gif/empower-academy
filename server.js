@@ -4,6 +4,8 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const path = require('path');
 const fs = require('fs');
+const http = require('http');
+const https = require('https');
 const {
   startEmpowerBot,
   notifyAttendanceChange,
@@ -2725,17 +2727,36 @@ app.post('/api/chat/messages', authMiddleware, handlePostChatMessage);
 app.get('/api/chat/common', authMiddleware, handleGetChatMessages);
 app.post('/api/chat/common', authMiddleware, handlePostChatMessage);
 
+function pingUrlSafe(targetUrl) {
+  try {
+    if (typeof fetch === 'function') {
+      fetch(targetUrl).catch(() => {});
+      return;
+    }
+    const client = targetUrl.startsWith('https://') ? https : http;
+    client.get(targetUrl, (resp) => {
+      resp.resume();
+    }).on('error', () => {});
+  } catch (_) {}
+}
+
 initDb()
   .then(() => {
-    startEmpowerBot({ dbGet, dbRun, dbAll });
+    try {
+      startEmpowerBot({ dbGet, dbRun, dbAll });
+    } catch (botErr) {
+      console.error('Telegram bot ishga tushishda xato:', botErr.message || botErr);
+    }
+
     app.listen(PORT, () => {
       console.log(`Server PostgreSQL bilan ishga tushdi: http://localhost:${PORT}`);
 
       // Render 15 daqiqa faolliksizlikda uyquga ketmasligi uchun har 10 daqiqada ping yuborish
       const renderUrl = process.env.RENDER_EXTERNAL_URL;
       if (renderUrl) {
+        const pingTarget = `${renderUrl.replace(/\/+$/, '')}/mobile`;
         setInterval(() => {
-          fetch(`${renderUrl.replace(/\/+$/, '')}/mobile`).catch(() => {});
+          pingUrlSafe(pingTarget);
         }, 10 * 60 * 1000);
       }
     });
