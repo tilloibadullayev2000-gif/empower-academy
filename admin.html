@@ -3358,8 +3358,16 @@
         window.location.href = '/index.html';
         throw new Error('Sessiya tugadi, qayta kiring');
       }
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Xatolik yuz berdi');
+      const rawText = await res.text();
+      let data = {};
+      if (rawText) {
+        try {
+          data = JSON.parse(rawText);
+        } catch (_) {
+          data = { error: rawText };
+        }
+      }
+      if (!res.ok) throw new Error(data.error || `Xatolik yuz berdi (${res.status})`);
       return data;
     }
 
@@ -3848,7 +3856,7 @@
           body: JSON.stringify({ section, password })
         });
         document.getElementById('clearHistoryModal').classList.remove('open');
-        showToast(res.message);
+        showToast(res.message || 'Tarix tozalandi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -4165,7 +4173,7 @@
       if (!confirm('Ushbu baho yozuvini o‘chirishni xohlaysizmi? O‘rtacha ball qayta hisoblanadi.')) return;
       try {
         const res = await apiFetch(`/api/admin/skill-evaluations/${id}`, { method: 'DELETE' });
-        showToast(res.message);
+        showToast(res.message || 'Baho yozuvi o‘chirildi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -4894,25 +4902,10 @@
     });
 
     async function deleteTeacher(id) {
-      if (!confirm('O‘qituvchini o‘chirishni xohlaysizmi?')) return;
+      if (!confirm('O‘qituvchini o‘chirishni tasdiqlaysizmi?')) return;
       try {
         await apiFetch(`/api/admin/teachers/${id}`, { method: 'DELETE' });
-        showToast('O‘qituvchi o‘chirildi!');
-        await loadAllAdminData();
-      } catch (err) {
-        showToast(err.message);
-      }
-    }
-
-    async function chargeMonthlyFee(studentId, feeAmount, fullName) {
-      const amount = Number(feeAmount) || 500000;
-      if (!confirm(`${fullName} balansidan oylik to‘lov (${amount.toLocaleString()} so‘m) yechildimi?`)) return;
-      try {
-        await apiFetch('/api/admin/transactions', {
-          method: 'POST',
-          body: JSON.stringify({ student_id: studentId, type: 'charge', amount, description: 'Oylik to‘lov yechildi' })
-        });
-        showToast('Oylik to‘lov yechildi!');
+        showToast('O‘qituvchi o‘chirildi');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -4926,22 +4919,22 @@
       document.getElementById('editName').value = s.full_name;
       document.getElementById('editLevel').value = s.level;
       document.getElementById('editGroup').value = s.group_name || getDefaultGroupForLevel(s.level);
-      document.getElementById('editFee').value = s.monthly_fee;
+      document.getElementById('editFee').value = Number(s.monthly_fee) || 500000;
       document.getElementById('editNewPass').value = '';
       document.getElementById('editPhoto').value = '';
       const prev = document.getElementById('editPhotoPreview');
-      const cloudEl = document.getElementById('editCloudIco');
+      const cloud = document.getElementById('editCloudIco');
       const nameEl = document.getElementById('editPhotoName');
       if (s.photo_url) {
         prev.src = safeAvatarUrl(s.photo_url);
         prev.style.display = 'block';
-        if (cloudEl) cloudEl.style.display = 'none';
-        if (nameEl) nameEl.textContent = 'Joriy profil rasmi';
+        cloud.style.display = 'none';
+        nameEl.textContent = 'Joriy rasm yuklangan (almashtirish mumkin)';
       } else {
         prev.src = '';
         prev.style.display = 'none';
-        if (cloudEl) cloudEl.style.display = 'inline-flex';
-        if (nameEl) nameEl.textContent = 'Yangi rasm yuklash yoki tanlash';
+        cloud.style.display = 'inline-flex';
+        nameEl.textContent = 'Yangi rasm yuklash yoki tanlash';
       }
       document.getElementById('editModal').classList.add('open');
     }
@@ -4952,25 +4945,27 @@
 
     document.getElementById('editStudentForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const id = Number(document.getElementById('editId').value);
+      const id = document.getElementById('editId').value;
       const photoFile = document.getElementById('editPhoto').files[0];
       const photoBase64 = photoFile ? await fileToBase64(photoFile) : null;
-      const body = {
-        full_name: document.getElementById('editName').value.trim(),
-        level: document.getElementById('editLevel').value,
-        group_name: document.getElementById('editGroup').value.trim(),
-        monthly_fee: Number(document.getElementById('editFee').value) || 500000
-      };
-      if (photoBase64) {
-        body.photo_base64 = photoBase64;
-        body.photo_name = photoFile.name;
-      }
-      const newPass = document.getElementById('editNewPass').value.trim();
-      if (newPass) body.password = newPass;
+      const editLvl = document.getElementById('editLevel').value;
+      const editGrp = document.getElementById('editGroup').value.trim() || getDefaultGroupForLevel(editLvl);
+
       try {
-        await apiFetch(`/api/admin/students/${id}`, { method: 'PUT', body: JSON.stringify(body) });
+        await apiFetch(`/api/admin/students/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify({
+            full_name: document.getElementById('editName').value.trim(),
+            level: editLvl,
+            group_name: editGrp,
+            monthly_fee: Number(document.getElementById('editFee').value) || 500000,
+            new_password: document.getElementById('editNewPass').value.trim(),
+            photo_base64: photoBase64,
+            photo_name: photoFile ? photoFile.name : ''
+          })
+        });
         document.getElementById('editModal').classList.remove('open');
-        showToast('O‘quvchi ma’lumotlari yangilandi!');
+        showToast('O‘quvchi yangilandi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -4978,10 +4973,25 @@
     });
 
     async function deleteStudent(id) {
-      if (!confirm('O‘quvchini o‘chirishni xohlaysizmi?')) return;
+      if (!confirm('O‘quvchini o‘chirishni tasdiqlaysizmi?')) return;
       try {
         await apiFetch(`/api/admin/students/${id}`, { method: 'DELETE' });
-        showToast('O‘quvchi o‘chirildi!');
+        showToast('O‘quvchi o‘chirildi');
+        await loadAllAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function chargeMonthlyFee(studentId, feeAmount, fullName) {
+      const amount = Number(feeAmount) || 500000;
+      if (!confirm(`${fullName} balansidan ${amount.toLocaleString()} so‘m yechilsinmi?`)) return;
+      try {
+        await apiFetch('/api/admin/transactions', {
+          method: 'POST',
+          body: JSON.stringify({ student_id: studentId, type: 'charge', amount, description: 'Oylik to‘lov yechildi' })
+        });
+        showToast('Oylik to‘lov yechildi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -4997,36 +5007,36 @@
             student_id: Number(document.getElementById('finStudentSelect').value),
             type: document.getElementById('finType').value,
             amount: Number(document.getElementById('finAmount').value),
-            description: document.getElementById('finDesc').value.trim()
+            description: document.getElementById('finDesc').value
           })
         });
         document.getElementById('finAmount').value = '';
         document.getElementById('finDesc').value = '';
-        showToast('Balans operatsiyasi bajarildi!');
+        showToast('Operatsiya saqlandi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
       }
     });
 
-    const todayStr = getLocalDateStr();
-    document.getElementById('bulkAttDate').value = todayStr;
-    document.getElementById('singleAttDate').value = todayStr;
-    document.getElementById('closeMonthInput').value = todayStr.slice(0, 7);
-
     document.getElementById('saveBulkAttBtn').addEventListener('click', async () => {
-      const lesson_date = document.getElementById('bulkAttDate').value;
-      const records = Array.from(document.querySelectorAll('.bulk-att-select')).map(sel => ({
+      const lesson_date = document.getElementById('bulkAttDate').value || getLocalDateStr();
+      const selects = document.querySelectorAll('.bulk-att-select');
+      if (!selects.length) {
+        showToast('Tanlangan sinfda o‘quvchi yo‘q!');
+        return;
+      }
+      const records = Array.from(selects).map(sel => ({
         student_id: Number(sel.getAttribute('data-student-id')),
         status: sel.value
       }));
-      if (!records.length) {
-        showToast('Saqlash uchun o‘quvchilar topilmadi');
-        return;
-      }
       try {
-        await apiFetch('/api/admin/attendance/bulk', { method: 'POST', body: JSON.stringify({ lesson_date, records }) });
-        showToast('Davomat saqlandi!');
+        const res = await apiFetch('/api/admin/attendance/bulk', {
+          method: 'POST',
+          body: JSON.stringify({ lesson_date, records })
+        });
+        expandedGroupsBySection.attendance.add(lesson_date);
+        showToast(res.message || 'Sinf davomati saqlandi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -5035,16 +5045,18 @@
 
     document.getElementById('singleAttForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const lesson_date = document.getElementById('singleAttDate').value || getLocalDateStr();
       try {
         await apiFetch('/api/admin/attendance', {
           method: 'POST',
           body: JSON.stringify({
             student_id: Number(document.getElementById('singleAttStudent').value),
-            lesson_date: document.getElementById('singleAttDate').value,
+            lesson_date,
             status: document.getElementById('singleAttStatus').value
           })
         });
-        showToast('Davomat belgilandi!');
+        expandedGroupsBySection.attendance.add(lesson_date);
+        showToast('Davomat saqlandi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -5054,7 +5066,7 @@
     document.getElementById('skillsForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
-        const res = await apiFetch('/api/admin/skills', {
+        await apiFetch('/api/admin/skills', {
           method: 'POST',
           body: JSON.stringify({
             student_id: Number(document.getElementById('skStudentSelect').value),
@@ -5066,7 +5078,7 @@
             speaking: Number(document.getElementById('skSpeaking').value)
           })
         });
-        showToast(res.message || 'Bilim ballari saqlandi!');
+        showToast('Ballar saqlandi va o‘rtacha reyting yangilandi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -5076,25 +5088,31 @@
     document.getElementById('lessonForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
-        const fileObj = document.getElementById('lesFile').files[0];
-        const fileBase64 = fileObj ? await fileToBase64(fileObj) : null;
+        const fileInput = document.getElementById('lesFile');
+        const file = fileInput.files[0];
+        let fileBase64 = null;
+        let fileName = '';
+        if (file) {
+          fileBase64 = await fileToBase64(file);
+          fileName = file.name;
+        }
         await apiFetch('/api/admin/lessons', {
           method: 'POST',
           body: JSON.stringify({
-            title: document.getElementById('lesTitle').value.trim(),
+            title: document.getElementById('lesTitle').value,
             level: document.getElementById('lesLevel').value,
-            material_url: document.getElementById('lesUrl').value.trim(),
-            description: document.getElementById('lesDesc').value.trim(),
+            material_url: document.getElementById('lesUrl').value,
+            description: document.getElementById('lesDesc').value,
             file_base64: fileBase64,
-            file_name: fileObj ? fileObj.name : ''
+            file_name: fileName
           })
         });
         e.target.reset();
         document.getElementById('lesLevel').value = 'ALL';
-        document.getElementById('lesFileBadge').style.display = 'none';
-        document.getElementById('lesCloudIco').style.display = 'inline-flex';
         document.getElementById('lesFileName').textContent = 'Fayl yuklash yoki tanlash';
-        showToast('Darslik qo‘shildi!');
+        document.getElementById('lesCloudIco').style.display = 'inline-flex';
+        document.getElementById('lesFileBadge').style.display = 'none';
+        showToast('Darslik yuklandi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -5102,9 +5120,10 @@
     });
 
     async function deleteLesson(id) {
+      if (!confirm('Darslikni o‘chirishni xohlaysizmi?')) return;
       try {
         await apiFetch(`/api/admin/lessons/${id}`, { method: 'DELETE' });
-        showToast('Darslik o‘chirildi!');
+        showToast('Darslik o‘chirildi');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -5117,15 +5136,15 @@
         await apiFetch('/api/admin/assignments', {
           method: 'POST',
           body: JSON.stringify({
-            title: document.getElementById('asTitle').value.trim(),
+            title: document.getElementById('asTitle').value,
             level: document.getElementById('asLevel').value,
             due_date: document.getElementById('asDue').value,
-            description: document.getElementById('asDesc').value.trim()
+            description: document.getElementById('asDesc').value
           })
         });
         e.target.reset();
         document.getElementById('asLevel').value = 'ALL';
-        showToast('Uy vazifasi berildi!');
+        showToast('Vazifa berildi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -5133,9 +5152,10 @@
     });
 
     async function deleteAssignment(id) {
+      if (!confirm('Vazifani o‘chirishni xohlaysizmi?')) return;
       try {
         await apiFetch(`/api/admin/assignments/${id}`, { method: 'DELETE' });
-        showToast('Vazifa o‘chirildi!');
+        showToast('Vazifa o‘chirildi');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -5143,14 +5163,14 @@
     }
 
     async function gradeSubmission(id) {
-      const gradeVal = Number(document.getElementById(`grade_${id}`).value);
-      const feedbackVal = document.getElementById(`fb_${id}`).value.trim();
+      const gradeVal = document.getElementById(`grade_${id}`).value;
+      const fbVal = document.getElementById(`fb_${id}`).value;
       try {
         await apiFetch(`/api/admin/submissions/${id}/grade`, {
           method: 'POST',
-          body: JSON.stringify({ grade: gradeVal, teacher_feedback: feedbackVal })
+          body: JSON.stringify({ grade: Number(gradeVal), teacher_feedback: fbVal })
         });
-        showToast('Javob baholandi!');
+        showToast('Baho saqlandi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -5163,9 +5183,9 @@
         await apiFetch('/api/admin/announcements', {
           method: 'POST',
           body: JSON.stringify({
-            title: document.getElementById('annTitle').value.trim(),
+            title: document.getElementById('annTitle').value,
             target_level: document.getElementById('annLevel').value,
-            message: document.getElementById('annMsg').value.trim()
+            message: document.getElementById('annMsg').value
           })
         });
         e.target.reset();
@@ -5178,9 +5198,10 @@
     });
 
     async function deleteAnnouncement(id) {
+      if (!confirm('E’lonni o‘chirishni xohlaysizmi?')) return;
       try {
         await apiFetch(`/api/admin/announcements/${id}`, { method: 'DELETE' });
-        showToast('E’lon o‘chirildi!');
+        showToast('E’lon o‘chirildi');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -5189,21 +5210,23 @@
 
     document.getElementById('scheduleForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const schLvl = document.getElementById('schLevel').value;
+      const schGrp = document.getElementById('schGroup').value.trim() || getDefaultGroupForLevel(schLvl);
       try {
         await apiFetch('/api/admin/schedules', {
           method: 'POST',
           body: JSON.stringify({
-            group_name: document.getElementById('schGroup').value.trim(),
-            level: document.getElementById('schLevel').value,
-            day_of_week: document.getElementById('schDay').value.trim(),
-            lesson_time: document.getElementById('schTime').value.trim(),
-            room_or_teacher: document.getElementById('schRoom').value.trim()
+            group_name: schGrp,
+            level: schLvl,
+            day_of_week: document.getElementById('schDay').value,
+            lesson_time: document.getElementById('schTime').value,
+            room_or_teacher: document.getElementById('schRoom').value
           })
         });
         e.target.reset();
         document.getElementById('schLevel').value = 'Starter';
         document.getElementById('schGroup').value = getDefaultGroupForLevel('Starter');
-        showToast('Dars jadvali qo‘shildi!');
+        showToast('Jadval qo‘shildi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -5211,9 +5234,10 @@
     });
 
     async function deleteSchedule(id) {
+      if (!confirm('Jadvalni o‘chirishni xohlaysizmi?')) return;
       try {
         await apiFetch(`/api/admin/schedules/${id}`, { method: 'DELETE' });
-        showToast('Dars jadvali o‘chirildi!');
+        showToast('Jadval o‘chirildi');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -5226,22 +5250,28 @@
         showToast('Yopiladigan oyni tanlang (YYYY-MM)');
         return;
       }
+
       pendingCloseMonthData = {
-        action: 'close_month',
         month_key,
-        charge_monthly_fee: document.getElementById('optChargeFee').checked,
+        charge_fee: document.getElementById('optChargeFee').checked,
         reset_skills: document.getElementById('optResetSkills').checked,
         clear_attendance: document.getElementById('optClearAttendance').checked,
         clear_lessons: document.getElementById('optClearLessons').checked,
         clear_assignments: document.getElementById('optClearAssignments').checked
       };
+
       document.getElementById('clearSectionKey').value = '__close_month__';
       document.getElementById('clearAdminPass').value = '';
       document.getElementById('authModalTitle').textContent = `${month_key} oyni yopish (Parol talab qilinadi)`;
-      document.getElementById('authModalDesc').textContent = `${month_key} oyni yopish, oylik to‘lovlarni yechish va o‘quvchilar hisobotini shakllantirish uchun parolni kiriting:`;
-      document.getElementById('authModalSubmitBtn').textContent = 'Tasdiqlash va oyni yopish';
+      document.getElementById('authModalDesc').textContent = `Diqqat! ${month_key} oyni yopish va yangi oyga o‘tishni tasdiqlash uchun parolni kiriting:`;
+      document.getElementById('authModalSubmitBtn').textContent = 'Oyni yopishni tasdiqlash';
       document.getElementById('clearHistoryModal').classList.add('open');
     });
+
+    const todayStr = getLocalDateStr();
+    document.getElementById('bulkAttDate').value = todayStr;
+    document.getElementById('singleAttDate').value = todayStr;
+    document.getElementById('closeMonthInput').value = todayStr.slice(0, 7);
 
     loadAllAdminData();
   </script>
