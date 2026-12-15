@@ -1111,7 +1111,6 @@
     .m-2 { background: #e2e8f0; color: #475569; }
     .m-3 { background: #ffedd5; color: #c2410c; }
 
-    /* CHAT USLUBLARI */
     .chat-box {
       display: flex;
       flex-direction: column;
@@ -2879,8 +2878,16 @@
       drawSnow();
     })();
 
-    const token = localStorage.getItem('token');
-    if (!token || localStorage.getItem('role') !== 'admin') {
+    function getAuthToken() {
+      return localStorage.getItem('token') || sessionStorage.getItem('token') || '';
+    }
+    function getAuthRole() {
+      return localStorage.getItem('role') || sessionStorage.getItem('role') || '';
+    }
+
+    const token = getAuthToken();
+    const role = getAuthRole();
+    if (!token || role !== 'admin') {
       window.location.href = '/index.html';
     }
 
@@ -3017,6 +3024,19 @@
       }
       syncRefreshUi();
     }, 1000);
+
+    // Mobil brauzer/APK da sahifa qayta ochilganda yoki internet qaytganda darhol yangilash
+    window.addEventListener('pageshow', () => {
+      remainingRefreshSec = currentRefreshSec;
+      syncRefreshUi();
+      loadAllAdminData();
+    });
+    window.addEventListener('online', () => {
+      remainingRefreshSec = currentRefreshSec;
+      syncRefreshUi();
+      showToast('Aloqa tiklandi, ma’lumotlar yangilanmoqda...');
+      loadAllAdminData();
+    });
 
     const i18n = {
       uz: {
@@ -3205,14 +3225,28 @@
 
     document.getElementById('logoutBtn').addEventListener('click', () => {
       localStorage.clear();
+      sessionStorage.clear();
       window.location.href = '/index.html';
     });
 
     async function apiFetch(url, options = {}) {
-      const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...(options.headers || {}) };
-      const res = await fetch(url, { ...options, headers });
+      const activeToken = getAuthToken();
+      const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${activeToken}`, ...(options.headers || {}) };
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 25000);
+
+      let res;
+      try {
+        res = await fetch(url, { ...options, headers, signal: controller.signal });
+      } catch (err) {
+        clearTimeout(timeoutId);
+        throw new Error('Server bilan aloqa yo‘q');
+      }
+      clearTimeout(timeoutId);
+
       if (res.status === 401) {
         localStorage.clear();
+        sessionStorage.clear();
         window.location.href = '/index.html';
         throw new Error('Sessiya tugadi, qayta kiring');
       }
@@ -3232,7 +3266,8 @@
     async function safeApiFetch(url, fallback) {
       try {
         return await apiFetch(url);
-      } catch (_) {
+      } catch (err) {
+        if (err && err.message === 'Sessiya tugadi, qayta kiring') throw err;
         return fallback;
       }
     }
@@ -3273,8 +3308,10 @@
     }
 
     async function loadGeneralChat() {
-      const genData = await safeApiFetch('/api/chat/messages', []);
-      chatMessagesCache = Array.isArray(genData) ? genData : (genData?.messages || []);
+      const genData = await safeApiFetch('/api/chat/messages', null);
+      if (genData !== null) {
+        chatMessagesCache = Array.isArray(genData) ? genData : (genData?.messages || []);
+      }
       renderGeneralChat();
     }
 
@@ -4446,32 +4483,34 @@
         logs,
         chatData
       ] = await Promise.all([
-        safeApiFetch('/api/admin/students', []),
-        safeApiFetch('/api/admin/teachers', []),
-        safeApiFetch('/api/admin/teacher-schedules', []),
-        safeApiFetch('/api/admin/transactions', []),
-        safeApiFetch('/api/admin/attendance', []),
-        safeApiFetch('/api/admin/skill-evaluations', []),
-        safeApiFetch('/api/admin/lessons', []),
-        safeApiFetch('/api/admin/assignments', { assignments: [], submissions: [] }),
-        safeApiFetch('/api/announcements', []),
-        safeApiFetch('/api/schedules', []),
-        safeApiFetch('/api/admin/monthly-closings', { closings: [], student_reports: [], yearly_leaders: [] }),
-        safeApiFetch('/api/admin/clear-logs', []),
-        safeApiFetch('/api/chat/messages', [])
+        safeApiFetch('/api/admin/students', null),
+        safeApiFetch('/api/admin/teachers', null),
+        safeApiFetch('/api/admin/teacher-schedules', null),
+        safeApiFetch('/api/admin/transactions', null),
+        safeApiFetch('/api/admin/attendance', null),
+        safeApiFetch('/api/admin/skill-evaluations', null),
+        safeApiFetch('/api/admin/lessons', null),
+        safeApiFetch('/api/admin/assignments', null),
+        safeApiFetch('/api/announcements', null),
+        safeApiFetch('/api/schedules', null),
+        safeApiFetch('/api/admin/monthly-closings', null),
+        safeApiFetch('/api/admin/clear-logs', null),
+        safeApiFetch('/api/chat/messages', null)
       ]);
 
-      studentsCache = Array.isArray(students) ? students : [];
-      teachersCache = Array.isArray(teachers) ? teachers : [];
-      teacherSchedulesCache = Array.isArray(teacherSchedules) ? teacherSchedules : [];
-      txCache = Array.isArray(tx) ? tx : [];
-      attCache = Array.isArray(att) ? att : [];
-      skillEvalsCache = Array.isArray(skillEvals) ? skillEvals : [];
-      assignmentsListCache = Array.isArray(assignmentsData?.assignments) ? assignmentsData.assignments : [];
-      submissionsListCache = Array.isArray(assignmentsData?.submissions) ? assignmentsData.submissions : [];
-      clearLogsCache = Array.isArray(logs) ? logs : [];
-      yearlyLeadersCache = Array.isArray(closingsData?.yearly_leaders) ? closingsData.yearly_leaders : [];
-      chatMessagesCache = Array.isArray(chatData) ? chatData : (chatData?.messages || []);
+      if (Array.isArray(students)) studentsCache = students;
+      if (Array.isArray(teachers)) teachersCache = teachers;
+      if (Array.isArray(teacherSchedules)) teacherSchedulesCache = teacherSchedules;
+      if (Array.isArray(tx)) txCache = tx;
+      if (Array.isArray(att)) attCache = att;
+      if (Array.isArray(skillEvals)) skillEvalsCache = skillEvals;
+      if (assignmentsData && Array.isArray(assignmentsData.assignments)) assignmentsListCache = assignmentsData.assignments;
+      if (assignmentsData && Array.isArray(assignmentsData.submissions)) submissionsListCache = assignmentsData.submissions;
+      if (Array.isArray(logs)) clearLogsCache = logs;
+      if (closingsData && Array.isArray(closingsData.yearly_leaders)) yearlyLeadersCache = closingsData.yearly_leaders;
+      if (chatData !== null) {
+        chatMessagesCache = Array.isArray(chatData) ? chatData : (chatData?.messages || []);
+      }
 
       document.getElementById('kpiTotalStudents').textContent = studentsCache.length;
       const totalDeposit = txCache.filter(t => t.type === 'deposit').reduce((a, b) => a + (Number(b.amount) || 0), 0);
@@ -4498,43 +4537,51 @@
       renderGeneralChat();
 
       populateStudentReportFilter(studentsCache);
-      renderMonthlyClosings(closingsData?.closings || []);
-      renderStudentMonthReports(closingsData?.student_reports || []);
+      if (closingsData) {
+        renderMonthlyClosings(closingsData.closings || []);
+        renderStudentMonthReports(closingsData.student_reports || []);
+      }
 
-      document.getElementById('lessonsAdminBody').innerHTML = (Array.isArray(lessons) ? lessons : []).map(l => `
-        <tr>
-          <td>#${l.id}</td>
-          <td><b>${escapeHtml(l.title)}</b><br><small style="color:var(--muted);">${escapeHtml(l.description || '')}</small></td>
-          <td>${escapeHtml(l.level)}</td>
-          <td>
-            ${l.file_url ? `<a href="${escapeHtml(l.file_url)}" target="_blank" rel="noopener noreferrer" download="${escapeHtml(l.file_name || 'darslik')}">Fayl (${escapeHtml(l.file_name || 'yuklash')})</a>` : ''}
-            ${l.file_url && l.material_url ? '<br>' : ''}
-            ${l.material_url ? `<a href="${escapeHtml(l.material_url)}" target="_blank" rel="noopener noreferrer">Havola</a>` : ''}
-            ${!l.file_url && !l.material_url ? '-' : ''}
-          </td>
-          <td><button class="btn-del" onclick="deleteLesson(${Number(l.id)})">O‘chirish</button></td>
-        </tr>
-      `).join('');
+      if (Array.isArray(lessons)) {
+        document.getElementById('lessonsAdminBody').innerHTML = lessons.map(l => `
+          <tr>
+            <td>#${l.id}</td>
+            <td><b>${escapeHtml(l.title)}</b><br><small style="color:var(--muted);">${escapeHtml(l.description || '')}</small></td>
+            <td>${escapeHtml(l.level)}</td>
+            <td>
+              ${l.file_url ? `<a href="${escapeHtml(l.file_url)}" target="_blank" rel="noopener noreferrer" download="${escapeHtml(l.file_name || 'darslik')}">Fayl (${escapeHtml(l.file_name || 'yuklash')})</a>` : ''}
+              ${l.file_url && l.material_url ? '<br>' : ''}
+              ${l.material_url ? `<a href="${escapeHtml(l.material_url)}" target="_blank" rel="noopener noreferrer">Havola</a>` : ''}
+              ${!l.file_url && !l.material_url ? '-' : ''}
+            </td>
+            <td><button class="btn-del" onclick="deleteLesson(${Number(l.id)})">O‘chirish</button></td>
+          </tr>
+        `).join('');
+      }
 
-      document.getElementById('announcementsAdminBody').innerHTML = (Array.isArray(anns) ? anns : []).map(a => `
-        <tr>
-          <td><b>${escapeHtml(a.title)}</b><br><small>${escapeHtml(a.message)}</small></td>
-          <td>${escapeHtml(a.target_level)}</td>
-          <td><button class="btn-del" onclick="deleteAnnouncement(${Number(a.id)})">O‘chirish</button></td>
-        </tr>
-      `).join('');
+      if (Array.isArray(anns)) {
+        document.getElementById('announcementsAdminBody').innerHTML = anns.map(a => `
+          <tr>
+            <td><b>${escapeHtml(a.title)}</b><br><small>${escapeHtml(a.message)}</small></td>
+            <td>${escapeHtml(a.target_level)}</td>
+            <td><button class="btn-del" onclick="deleteAnnouncement(${Number(a.id)})">O‘chirish</button></td>
+          </tr>
+        `).join('');
+      }
 
-      document.getElementById('schedulesAdminBody').innerHTML = (Array.isArray(scheds) ? scheds : []).map(sc => `
-        <tr>
-          <td><b>${escapeHtml(sc.group_name)}</b> <small>(${escapeHtml(sc.level)})</small></td>
-          <td>${escapeHtml(sc.day_of_week)}<br><small>${escapeHtml(sc.lesson_time)}</small></td>
-          <td>${escapeHtml(sc.room_or_teacher)}</td>
-          <td><button class="btn-del" onclick="deleteSchedule(${Number(sc.id)})">O‘chirish</button></td>
-        </tr>
-      `).join('');
+      if (Array.isArray(scheds)) {
+        document.getElementById('schedulesAdminBody').innerHTML = scheds.map(sc => `
+          <tr>
+            <td><b>${escapeHtml(sc.group_name)}</b> <small>(${escapeHtml(sc.level)})</small></td>
+            <td>${escapeHtml(sc.day_of_week)}<br><small>${escapeHtml(sc.lesson_time)}</small></td>
+            <td>${escapeHtml(sc.room_or_teacher)}</td>
+            <td><button class="btn-del" onclick="deleteSchedule(${Number(sc.id)})">O‘chirish</button></td>
+          </tr>
+        `).join('');
+      }
 
       if (document.getElementById('analyticsTab').classList.contains('active')) {
-        renderCharts(studentsCache, teachersCache, closingsData?.closings || [], yearlyLeadersCache);
+        renderCharts(studentsCache, teachersCache, closingsData?.closings || monthlyClosingsCache, yearlyLeadersCache);
       }
     }
 
@@ -4864,15 +4911,19 @@
       }
     }
 
-    async function gradeSubmission(id) {
-      const gradeVal = document.getElementById(`grade_${id}`).value;
-      const fbVal = document.getElementById(`fb_${id}`).value;
+    async function gradeSubmission(subId) {
+      const gradeVal = Number(document.getElementById(`grade_${subId}`).value);
+      const feedbackVal = document.getElementById(`fb_${subId}`).value;
+      if (isNaN(gradeVal) || gradeVal < 0 || gradeVal > 100) {
+        showToast('Baho 0 dan 100 gacha bo‘lishi kerak!');
+        return;
+      }
       try {
-        await apiFetch(`/api/admin/submissions/${id}/grade`, {
+        await apiFetch(`/api/admin/submissions/${subId}/grade`, {
           method: 'POST',
-          body: JSON.stringify({ grade: Number(gradeVal), teacher_feedback: fbVal })
+          body: JSON.stringify({ grade: gradeVal, teacher_feedback: feedbackVal })
         });
-        showToast('Baho saqlandi!');
+        showToast('Javob baholandi!');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -4900,7 +4951,6 @@
     });
 
     async function deleteAnnouncement(id) {
-      if (!confirm('E’lonni o‘chirishni xohlaysizmi?')) return;
       try {
         await apiFetch(`/api/admin/announcements/${id}`, { method: 'DELETE' });
         showToast('E’lon o‘chirildi');
@@ -4927,7 +4977,6 @@
         });
         e.target.reset();
         document.getElementById('schLevel').value = 'Starter';
-        document.getElementById('schGroup').value = getDefaultGroupForLevel('Starter');
         showToast('Dars jadvali qo‘shildi!');
         await loadAllAdminData();
       } catch (err) {
@@ -4936,10 +4985,9 @@
     });
 
     async function deleteSchedule(id) {
-      if (!confirm('Dars jadvalini o‘chirishni xohlaysizmi?')) return;
       try {
         await apiFetch(`/api/admin/schedules/${id}`, { method: 'DELETE' });
-        showToast('Jadval o‘chirildi');
+        showToast('Dars jadvali o‘chirildi');
         await loadAllAdminData();
       } catch (err) {
         showToast(err.message);
@@ -4947,35 +4995,33 @@
     }
 
     document.getElementById('closeMonthBtn').addEventListener('click', () => {
-      const monthInput = document.getElementById('closeMonthInput').value;
-      if (!monthInput) {
-        showToast('Iltimos, yopiladigan oyni tanlang (YYYY-MM)');
+      const monthKey = document.getElementById('closeMonthInput').value;
+      if (!monthKey) {
+        showToast('Iltimos, yopiladigan oyni (YYYY-MM) tanlang!');
         return;
       }
-
       pendingCloseMonthData = {
-        month_key: monthInput,
-        charge_monthly_fee: document.getElementById('optChargeFee').checked,
+        month_key: monthKey,
+        charge_fee: document.getElementById('optChargeFee').checked,
         reset_skills: document.getElementById('optResetSkills').checked,
         clear_attendance: document.getElementById('optClearAttendance').checked,
         clear_lessons: document.getElementById('optClearLessons').checked,
         clear_assignments: document.getElementById('optClearAssignments').checked
       };
-
       document.getElementById('clearSectionKey').value = '__close_month__';
       document.getElementById('clearAdminPass').value = '';
-      document.getElementById('authModalTitle').textContent = `${monthInput} oyini yopishni tasdiqlash`;
-      document.getElementById('authModalDesc').textContent = 'Oyni yopish, oylik to‘lovni yechish va ko‘rsatkichlarni yangilash uchun admin parolini kiriting:';
+      document.getElementById('authModalTitle').textContent = `${monthKey} oyini yopish (Parol talab qilinadi)`;
+      document.getElementById('authModalDesc').textContent = `Diqqat! ${monthKey} oyini yopish oylik to‘lovni yechadi, natijalarni arxivlaydi va tanlangan ma’lumotlarni yangi oyga yangilaydi. Tasdiqlash uchun parolni kiriting:`;
       document.getElementById('authModalSubmitBtn').textContent = 'Oyni yopishni tasdiqlash';
       document.getElementById('clearHistoryModal').classList.add('open');
     });
 
-    const todayStr = getLocalDateStr();
+    const nowObj = new Date();
+    const todayStr = getLocalDateStr(nowObj);
     document.getElementById('bulkAttDate').value = todayStr;
     document.getElementById('singleAttDate').value = todayStr;
-    document.getElementById('closeMonthInput').value = todayStr.slice(0, 7);
+    document.getElementById('closeMonthInput').value = `${nowObj.getFullYear()}-${String(nowObj.getMonth() + 1).padStart(2, '0')}`;
     document.getElementById('stGroup').value = getDefaultGroupForLevel('Starter');
-    document.getElementById('schGroup').value = getDefaultGroupForLevel('Starter');
 
     loadAllAdminData();
   </script>
