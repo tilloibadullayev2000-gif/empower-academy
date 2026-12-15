@@ -21,6 +21,17 @@ const CLOSE_MONTH_DELETE_PASSWORD = process.env.CLOSE_MONTH_DELETE_PASSWORD || '
 app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 
+// CORS qo'llab-quvvatlash (APK / Mobil ilova va tashqi so'rovlar uchun)
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(200);
+  }
+  next();
+});
+
 const FRONTEND_DIR = __dirname;
 const UPLOADS_DIR = path.join(__dirname, 'uploads');
 if (!fs.existsSync(UPLOADS_DIR)) {
@@ -51,7 +62,7 @@ function sendFallbackAvatar(res) {
   return res.status(200).send(TRANSPARENT_PNG);
 }
 
-// /uploads uchun xavfsiz handler: fayl bor bo'lsa beradi, bo'lmasa 404 emas, zaxira rasm qaytaradi
+// /uploads uchun xavfsiz handler
 app.use('/uploads', (req, res) => {
   const safeRel = path.normalize(req.path).replace(/^(\.\.[/\\])+/, '');
   const fullPath = path.join(UPLOADS_DIR, safeRel);
@@ -66,8 +77,16 @@ app.use('/uploads', (req, res) => {
 
 app.use(express.static(FRONTEND_DIR));
 
+app.get('/health', (req, res) => {
+  res.status(200).json({ ok: true, time: new Date().toISOString() });
+});
+
 app.get('/mobile', (req, res) => {
-  res.sendFile(path.join(FRONTEND_DIR, 'mobile.html'));
+  const mobilePath = path.join(FRONTEND_DIR, 'mobile.html');
+  if (fs.existsSync(mobilePath)) {
+    return res.sendFile(mobilePath);
+  }
+  return res.sendFile(path.join(FRONTEND_DIR, 'index.html'));
 });
 
 if (!process.env.DATABASE_URL) {
@@ -79,6 +98,10 @@ const pool = new Pool({
   ssl: process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('localhost')
     ? { rejectUnauthorized: false }
     : false
+});
+
+pool.on('error', (err) => {
+  console.error('PostgreSQL Pool xatoligi:', err.message);
 });
 
 const ACADEMY_LEVELS = [
@@ -939,6 +962,7 @@ async function verifyAdminPassword(userId, password) {
 
 async function insertAttendanceRecords(lesson_date, records) {
   for (const r of records) {
+    if (!r.student_id || !r.status) continue;
     await dbRun(
       `DELETE FROM attendance WHERE student_id = ? AND lesson_date = ?`,
       [r.student_id, lesson_date]
@@ -1304,6 +1328,37 @@ app.post('/api/admin/teachers', authMiddleware, adminOnly, async (req, res) => {
     res.json({ message: 'O‘qituvchi qo‘shildi!', id: result.lastID, photo_url: savedPhotoUrl });
   } catch (err) {
     res.status(400).json({ error: 'Bu login band yoki ma’lumot xato: ' + err.message });
+  }
+});
+
+app.put('/api/admin/teachers/:id', authMiddleware, adminOnly, async (req, res) => {
+  try {
+    await ensureUserExtraColumns();
+    const { full_name, phone, new_password, password, photo_base64, photo_url, avatar_url, photo_name } = req.body;
+    if (!full_name || !String(full_name).trim()) {
+      return res.status(400).json({ error: 'Ism majburiy!' });
+    }
+
+    const sets = ['full_name = ?', 'phone = ?'];
+    const params = [String(full_name).trim(), (phone || '').trim()];
+
+    const savedPhotoUrl = saveBase64File(photo_base64 || photo_url || avatar_url, 'teacher', photo_name);
+    if (savedPhotoUrl) {
+      sets.push('photo_url = ?');
+      params.push(savedPhotoUrl);
+    }
+
+    const finalNewPass = String(new_password || password || '').trim();
+    if (finalNewPass.length > 0) {
+      sets.push('password = ?');
+      params.push(bcrypt.hashSync(finalNewPass, 10));
+    }
+
+    params.push(req.params.id);
+    await dbRun(`UPDATE users SET ${sets.join(', ')} WHERE id = ? AND role = 'teacher'`, params);
+    res.json({ message: 'O‘qituvchi ma’lumotlari yangilandi', photo_url: savedPhotoUrl });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 });
 
@@ -2689,7 +2744,7 @@ app.post('/api/admin/sms/send', authMiddleware, adminOnly, async (req, res) => {
 });
 
 // ==========================================
-// STUDENT MARSHRUTLARI (RASMNI QAYTA YANGILASH RUXSATI BILAN)
+// STUDENT MARSHRUTLARI
 // ==========================================
 
 async function handleStudentPhotoUpload(req, res) {
@@ -3239,12 +3294,10 @@ initDb()
       console.log(`Server PostgreSQL bilan ishga tushdi: http://localhost:${PORT}`);
 
       // Render 15 daqiqa faolliksizlikda uyquga ketmasligi uchun har 10 daqiqada ping yuborish
-      const renderUrl = process.env.RENDER_EXTERNAL_URL;
-      if (renderUrl) {
-        setInterval(() => {
-          fetch(`${renderUrl.replace(/\/+$/, '')}/mobile`).catch(() => {});
-        }, 10 * 60 * 1000);
-      }
+      const renderUrl = process.env.RENDER_EXTERNAL_URL || `http://localhost:${PORT}`;
+      setInterval(() => {
+        fetch(`${renderUrl.replace(/\/+$/, '')}/health`).catch(() => {});
+      }, 10 * 60 * 1000);
     });
   })
   .catch((err) => {
