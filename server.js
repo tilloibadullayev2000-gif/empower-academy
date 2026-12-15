@@ -27,7 +27,7 @@ if (!fs.existsSync(UPLOADS_DIR)) {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
 
-// 1x1 shaffof PNG (zaxira rasm) — fayl diskda bo'lmasa 404 o'rniga shu qaytadi
+// 1x1 shaffof PNG (zaxira rasm)
 const TRANSPARENT_PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
   'base64'
@@ -51,7 +51,6 @@ function sendFallbackAvatar(res) {
   return res.status(200).send(TRANSPARENT_PNG);
 }
 
-// /uploads uchun xavfsiz handler: fayl bor bo'lsa beradi, bo'lmasa 404 emas, zaxira rasm qaytaradi
 app.use('/uploads', (req, res) => {
   const safeRel = path.normalize(req.path).replace(/^(\.\.[/\\])+/, '');
   const fullPath = path.join(UPLOADS_DIR, safeRel);
@@ -64,14 +63,8 @@ app.use('/uploads', (req, res) => {
   return sendFallbackAvatar(res);
 });
 
-app.use(express.static(FRONTEND_DIR));
-
-app.get('/mobile', (req, res) => {
-  res.sendFile(path.join(FRONTEND_DIR, 'mobile.html'));
-});
-
 if (!process.env.DATABASE_URL) {
-  console.warn('DIQQAT: DATABASE_URL topilmadi! Render Environment bo‘limiga Neon PostgreSQL URL qo‘shing.');
+  console.warn('DIQQAT: DATABASE_URL topilmadi! Render Environment bo‘limiga asosiy Neon PostgreSQL URL qo‘shing.');
 }
 
 const pool = new Pool({
@@ -79,6 +72,127 @@ const pool = new Pool({
   ssl: process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('localhost')
     ? { rejectUnauthorized: false }
     : false
+});
+
+// Ikkinchi baza: rasmlar, fayllar, chat va tezkor kesh/auto-refresh yuklamasi uchun
+const hasSeparateMediaDb = Boolean(
+  process.env.MEDIA_DATABASE_URL &&
+  String(process.env.MEDIA_DATABASE_URL).trim() !== String(process.env.DATABASE_URL || '').trim()
+);
+
+const mediaPool = hasSeparateMediaDb
+  ? new Pool({
+      connectionString: process.env.MEDIA_DATABASE_URL,
+      ssl: !process.env.MEDIA_DATABASE_URL.includes('localhost')
+        ? { rejectUnauthorized: false }
+        : false
+    })
+  : pool;
+
+if (!hasSeparateMediaDb) {
+  console.warn('ESLATMA: MEDIA_DATABASE_URL topilmadi yoki asosiy baza bilan bir xil. Rasmlar asosiy bazaga yoziladi.');
+} else {
+  console.log('MEDIA_DATABASE_URL ulandi: rasmlar va media fayllar alohida bazada saqlanadi.');
+}
+
+// ==========================================
+// AUTO-REFRESH (Auto: 20s) UCHUN TEZKOR KESH TIZIMI
+// Har 20 soniyada brauzer so'rov yuborganda asosiy Neon bazasini uyg'otmaslik uchun
+// ==========================================
+const autoRefreshCache = new Map();
+const CACHE_TTL_MS = 22 * 1000; // 22 soniya (Auto: 20s uchun optimal)
+
+function getCachedData(key) {
+  const entry = autoRefreshCache.get(key);
+  if (!entry) return null;
+  if (Date.now() - entry.ts > CACHE_TTL_MS) {
+    autoRefreshCache.delete(key);
+    return null;
+  }
+  return entry.data;
+}
+
+function setCachedData(key, data) {
+  autoRefreshCache.set(key, { ts: Date.now(), data });
+  if (autoRefreshCache.size > 300) {
+    const firstKey = autoRefreshCache.keys().next().value;
+    if (firstKey) autoRefreshCache.delete(firstKey);
+  }
+}
+
+function invalidateAutoCache(prefix = '') {
+  if (!prefix) {
+    autoRefreshCache.clear();
+    return;
+  }
+  for (const key of autoRefreshCache.keys()) {
+    if (key.startsWith(prefix)) {
+      autoRefreshCache.delete(key);
+    }
+  }
+}
+
+// Mutatsiya (POST/PUT/DELETE) bo'lganda keshni avtomatik tozalash
+app.use('/api', (req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS') {
+    res.on('finish', () => {
+      if (res.statusCode >= 200 && res.statusCode < 400) {
+        invalidateAutoCache();
+      }
+    });
+  }
+  next();
+});
+
+// ==========================================
+// IKkinchi BAZADAN MEDIA (RASM/FAYL) UZATISH ENDPOINTI
+// ==========================================
+const mediaMemoryCache = new Map();
+
+app.get('/media/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isFinite(id) || id <= 0) {
+      return sendFallbackAvatar(res);
+    }
+
+    let item = mediaMemoryCache.get(id);
+    if (!item) {
+      const row = await mediaDbGet(
+        `SELECT mime_type, file_name, base64_data FROM media_files WHERE id = ?`,
+        [id]
+      );
+      if (!row || !row.base64_data) {
+        return sendFallbackAvatar(res);
+      }
+      const buf = Buffer.from(row.base64_data, 'base64');
+      item = {
+        mimeType: row.mime_type || 'image/jpeg',
+        fileName: row.file_name || `file_${id}`,
+        buffer: buf
+      };
+      if (buf.length <= 3 * 1024 * 1024) {
+        mediaMemoryCache.set(id, item);
+        if (mediaMemoryCache.size > 120) {
+          const oldest = mediaMemoryCache.keys().next().value;
+          if (oldest) mediaMemoryCache.delete(oldest);
+        }
+      }
+    }
+
+    res.setHeader('Content-Type', item.mimeType);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    return res.status(200).send(item.buffer);
+  } catch (err) {
+    console.error('/media/:id xatosi:', err.message);
+    return sendFallbackAvatar(res);
+  }
+});
+
+app.use(express.static(FRONTEND_DIR));
+
+app.get('/mobile', (req, res) => {
+  res.sendFile(path.join(FRONTEND_DIR, 'mobile.html'));
 });
 
 const ACADEMY_LEVELS = [
@@ -105,7 +219,6 @@ const DAILY_KPI_TASKS = [
   { key: 'mock_skill_eval', title: 'MOCK TEST / Skill baholash', points: 15 }
 ];
 
-// Real-time ulanishlar (SSE — brauzer va APK/WebView uchun)
 const chatSseClients = new Set();
 
 function broadcastChatEvent(payload) {
@@ -132,7 +245,6 @@ function todayKeyTashkent() {
   return d.toISOString().slice(0, 10);
 }
 
-// Kichik sonlar (masalan: 100, 200, -250) ming so'm sifatida kiritilgan bo'lsa avtomatik 1000 ga ko'paytirish
 function normalizeUzsAmount(val, allowNegative = false) {
   const num = Number(val);
   if (!Number.isFinite(num)) return 0;
@@ -231,34 +343,122 @@ async function dbAll(sql, params = [], client = pool) {
   return res.rows || [];
 }
 
-// Rasmlar Render uyquga ketib qayta yonganda o'chib ketmasligi uchun bazaga data:image/...;base64,... ko'rinishida saqlanadi
-function saveBase64File(base64Str, prefix = 'file', originalName = '') {
+// Media (ikkinchi) baza uchun yordamchi funksiyalar
+async function mediaDbRun(sql, params = []) {
+  return dbRun(sql, params, mediaPool);
+}
+
+async function mediaDbGet(sql, params = []) {
+  return dbGet(sql, params, mediaPool);
+}
+
+async function mediaDbAll(sql, params = []) {
+  return dbAll(sql, params, mediaPool);
+}
+
+async function ensureMediaTables() {
+  await mediaDbRun(`
+    CREATE TABLE IF NOT EXISTS media_files (
+      id SERIAL PRIMARY KEY,
+      category TEXT DEFAULT 'general',
+      mime_type TEXT NOT NULL DEFAULT 'image/jpeg',
+      file_name TEXT,
+      base64_data TEXT NOT NULL,
+      created_at TEXT
+    )
+  `);
+}
+
+// Rasmlar va fayllarni ikkinchi bazaga (MEDIA_DATABASE_URL) saqlaydi va asosiy bazaga qisqa /media/:id qaytaradi
+async function saveBase64File(base64Str, prefix = 'file', originalName = '') {
   if (!base64Str || typeof base64Str !== 'string') return null;
   const trimmed = base64Str.trim();
   if (!trimmed) return null;
 
+  // Allaqachon tashqi URL yoki /media/:id bo'lsa o'zini qaytaramiz
   if (
     trimmed.startsWith('http://') ||
     trimmed.startsWith('https://') ||
-    trimmed.startsWith('data:')
+    trimmed.startsWith('/media/')
   ) {
     return trimmed;
   }
 
-  const ext = path.extname(originalName || '').replace('.', '').toLowerCase() || 'jpg';
-  const mimeMap = {
-    jpg: 'image/jpeg',
-    jpeg: 'image/jpeg',
-    png: 'image/png',
-    webp: 'image/webp',
-    gif: 'image/gif',
-    pdf: 'application/pdf',
-    mp3: 'audio/mpeg',
-    mp4: 'video/mp4'
-  };
-  const outMime = mimeMap[ext] || 'image/jpeg';
+  let outMime = 'image/jpeg';
+  let pureBase64 = trimmed;
 
-  return `data:${outMime};base64,${trimmed}`;
+  const dataUrlMatch = trimmed.match(/^data:([^;]+);base64,(.+)$/s);
+  if (dataUrlMatch) {
+    outMime = dataUrlMatch[1].trim() || 'image/jpeg';
+    pureBase64 = dataUrlMatch[2].trim();
+  } else {
+    const ext = path.extname(originalName || '').replace('.', '').toLowerCase() || 'jpg';
+    const mimeMap = {
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      png: 'image/png',
+      webp: 'image/webp',
+      gif: 'image/gif',
+      pdf: 'application/pdf',
+      mp3: 'audio/mpeg',
+      mp4: 'video/mp4'
+    };
+    outMime = mimeMap[ext] || 'image/jpeg';
+  }
+
+  if (!pureBase64) return null;
+
+  try {
+    await ensureMediaTables();
+    const inserted = await mediaDbRun(
+      `INSERT INTO media_files (category, mime_type, file_name, base64_data, created_at)
+       VALUES (?, ?, ?, ?, ?) RETURNING id`,
+      [prefix, outMime, (originalName || '').trim(), pureBase64, nowFormatted()]
+    );
+    if (inserted.lastID) {
+      return `/media/${inserted.lastID}`;
+    }
+  } catch (err) {
+    console.error('Media bazaga saqlashda xato (zaxira usul ishlatildi):', err.message);
+  }
+
+  return `data:${outMime};base64,${pureBase64}`;
+}
+
+// Asosiy bazada oldindan qolib ketgan base64 rasmlarni ikkinchi bazaga avtomatik ko'chirish
+async function migrateExistingBase64ToMediaDb() {
+  if (!hasSeparateMediaDb) return;
+  try {
+    await ensureMediaTables();
+
+    const usersWithBase64 = await dbAll(
+      `SELECT id, photo_url FROM users WHERE photo_url LIKE 'data:%' LIMIT 100`
+    );
+    for (const u of usersWithBase64) {
+      const newUrl = await saveBase64File(u.photo_url, 'migrated_user', `user_${u.id}.jpg`);
+      if (newUrl && newUrl.startsWith('/media/')) {
+        await dbRun(`UPDATE users SET photo_url = ? WHERE id = ?`, [newUrl, u.id]);
+      }
+    }
+
+    const lessonsWithBase64 = await dbAll(
+      `SELECT id, file_url, file_name FROM lessons WHERE file_url LIKE 'data:%' LIMIT 50`
+    );
+    for (const l of lessonsWithBase64) {
+      const newUrl = await saveBase64File(l.file_url, 'migrated_lesson', l.file_name || `lesson_${l.id}`);
+      if (newUrl && newUrl.startsWith('/media/')) {
+        await dbRun(`UPDATE lessons SET file_url = ? WHERE id = ?`, [newUrl, l.id]);
+      }
+    }
+
+    if (usersWithBase64.length > 0 || lessonsWithBase64.length > 0) {
+      console.log(
+        `Migratsiya: ${usersWithBase64.length} ta profil rasmi va ${lessonsWithBase64.length} ta fayl media bazaga ko'chirildi.`
+      );
+    }
+  } catch (err) {
+    console.error('Base64 migratsiya xatosi:', err.message);
+  }
 }
 
 function calcSkillsAvg(user) {
@@ -316,12 +516,15 @@ function clampScore(val) {
   return Math.max(0, Math.min(100, Math.round(num)));
 }
 
+let userColumnsEnsured = false;
 async function ensureUserExtraColumns() {
+  if (userColumnsEnsured) return;
   await dbRun(`ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_url TEXT`).catch(() => {});
   await dbRun(`ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_locked BOOLEAN DEFAULT FALSE`).catch(() => {});
   await dbRun(`ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT`).catch(() => {});
   await dbRun(`ALTER TABLE users ADD COLUMN IF NOT EXISTS parent_chat_id TEXT`).catch(() => {});
   await dbRun(`ALTER TABLE users ADD COLUMN IF NOT EXISTS fcm_token TEXT`).catch(() => {});
+  userColumnsEnsured = true;
 }
 
 async function migrateSmallUzsAmounts() {
@@ -339,8 +542,11 @@ async function migrateSmallUzsAmounts() {
   ).catch(() => {});
 }
 
+// Umumiy chat va Auto-refresh chat holati ikkinchi bazada (mediaPool) saqlanadi
+let chatTableEnsured = false;
 async function ensureChatTable() {
-  await dbRun(`
+  if (chatTableEnsured) return;
+  await mediaDbRun(`
     CREATE TABLE IF NOT EXISTS general_chat_messages (
       id SERIAL PRIMARY KEY,
       sender_id INTEGER,
@@ -352,7 +558,7 @@ async function ensureChatTable() {
     )
   `);
 
-  await dbRun(`
+  await mediaDbRun(`
     CREATE TABLE IF NOT EXISTS general_chat_state (
       id INTEGER PRIMARY KEY,
       clear_seq INTEGER NOT NULL DEFAULT 0,
@@ -361,16 +567,17 @@ async function ensureChatTable() {
     )
   `);
 
-  await dbRun(`
+  await mediaDbRun(`
     INSERT INTO general_chat_state (id, clear_seq, cleared_at, cleared_by)
     VALUES (1, 0, NULL, NULL)
     ON CONFLICT (id) DO NOTHING
   `);
+  chatTableEnsured = true;
 }
 
 async function getChatState() {
   await ensureChatTable();
-  const st = await dbGet(`SELECT clear_seq, cleared_at, cleared_by FROM general_chat_state WHERE id = 1`);
+  const st = await mediaDbGet(`SELECT clear_seq, cleared_at, cleared_by FROM general_chat_state WHERE id = 1`);
   return {
     clear_seq: Number(st?.clear_seq || 0),
     cleared_at: st?.cleared_at || null,
@@ -378,7 +585,6 @@ async function getChatState() {
   };
 }
 
-// Har yozilgan SMSni Telegram Botga yuborish
 async function forwardChatSmsToTelegram(msg) {
   const roleLabel =
     msg.sender_role === 'admin'
@@ -438,7 +644,6 @@ async function forwardChatSmsToTelegram(msg) {
   }
 }
 
-// Har yozilgan SMSni APK ilovaga xabar sifatida yuborish (Webhook / FCM)
 async function forwardChatSmsToApk(msg) {
   if (typeof fetch !== 'function') return;
 
@@ -503,6 +708,8 @@ async function forwardChatSmsToApk(msg) {
 
 async function initDb() {
   if (!process.env.DATABASE_URL) return;
+
+  await ensureMediaTables();
 
   await dbRun(`
     CREATE TABLE IF NOT EXISTS users (
@@ -704,6 +911,9 @@ async function initDb() {
       ['Super Admin', 'admin', hash, nowFormatted()]
     );
   }
+
+  // Eski base64 rasmlarni asosiy bazadan media bazaga ko'chirish
+  await migrateExistingBase64ToMediaDb();
 }
 
 async function recalculateStudentSkillsFromEvaluations(studentId) {
@@ -960,7 +1170,7 @@ async function createLessonRecord(body) {
   if (!title || !String(title).trim()) {
     throw new Error('Darslik nomi majburiy!');
   }
-  const savedFileUrl = saveBase64File(file_base64, 'lesson', file_name);
+  const savedFileUrl = await saveBase64File(file_base64, 'lesson', file_name);
   const cleanLvl = normalizeLevel(level);
   await dbRun(
     `INSERT INTO lessons (title, level, material_url, file_url, file_name, description, created_at)
@@ -1177,7 +1387,6 @@ app.post('/api/login', async (req, res) => {
   }
 });
 
-// APK / Brauzer push tokenini (FCM) saqlash
 app.post('/api/push/register', authMiddleware, async (req, res) => {
   try {
     await ensureUserExtraColumns();
@@ -1198,6 +1407,9 @@ app.post('/api/push/register', authMiddleware, async (req, res) => {
 
 app.get('/api/admin/teachers', authMiddleware, adminOnly, async (req, res) => {
   try {
+    const cached = getCachedData('admin:teachers');
+    if (cached) return res.json(cached);
+
     await ensureUserExtraColumns();
     const todayKey = todayKeyTashkent();
     const [teachers, schedules, students, evaluations, gradedMap, kpiRows] = await Promise.all([
@@ -1283,6 +1495,7 @@ app.get('/api/admin/teachers', authMiddleware, adminOnly, async (req, res) => {
       };
     });
 
+    setCachedData('admin:teachers', result);
     res.json(result);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1298,7 +1511,7 @@ app.post('/api/admin/teachers', authMiddleware, adminOnly, async (req, res) => {
     }
     const hashed = bcrypt.hashSync(String(password), 10);
     const rawPhoto = photo_base64 || photo_url || avatar_url || '';
-    const savedPhotoUrl = saveBase64File(rawPhoto, 'teacher', photo_name);
+    const savedPhotoUrl = await saveBase64File(rawPhoto, 'teacher', photo_name);
 
     const result = await dbRun(
       `INSERT INTO users (full_name, username, password, role, phone, photo_url, created_at)
@@ -1335,6 +1548,10 @@ app.delete('/api/admin/teachers/:id', authMiddleware, adminOnly, async (req, res
 app.get('/api/admin/teacher-schedules', authMiddleware, adminOnly, async (req, res) => {
   try {
     const { teacher_id } = req.query;
+    const cacheKey = `admin:teacher-schedules:${teacher_id || 'all'}`;
+    const cached = getCachedData(cacheKey);
+    if (cached) return res.json(cached);
+
     const rows = teacher_id && String(teacher_id).trim()
       ? await dbAll(
           `SELECT ts.*, u.full_name as live_teacher_name, u.phone as teacher_phone
@@ -1351,14 +1568,14 @@ app.get('/api/admin/teacher-schedules', authMiddleware, adminOnly, async (req, r
            ORDER BY ts.id DESC`
         );
 
-    res.json(
-      rows.map((r) => ({
-        ...r,
-        teacher_name: r.live_teacher_name || r.teacher_name || 'O‘qituvchi',
-        level: normalizeLevel(r.level),
-        group_name: normalizeGroupCode(r.group_name, r.level)
-      }))
-    );
+    const mapped = rows.map((r) => ({
+      ...r,
+      teacher_name: r.live_teacher_name || r.teacher_name || 'O‘qituvchi',
+      level: normalizeLevel(r.level),
+      group_name: normalizeGroupCode(r.group_name, r.level)
+    }));
+    setCachedData(cacheKey, mapped);
+    res.json(mapped);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -1531,6 +1748,10 @@ app.post('/api/teacher/kpi/toggle', authMiddleware, teacherOrAdmin, async (req, 
 
 app.get('/api/teacher/dashboard', authMiddleware, teacherOrAdmin, async (req, res) => {
   try {
+    const cacheKey = `teacher:dashboard:${req.user.id}:${req.user.role}`;
+    const cached = getCachedData(cacheKey);
+    if (cached) return res.json(cached);
+
     await ensureUserExtraColumns();
     const dayKey = todayKeyTashkent();
     const teacher = await dbGet(
@@ -1616,7 +1837,7 @@ app.get('/api/teacher/dashboard', authMiddleware, teacherOrAdmin, async (req, re
       avg_score: g.students_count > 0 ? Math.round(g.score_sum / g.students_count) : 0
     }));
 
-    res.json({
+    const payload = {
       teacher,
       kpi: {
         day_key: dayKey,
@@ -1633,7 +1854,9 @@ app.get('/api/teacher/dashboard', authMiddleware, teacherOrAdmin, async (req, re
       schedules,
       teacherSchedules,
       levels: ACADEMY_LEVELS
-    });
+    };
+    setCachedData(cacheKey, payload);
+    res.json(payload);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -1830,6 +2053,9 @@ app.put('/api/teacher/submissions/:id/grade', authMiddleware, teacherOrAdmin, as
 app.get('/api/admin/monthly-closings', authMiddleware, adminOnly, async (req, res) => {
   try {
     const { month_key, student_id } = req.query;
+    const cacheKey = `admin:monthly-closings:${month_key || 'all'}:${student_id || 'all'}`;
+    const cached = getCachedData(cacheKey);
+    if (cached) return res.json(cached);
 
     const closings = await dbAll(
       `SELECT month_key,
@@ -1873,7 +2099,9 @@ app.get('/api/admin/monthly-closings', authMiddleware, adminOnly, async (req, re
     );
     const studentReports = detailRows.map(parseClosingRow);
 
-    res.json({ closings, yearly_leaders: yearlyLeaders, student_reports: studentReports });
+    const payload = { closings, yearly_leaders: yearlyLeaders, student_reports: studentReports };
+    setCachedData(cacheKey, payload);
+    res.json(payload);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -2114,11 +2342,11 @@ app.post('/api/admin/clear-history', authMiddleware, adminOnly, async (req, res)
 
     const admin = await verifyAdminPassword(req.user.id, password);
     const clearedAt = nowFormatted();
-    await dbRun(allowedSections[section]);
 
     if (section === 'chat') {
       await ensureChatTable();
-      await dbRun(
+      await mediaDbRun(`DELETE FROM general_chat_messages`);
+      await mediaDbRun(
         `UPDATE general_chat_state
          SET clear_seq = clear_seq + 1, cleared_at = ?, cleared_by = ?
          WHERE id = 1`,
@@ -2126,6 +2354,8 @@ app.post('/api/admin/clear-history', authMiddleware, adminOnly, async (req, res)
       );
       const st = await getChatState();
       broadcastChatEvent({ type: 'chat_cleared', clear_seq: st.clear_seq, cleared_at: clearedAt });
+    } else {
+      await dbRun(allowedSections[section]);
     }
 
     if (section !== 'clear_logs') {
@@ -2147,8 +2377,12 @@ app.post('/api/admin/clear-history', authMiddleware, adminOnly, async (req, res)
 
 app.get('/api/admin/students', authMiddleware, adminOnly, async (req, res) => {
   try {
-    await ensureUserExtraColumns();
     const { group, level } = req.query;
+    const cacheKey = `admin:students:${group || 'all'}:${level || 'all'}`;
+    const cached = getCachedData(cacheKey);
+    if (cached) return res.json(cached);
+
+    await ensureUserExtraColumns();
     const conditions = [`role = 'student'`];
     const params = [];
 
@@ -2169,20 +2403,20 @@ app.get('/api/admin/students', authMiddleware, adminOnly, async (req, res) => {
     );
     const gradedMap = await getGradedSubmissionsByStudentMap();
 
-    res.json(
-      rows.map((s) => {
-        const scoreInfo = calcStudentOverallScore(s, gradedMap.get(s.id) || []);
-        const normLvl = normalizeLevel(s.level);
-        return {
-          ...s,
-          level: normLvl,
-          group_name: normalizeGroupCode(s.group_name, normLvl),
-          skills_avg: scoreInfo.skillsAvg,
-          homework_avg: scoreInfo.homeworkAvg,
-          avg_score: scoreInfo.overallScore
-        };
-      })
-    );
+    const mapped = rows.map((s) => {
+      const scoreInfo = calcStudentOverallScore(s, gradedMap.get(s.id) || []);
+      const normLvl = normalizeLevel(s.level);
+      return {
+        ...s,
+        level: normLvl,
+        group_name: normalizeGroupCode(s.group_name, normLvl),
+        skills_avg: scoreInfo.skillsAvg,
+        homework_avg: scoreInfo.homeworkAvg,
+        avg_score: scoreInfo.overallScore
+      };
+    });
+    setCachedData(cacheKey, mapped);
+    res.json(mapped);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -2202,7 +2436,7 @@ app.post('/api/admin/students', authMiddleware, adminOnly, async (req, res) => {
 
     await ensureUserExtraColumns();
     const hashed = bcrypt.hashSync(String(password), 10);
-    const savedPhotoUrl = saveBase64File(photo_base64 || photo_url || avatar_url, 'student', photo_name);
+    const savedPhotoUrl = await saveBase64File(photo_base64 || photo_url || avatar_url, 'student', photo_name);
     const normLevel = normalizeLevel(level);
     const normGroup = normalizeGroupCode(group_name, normLevel);
     const feeAmount = monthly_fee !== undefined && monthly_fee !== ''
@@ -2256,7 +2490,7 @@ app.put('/api/admin/students/:id', authMiddleware, adminOnly, async (req, res) =
     } = req.body;
     await ensureUserExtraColumns();
 
-    const savedPhotoUrl = saveBase64File(photo_base64 || photo_url || avatar_url, 'student', photo_name);
+    const savedPhotoUrl = await saveBase64File(photo_base64 || photo_url || avatar_url, 'student', photo_name);
     const normLevel = normalizeLevel(level);
     const normGroup = normalizeGroupCode(group_name, normLevel);
     const feeAmount = monthly_fee !== undefined && monthly_fee !== ''
@@ -2338,13 +2572,16 @@ app.post('/api/admin/transactions', authMiddleware, adminOnly, handleAdminBalanc
 
 app.get('/api/admin/transactions', authMiddleware, adminOnly, async (req, res) => {
   try {
-    res.json(
-      await dbAll(
-        `SELECT t.id, t.amount, t.type, t.description, t.created_at, u.full_name, u.group_name
-         FROM transactions t JOIN users u ON u.id = t.student_id
-         ORDER BY t.id DESC LIMIT 200`
-      )
+    const cached = getCachedData('admin:transactions');
+    if (cached) return res.json(cached);
+
+    const rows = await dbAll(
+      `SELECT t.id, t.amount, t.type, t.description, t.created_at, u.full_name, u.group_name
+       FROM transactions t JOIN users u ON u.id = t.student_id
+       ORDER BY t.id DESC LIMIT 200`
     );
+    setCachedData('admin:transactions', rows);
+    res.json(rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -2375,13 +2612,16 @@ app.post('/api/admin/attendance/bulk', authMiddleware, adminOnly, async (req, re
 
 app.get('/api/admin/attendance', authMiddleware, adminOnly, async (req, res) => {
   try {
-    res.json(
-      await dbAll(
-        `SELECT a.id, a.lesson_date, a.status, u.full_name, u.group_name
-         FROM attendance a JOIN users u ON u.id = a.student_id
-         ORDER BY a.id DESC LIMIT 200`
-      )
+    const cached = getCachedData('admin:attendance');
+    if (cached) return res.json(cached);
+
+    const rows = await dbAll(
+      `SELECT a.id, a.lesson_date, a.status, u.full_name, u.group_name
+       FROM attendance a JOIN users u ON u.id = a.student_id
+       ORDER BY a.id DESC LIMIT 200`
     );
+    setCachedData('admin:attendance', rows);
+    res.json(rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -2389,12 +2629,16 @@ app.get('/api/admin/attendance', authMiddleware, adminOnly, async (req, res) => 
 
 app.get('/api/admin/skill-evaluations', authMiddleware, adminOnly, async (req, res) => {
   try {
+    const cached = getCachedData('admin:skill-evaluations');
+    if (cached) return res.json(cached);
+
     const rows = await dbAll(
       `SELECT se.*, u.full_name
        FROM skill_evaluations se
        JOIN users u ON u.id = se.student_id
        ORDER BY se.id DESC LIMIT 200`
     );
+    setCachedData('admin:skill-evaluations', rows);
     res.json(rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -2451,8 +2695,13 @@ app.post('/api/admin/skills', authMiddleware, adminOnly, async (req, res) => {
 
 app.get('/api/admin/lessons', authMiddleware, adminOnly, async (req, res) => {
   try {
+    const cached = getCachedData('admin:lessons');
+    if (cached) return res.json(cached);
+
     const rows = await dbAll(`SELECT * FROM lessons ORDER BY id DESC`);
-    res.json(rows.map((l) => ({ ...l, level: normalizeLevel(l.level) })));
+    const mapped = rows.map((l) => ({ ...l, level: normalizeLevel(l.level) }));
+    setCachedData('admin:lessons', mapped);
+    res.json(mapped);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -2478,7 +2727,12 @@ app.delete('/api/admin/lessons/:id', authMiddleware, adminOnly, async (req, res)
 
 app.get('/api/announcements', authMiddleware, async (req, res) => {
   try {
-    res.json(await dbAll(`SELECT * FROM announcements ORDER BY id DESC LIMIT 20`));
+    const cached = getCachedData('common:announcements');
+    if (cached) return res.json(cached);
+
+    const rows = await dbAll(`SELECT * FROM announcements ORDER BY id DESC LIMIT 20`);
+    setCachedData('common:announcements', rows);
+    res.json(rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -2509,7 +2763,12 @@ app.delete('/api/admin/announcements/:id', authMiddleware, adminOnly, async (req
 
 app.get('/api/schedules', authMiddleware, async (req, res) => {
   try {
-    res.json(await dbAll(`SELECT * FROM schedules ORDER BY id DESC`));
+    const cached = getCachedData('common:schedules');
+    if (cached) return res.json(cached);
+
+    const rows = await dbAll(`SELECT * FROM schedules ORDER BY id DESC`);
+    setCachedData('common:schedules', rows);
+    res.json(rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -2542,6 +2801,9 @@ app.delete('/api/admin/schedules/:id', authMiddleware, adminOnly, async (req, re
 
 app.get('/api/admin/assignments', authMiddleware, adminOnly, async (req, res) => {
   try {
+    const cached = getCachedData('admin:assignments');
+    if (cached) return res.json(cached);
+
     const assignmentsRaw = await dbAll(`SELECT * FROM assignments ORDER BY id DESC`);
     const assignments = assignmentsRaw.map((a) => ({ ...a, level: normalizeLevel(a.level) }));
     const submissions = await dbAll(
@@ -2551,7 +2813,9 @@ app.get('/api/admin/assignments', authMiddleware, adminOnly, async (req, res) =>
        JOIN assignments a ON a.id = sub.assignment_id
        ORDER BY sub.id DESC`
     );
-    res.json({ assignments, submissions });
+    const payload = { assignments, submissions };
+    setCachedData('admin:assignments', payload);
+    res.json(payload);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -2705,7 +2969,7 @@ app.post('/api/admin/sms/send', authMiddleware, adminOnly, async (req, res) => {
 });
 
 // ==========================================
-// STUDENT MARSHRUTLARI (RASMNI QAYTA YANGILASH RUXSATI BILAN)
+// STUDENT MARSHRUTLARI (RASMNI IKKINCHI BAZAGA YUKLASH)
 // ==========================================
 
 async function handleStudentPhotoUpload(req, res) {
@@ -2724,7 +2988,7 @@ async function handleStudentPhotoUpload(req, res) {
     }
 
     const { photo_base64, photo_url, avatar_url, photo_name } = req.body || {};
-    const savedPhotoUrl = saveBase64File(
+    const savedPhotoUrl = await saveBase64File(
       photo_base64 || photo_url || avatar_url || '',
       'student',
       photo_name
@@ -2807,6 +3071,10 @@ app.post('/api/student/change-password', authMiddleware, async (req, res) => {
 app.get('/api/student/dashboard', authMiddleware, async (req, res) => {
   try {
     const studentId = req.user.id;
+    const cacheKey = `student:dashboard:${studentId}`;
+    const cached = getCachedData(cacheKey);
+    if (cached) return res.json(cached);
+
     await ensureUserExtraColumns();
 
     const student = await dbGet(`SELECT * FROM users WHERE id = ? AND role = 'student'`, [studentId]);
@@ -2946,7 +3214,7 @@ app.get('/api/student/dashboard', authMiddleware, async (req, res) => {
     const prevMonth = myMonthlyHistory.length > 0 ? myMonthlyHistory[myMonthlyHistory.length - 1] : null;
     const improvement = prevMonth ? Number((myAvg - Number(prevMonth.avg_score || 0)).toFixed(1)) : 0;
 
-    res.json({
+    const payload = {
       student: {
         id: student.id,
         full_name: student.full_name,
@@ -2993,26 +3261,33 @@ app.get('/api/student/dashboard', authMiddleware, async (req, res) => {
       lastClosedMonthReport,
       yearlyTopList,
       levels: ACADEMY_LEVELS
-    });
+    };
+    setCachedData(cacheKey, payload);
+    res.json(payload);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
 // ==========================================
-// UMUMIY CHAT (ADMIN, USTOZ, O'QUVCHI + BOT + APK + TARIX TOZALASH)
+// UMUMIY CHAT (IKKINCHI BAZADA SAQLANADI + KESH BILAN)
 // ==========================================
 
 async function handleGetChatMessages(req, res) {
   try {
     await ensureChatTable();
-    const chatState = await getChatState();
     const afterId = Math.max(0, Number(req.query.afterId || 0) || 0);
     const clientClearSeq = Math.max(0, Number(req.query.clearSeq || 0) || 0);
 
+    const cacheKey = `chat:messages:${afterId}:${clientClearSeq}`;
+    const cached = getCachedData(cacheKey);
+    if (cached) return res.json(cached);
+
+    const chatState = await getChatState();
+
     let rows;
     if (afterId > 0) {
-      rows = await dbAll(
+      rows = await mediaDbAll(
         `SELECT id, sender_id, sender_name, sender_role, photo_url, message, created_at
          FROM general_chat_messages
          WHERE id > ?
@@ -3021,7 +3296,7 @@ async function handleGetChatMessages(req, res) {
         [afterId]
       );
     } else {
-      const latest = await dbAll(
+      const latest = await mediaDbAll(
         `SELECT id, sender_id, sender_name, sender_role, photo_url, message, created_at
          FROM general_chat_messages
          ORDER BY id DESC
@@ -3042,14 +3317,16 @@ async function handleGetChatMessages(req, res) {
         }))
       : [];
 
-    res.json({
+    const payload = {
       messages: safeRows,
       notifications,
       chat_cleared_seq: chatState.clear_seq,
       chat_cleared_at: chatState.cleared_at,
       chat_cleared_by: chatState.cleared_by,
       history_was_cleared: clientClearSeq > 0 && chatState.clear_seq > clientClearSeq
-    });
+    };
+    setCachedData(cacheKey, payload);
+    res.json(payload);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -3084,7 +3361,7 @@ async function handlePostChatMessage(req, res) {
     senderName = senderName.slice(0, 80);
 
     const createdAt = nowFormatted();
-    const inserted = await dbRun(
+    const inserted = await mediaDbRun(
       `INSERT INTO general_chat_messages (sender_id, sender_name, sender_role, photo_url, message, created_at)
        VALUES (?, ?, ?, ?, ?, ?) RETURNING *`,
       [senderId, senderName, senderRole, photoUrl, message, createdAt]
@@ -3102,7 +3379,6 @@ async function handlePostChatMessage(req, res) {
 
     const chatState = await getChatState();
 
-    // Real-time SSE, Telegram Bot va APK xabarnomaga yuborish
     broadcastChatEvent({
       type: 'new_chat_message',
       message: createdRow,
@@ -3140,8 +3416,8 @@ async function handleClearChatHistory(req, res) {
     const clearedAt = nowFormatted();
     const actor = req.user?.full_name || req.user?.username || 'Admin';
 
-    await dbRun(`DELETE FROM general_chat_messages`);
-    await dbRun(
+    await mediaDbRun(`DELETE FROM general_chat_messages`);
+    await mediaDbRun(
       `UPDATE general_chat_state
        SET clear_seq = clear_seq + 1, cleared_at = ?, cleared_by = ?
        WHERE id = 1`,
@@ -3230,11 +3506,10 @@ app.post('/api/chat/common', authMiddleware, handlePostChatMessage);
 app.delete('/api/chat/common', authMiddleware, adminOnly, handleClearChatHistory);
 app.get('/api/chat/stream', handleChatStream);
 
-// App Chat (/api/app/chat/messages) endpointlari
 app.get('/api/app/chat/messages', authMiddleware, async (req, res) => {
   try {
     await ensureChatTable();
-    const rows = await dbAll(
+    const rows = await mediaDbAll(
       `SELECT id, sender_id, sender_name, sender_role, photo_url, message, created_at
        FROM general_chat_messages
        WHERE sender_role = 'student' OR message LIKE '[APP]%'
@@ -3251,7 +3526,7 @@ app.post('/api/app/chat/messages', authMiddleware, handlePostChatMessage);
 async function startServer() {
   try {
     await initDb();
-    console.log('PostgreSQL muvaffaqiyatli tayyorlandi.');
+    console.log('PostgreSQL (asosiy + media) muvaffaqiyatli tayyorlandi.');
   } catch (err) {
     console.error('Baza tayyorlashda xatolik:', err);
   }
