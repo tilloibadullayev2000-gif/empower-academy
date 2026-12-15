@@ -3748,7 +3748,7 @@
       const thead = '<tr>' + headers.map(h => `<th style="background:#1e293b;color:#ffffff;font-weight:bold;border:1px solid #cbd5e1;padding:8px;">${escapeCell(h)}</th>`).join('') + '</tr>';
       const tbody = rows.map(r => '<tr>' + r.map(c => `<td style="border:1px solid #cbd5e1;padding:6px;">${escapeCell(c)}</td>`).join('') + '</tr>').join('');
       const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /></head><body><table><thead>${thead}</thead><tbody>${tbody}</tbody></table></body></html>`;
-      const blob = new Blob(['﻿', html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const blob = new Blob(['\uFEFF', html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
