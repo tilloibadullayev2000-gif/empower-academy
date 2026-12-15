@@ -21,17 +21,6 @@ const CLOSE_MONTH_DELETE_PASSWORD = process.env.CLOSE_MONTH_DELETE_PASSWORD || '
 app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 
-// CORS qo'llab-quvvatlash (APK / Mobil ilova va tashqi so'rovlar uchun)
-app.use((req, res, next) => {
-  res.header('Access-Control-Allow-Origin', '*');
-  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
-  if (req.method === 'OPTIONS') {
-    return res.sendStatus(200);
-  }
-  next();
-});
-
 const FRONTEND_DIR = __dirname;
 const UPLOADS_DIR = path.join(__dirname, 'uploads');
 if (!fs.existsSync(UPLOADS_DIR)) {
@@ -62,7 +51,7 @@ function sendFallbackAvatar(res) {
   return res.status(200).send(TRANSPARENT_PNG);
 }
 
-// /uploads uchun xavfsiz handler
+// /uploads uchun xavfsiz handler: fayl bor bo'lsa beradi, bo'lmasa 404 emas, zaxira rasm qaytaradi
 app.use('/uploads', (req, res) => {
   const safeRel = path.normalize(req.path).replace(/^(\.\.[/\\])+/, '');
   const fullPath = path.join(UPLOADS_DIR, safeRel);
@@ -77,16 +66,8 @@ app.use('/uploads', (req, res) => {
 
 app.use(express.static(FRONTEND_DIR));
 
-app.get('/health', (req, res) => {
-  res.status(200).json({ ok: true, time: new Date().toISOString() });
-});
-
 app.get('/mobile', (req, res) => {
-  const mobilePath = path.join(FRONTEND_DIR, 'mobile.html');
-  if (fs.existsSync(mobilePath)) {
-    return res.sendFile(mobilePath);
-  }
-  return res.sendFile(path.join(FRONTEND_DIR, 'index.html'));
+  res.sendFile(path.join(FRONTEND_DIR, 'mobile.html'));
 });
 
 if (!process.env.DATABASE_URL) {
@@ -95,33 +76,10 @@ if (!process.env.DATABASE_URL) {
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  max: 10,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 10000,
   ssl: process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('localhost')
     ? { rejectUnauthorized: false }
     : false
 });
-
-pool.on('error', (err) => {
-  console.error('PostgreSQL Pool xatoligi:', err.message);
-});
-
-let dbReady = false;
-let dbInitPromise = null;
-
-async function ensureDbReady() {
-  if (dbReady) return;
-  if (!dbInitPromise) {
-    dbInitPromise = initDb().then(() => {
-      dbReady = true;
-    }).catch((err) => {
-      dbInitPromise = null;
-      throw err;
-    });
-  }
-  return dbInitPromise;
-}
 
 const ACADEMY_LEVELS = [
   { id: 1, level: 'Starter', groupCodes: ['1001'], defaultGroup: '1001' },
@@ -364,7 +322,6 @@ async function ensureUserExtraColumns() {
   await dbRun(`ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT`).catch(() => {});
   await dbRun(`ALTER TABLE users ADD COLUMN IF NOT EXISTS parent_chat_id TEXT`).catch(() => {});
   await dbRun(`ALTER TABLE users ADD COLUMN IF NOT EXISTS fcm_token TEXT`).catch(() => {});
-  await dbRun(`CREATE INDEX IF NOT EXISTS idx_users_username_lower ON users (LOWER(username))`).catch(() => {});
 }
 
 async function migrateSmallUzsAmounts() {
@@ -545,8 +502,6 @@ async function forwardChatSmsToApk(msg) {
 }
 
 async function initDb() {
-  if (!process.env.DATABASE_URL) return;
-
   await dbRun(`
     CREATE TABLE IF NOT EXISTS users (
       id SERIAL PRIMARY KEY,
@@ -984,7 +939,6 @@ async function verifyAdminPassword(userId, password) {
 
 async function insertAttendanceRecords(lesson_date, records) {
   for (const r of records) {
-    if (!r.student_id || !r.status) continue;
     await dbRun(
       `DELETE FROM attendance WHERE student_id = ? AND lesson_date = ?`,
       [r.student_id, lesson_date]
@@ -1198,25 +1152,11 @@ app.get('/api/meta/levels', authMiddleware, async (req, res) => {
 
 app.post('/api/login', async (req, res) => {
   try {
-    await ensureDbReady().catch(() => {});
-    const cleanUsername = String(req.body?.username || '').trim();
-    const rawPassword = String(req.body?.password || '');
-    if (!cleanUsername || !rawPassword) {
-      return res.status(400).json({ error: 'Login va parolni kiriting!' });
-    }
-
-    const user = await dbGet(
-      `SELECT id, full_name, username, password, role, photo_url
-       FROM users
-       WHERE LOWER(username) = LOWER(?)
-       LIMIT 1`,
-      [cleanUsername]
-    );
-
-    if (!user || !bcrypt.compareSync(rawPassword, user.password)) {
+    const { username, password } = req.body;
+    const user = await dbGet(`SELECT * FROM users WHERE username = ?`, [(username || '').trim()]);
+    if (!user || !bcrypt.compareSync(String(password || ''), user.password)) {
       return res.status(401).json({ error: 'Login yoki parol noto‘g‘ri!' });
     }
-
     const token = jwt.sign(
       { id: user.id, username: user.username, role: user.role, full_name: user.full_name },
       JWT_SECRET,
@@ -1229,8 +1169,7 @@ app.post('/api/login', async (req, res) => {
       photo_url: user.photo_url || null
     });
   } catch (err) {
-    console.error('Login xatoligi:', err.message);
-    res.status(500).json({ error: 'Server bilan ulanishda vaqtinchalik xatolik. Qayta urinib ko‘ring!' });
+    res.status(500).json({ error: err.message });
   }
 });
 
@@ -1365,37 +1304,6 @@ app.post('/api/admin/teachers', authMiddleware, adminOnly, async (req, res) => {
     res.json({ message: 'O‘qituvchi qo‘shildi!', id: result.lastID, photo_url: savedPhotoUrl });
   } catch (err) {
     res.status(400).json({ error: 'Bu login band yoki ma’lumot xato: ' + err.message });
-  }
-});
-
-app.put('/api/admin/teachers/:id', authMiddleware, adminOnly, async (req, res) => {
-  try {
-    await ensureUserExtraColumns();
-    const { full_name, phone, new_password, password, photo_base64, photo_url, avatar_url, photo_name } = req.body;
-    if (!full_name || !String(full_name).trim()) {
-      return res.status(400).json({ error: 'Ism majburiy!' });
-    }
-
-    const sets = ['full_name = ?', 'phone = ?'];
-    const params = [String(full_name).trim(), (phone || '').trim()];
-
-    const savedPhotoUrl = saveBase64File(photo_base64 || photo_url || avatar_url, 'teacher', photo_name);
-    if (savedPhotoUrl) {
-      sets.push('photo_url = ?');
-      params.push(savedPhotoUrl);
-    }
-
-    const finalNewPass = String(new_password || password || '').trim();
-    if (finalNewPass.length > 0) {
-      sets.push('password = ?');
-      params.push(bcrypt.hashSync(finalNewPass, 10));
-    }
-
-    params.push(req.params.id);
-    await dbRun(`UPDATE users SET ${sets.join(', ')} WHERE id = ? AND role = 'teacher'`, params);
-    res.json({ message: 'O‘qituvchi ma’lumotlari yangilandi', photo_url: savedPhotoUrl });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
   }
 });
 
@@ -2781,7 +2689,7 @@ app.post('/api/admin/sms/send', authMiddleware, adminOnly, async (req, res) => {
 });
 
 // ==========================================
-// STUDENT MARSHRUTLARI
+// STUDENT MARSHRUTLARI (RASMNI QAYTA YANGILASH RUXSATI BILAN)
 // ==========================================
 
 async function handleStudentPhotoUpload(req, res) {
@@ -3178,6 +3086,7 @@ async function handlePostChatMessage(req, res) {
 
     const chatState = await getChatState();
 
+    // Real-time SSE, Telegram Bot va APK xabarnomaga yuborish
     broadcastChatEvent({
       type: 'new_chat_message',
       message: createdRow,
@@ -3323,27 +3232,22 @@ app.get('/api/app/chat/messages', authMiddleware, async (req, res) => {
 
 app.post('/api/app/chat/messages', authMiddleware, handlePostChatMessage);
 
-// Serverni darhol ishga tushiramiz — baza va bot fonda ulanadi (login qotib qolmasligi uchun)
-app.listen(PORT, () => {
-  console.log(`Server ishga tushdi: http://localhost:${PORT}`);
+initDb()
+  .then(() => {
+    startEmpowerBot({ dbGet, dbRun, dbAll });
+    app.listen(PORT, () => {
+      console.log(`Server PostgreSQL bilan ishga tushdi: http://localhost:${PORT}`);
 
-  ensureDbReady()
-    .then(() => {
-      dbReady = true;
-      console.log('PostgreSQL muvaffaqiyatli tayyorlandi.');
-      try {
-        startEmpowerBot({ dbGet, dbRun, dbAll });
-      } catch (botErr) {
-        console.warn('Bot ishga tushishida ogohlantirish:', botErr.message);
+      // Render 15 daqiqa faolliksizlikda uyquga ketmasligi uchun har 10 daqiqada ping yuborish
+      const renderUrl = process.env.RENDER_EXTERNAL_URL;
+      if (renderUrl) {
+        setInterval(() => {
+          fetch(`${renderUrl.replace(/\/+$/, '')}/mobile`).catch(() => {});
+        }, 10 * 60 * 1000);
       }
-    })
-    .catch((err) => {
-      console.error('Baza xatoligi:', err.message);
     });
-
-  // Render 15 daqiqa faolliksizlikda uyquga ketmasligi uchun har 8 daqiqada ping yuborish
-  const renderUrl = process.env.RENDER_EXTERNAL_URL || `http://localhost:${PORT}`;
-  setInterval(() => {
-    fetch(`${renderUrl.replace(/\/+$/, '')}/health`).catch(() => {});
-  }, 8 * 60 * 1000);
-});
+  })
+  .catch((err) => {
+    console.error('Baza xatoligi:', err);
+  });
+server.js jigar buni ham togrlap berasami?
