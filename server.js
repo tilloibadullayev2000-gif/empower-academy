@@ -502,6 +502,8 @@ async function forwardChatSmsToApk(msg) {
 }
 
 async function initDb() {
+  if (!process.env.DATABASE_URL) return;
+
   await dbRun(`
     CREATE TABLE IF NOT EXISTS users (
       id SERIAL PRIMARY KEY,
@@ -947,7 +949,9 @@ async function insertAttendanceRecords(lesson_date, records) {
       `INSERT INTO attendance (student_id, lesson_date, status) VALUES (?, ?, ?)`,
       [r.student_id, lesson_date, r.status]
     );
-    await notifyAttendanceChange(dbAll, r.student_id, lesson_date, r.status).catch(() => {});
+    if (typeof notifyAttendanceChange === 'function') {
+      await notifyAttendanceChange(dbAll, r.student_id, lesson_date, r.status).catch(() => {});
+    }
   }
 }
 
@@ -1760,7 +1764,9 @@ app.put('/api/teacher/skills/:id', authMiddleware, teacherOrAdmin, async (req, r
       req.body,
       req.user.full_name || req.user.username || 'teacher'
     );
-    await notifySkillsUpdated(dbAll, req.params.id, averages).catch(() => {});
+    if (typeof notifySkillsUpdated === 'function') {
+      await notifySkillsUpdated(dbAll, req.params.id, averages).catch(() => {});
+    }
     res.json({ message: 'Yangi baho qo‘shildi va o‘rtacha ball hisoblandi!', averages });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -1808,7 +1814,9 @@ app.put('/api/teacher/submissions/:id/grade', authMiddleware, teacherOrAdmin, as
       `UPDATE assignment_submissions SET grade = ?, teacher_feedback = ? WHERE id = ?`,
       [cleanGrade, fb, req.params.id]
     );
-    await notifyHomeworkGraded(dbAll, req.params.id, cleanGrade, fb).catch(() => {});
+    if (typeof notifyHomeworkGraded === 'function') {
+      await notifyHomeworkGraded(dbAll, req.params.id, cleanGrade, fb).catch(() => {});
+    }
     res.json({ message: 'Vazifa baholandi!' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -2316,7 +2324,9 @@ async function handleAdminBalanceTransaction(req, res) {
       `INSERT INTO transactions (student_id, amount, type, description, created_at) VALUES (?, ?, ?, ?, ?)`,
       [student_id, numAmount, type, description || (type === 'deposit' ? 'Hisob to‘ldirildi' : 'Oylik dars to‘lovi yechildi'), nowFormatted()]
     );
-    await notifyBalanceChange(dbAll, student_id, type, numAmount).catch(() => {});
+    if (typeof notifyBalanceChange === 'function') {
+      await notifyBalanceChange(dbAll, student_id, type, numAmount).catch(() => {});
+    }
     res.json({ message: 'Balans yangilandi' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -2412,7 +2422,9 @@ app.put('/api/admin/skills/:id', authMiddleware, adminOnly, async (req, res) => 
       req.body,
       req.user.full_name || req.user.username || 'admin'
     );
-    await notifySkillsUpdated(dbAll, req.params.id, averages).catch(() => {});
+    if (typeof notifySkillsUpdated === 'function') {
+      await notifySkillsUpdated(dbAll, req.params.id, averages).catch(() => {});
+    }
     res.json({ message: 'Yangi baho qo‘shildi va o‘rtacha ball hisoblandi!', averages });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -2428,7 +2440,9 @@ app.post('/api/admin/skills', authMiddleware, adminOnly, async (req, res) => {
       req.body,
       req.user.full_name || req.user.username || 'admin'
     );
-    await notifySkillsUpdated(dbAll, studentId, averages).catch(() => {});
+    if (typeof notifySkillsUpdated === 'function') {
+      await notifySkillsUpdated(dbAll, studentId, averages).catch(() => {});
+    }
     res.json({ message: 'Yangi baho qo‘shildi va o‘rtacha ball hisoblandi!', averages });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -2578,7 +2592,9 @@ async function handleAdminGradeSubmission(req, res) {
       `UPDATE assignment_submissions SET grade = ?, teacher_feedback = ? WHERE id = ?`,
       [cleanGrade, fb, req.params.id]
     );
-    await notifyHomeworkGraded(dbAll, req.params.id, cleanGrade, fb).catch(() => {});
+    if (typeof notifyHomeworkGraded === 'function') {
+      await notifyHomeworkGraded(dbAll, req.params.id, cleanGrade, fb).catch(() => {});
+    }
     res.json({ message: 'Vazifa baholandi' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -3232,22 +3248,32 @@ app.get('/api/app/chat/messages', authMiddleware, async (req, res) => {
 
 app.post('/api/app/chat/messages', authMiddleware, handlePostChatMessage);
 
-initDb()
-  .then(() => {
-    startEmpowerBot({ dbGet, dbRun, dbAll });
-    app.listen(PORT, () => {
-      console.log(`Server PostgreSQL bilan ishga tushdi: http://localhost:${PORT}`);
+async function startServer() {
+  try {
+    await initDb();
+    console.log('PostgreSQL muvaffaqiyatli tayyorlandi.');
+  } catch (err) {
+    console.error('Baza tayyorlashda xatolik:', err);
+  }
 
-      // Render 15 daqiqa faolliksizlikda uyquga ketmasligi uchun har 10 daqiqada ping yuborish
-      const renderUrl = process.env.RENDER_EXTERNAL_URL;
-      if (renderUrl) {
-        setInterval(() => {
-          fetch(`${renderUrl.replace(/\/+$/, '')}/mobile`).catch(() => {});
-        }, 10 * 60 * 1000);
-      }
-    });
-  })
-  .catch((err) => {
-    console.error('Baza xatoligi:', err);
+  try {
+    if (typeof startEmpowerBot === 'function') {
+      startEmpowerBot({ dbGet, dbRun, dbAll });
+    }
+  } catch (err) {
+    console.error('Telegram botni ishga tushirishda xatolik:', err);
+  }
+
+  app.listen(PORT, () => {
+    console.log(`Server ishga tushdi: http://localhost:${PORT}`);
+
+    const renderUrl = process.env.RENDER_EXTERNAL_URL;
+    if (renderUrl && typeof fetch === 'function') {
+      setInterval(() => {
+        fetch(`${renderUrl.replace(/\/+$/, '')}/mobile`).catch(() => {});
+      }, 10 * 60 * 1000);
+    }
   });
-server.js jigar buni ham togrlap berasami?
+}
+
+startServer();
