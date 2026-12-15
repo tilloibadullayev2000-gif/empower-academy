@@ -863,7 +863,17 @@
       font-size: 11px;
       font-weight: 800;
       margin-bottom: 3px;
-      opacity: 0.85;
+      opacity: 0.9;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chat-role-tag {
+      font-size: 9.5px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: rgba(0, 0, 0, 0.18);
+      text-transform: uppercase;
     }
     .chat-bubble.me {
       align-self: flex-end;
@@ -1621,16 +1631,19 @@
         </div>
       </div>
 
-      <!-- 7. ODDIY UMUMIY CHAT -->
+      <!-- 7. UMUMIY CHAT (REAL-TIME SERVER BILAN) -->
       <div id="chatTab" class="section" data-ny-theme="chat">
         <div class="card">
           <div class="ny-section-ribbon">💬 Umumiy chat</div>
           <div class="card-header-flex">
             <div>
               <h2>Umumiy chat (hamma uchun)</h2>
-              <div class="form-hero-sub">Barcha foydalanuvchilar ko‘radigan va yozadigan oddiy umumiy xona</div>
+              <div class="form-hero-sub">Admin, ustozlar va o‘quvchilar real-time umumiy suhbat xonasi</div>
             </div>
-            <button type="button" class="btn-select" id="clearCommonChatBtn" style="padding:9px 12px; font-size:12px;">Chatni tozalash</button>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn-primary" id="refreshCommonChatBtn" style="padding:9px 13px; font-size:12px;">🔄 Yangilash</button>
+              <button type="button" class="btn-select" id="clearCommonChatBtn" style="padding:9px 12px; font-size:12px;">Chatni tozalash</button>
+            </div>
           </div>
 
           <div class="simple-chat-box">
@@ -1787,6 +1800,10 @@
       document.querySelectorAll('.side-nav-item[data-sync-tab]').forEach(sb => sb.classList.remove('active'));
       if (clickedSideBtn) clickedSideBtn.classList.add('active');
       else document.querySelector(`.side-nav-item[data-sync-tab="${targetId}"]`)?.classList.add('active');
+
+      if (targetId === 'chatTab') {
+        loadCommonChatFromServer(true);
+      }
     }
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1812,6 +1829,7 @@
     let generalSchedulesCache = [];
     let attendanceHistoryCache = [];
     let skillEvalsCache = [];
+    let currentTeacherId = null;
 
     const DEFAULT_KPI_TASKS = [
       { key: 'group_progress', title: "Guruh o'zlashtirish ko'rsatkichi", desc: 'Kunlik yutuq • Guruh o‘rtacha ko‘rsatkichi yoki bugungi baholash', points: 15 },
@@ -2761,60 +2779,144 @@
       `).join('') || '<tr><td colspan="5">Umumiy jadval bo‘sh</td></tr>';
     }
 
-    /* ================= ODDIY UMUMIY CHAT (HAMMA UCHUN) ================= */
-    const COMMON_CHAT_KEY = 'empower_common_chat_v1';
-    let commonMessages = (() => {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(COMMON_CHAT_KEY) || '[]');
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (_) {
-        return [];
-      }
-    })();
+    /* ================= UMUMIY CHAT (SERVER BAZASI + REAL-TIME SSE) ================= */
+    let commonMessages = [];
+    let lastChatMessageId = 0;
+    let chatClearedSeq = 0;
+    let chatEventSource = null;
 
-    function saveCommonMessages() {
-      try { localStorage.setItem(COMMON_CHAT_KEY, JSON.stringify(commonMessages)); } catch (_) {}
+    function getRoleBadgeText(r) {
+      const rl = String(r || '').toLowerCase();
+      if (rl === 'admin') return 'Admin';
+      if (rl === 'teacher') return 'Ustoz';
+      return 'O‘quvchi';
     }
 
     function renderCommonChat() {
-      const myName = document.getElementById('teacherHeaderName')?.textContent || localStorage.getItem('full_name') || 'Foydalanuvchi';
-      const myLogin = localStorage.getItem('username') || '';
+      const myName = document.getElementById('teacherHeaderName')?.textContent || localStorage.getItem('full_name') || 'Ustoz';
 
       const html = commonMessages.length
         ? commonMessages.map(m => {
-            const isMe = (myLogin && m.sender_login === myLogin) || m.sender_name === myName;
+            const isMe = (currentTeacherId && Number(m.sender_id) === Number(currentTeacherId)) || (m.sender_name === myName);
+            const roleTag = getRoleBadgeText(m.sender_role);
             return `
               <div class="chat-bubble ${isMe ? 'me' : 'them'}">
-                <div class="chat-sender">${escapeHtml(m.sender_name || 'Foydalanuvchi')}</div>
-                <div>${escapeHtml(m.text)}</div>
-                <div class="chat-time">${escapeHtml(m.time || '')}</div>
+                <div class="chat-sender">
+                  <span>${escapeHtml(m.sender_name || 'Foydalanuvchi')}</span>
+                  <span class="chat-role-tag">${escapeHtml(roleTag)}</span>
+                </div>
+                <div>${escapeHtml(m.message || m.text || '')}</div>
+                <div class="chat-time">${escapeHtml(m.created_at || m.time || '')}</div>
               </div>
             `;
           }).join('')
         : '<div style="margin:auto; text-align:center; color:var(--muted); font-size:13px; font-weight:700;">Umumiy chatda hali xabar yo‘q. Birinchi bo‘lib yozing!</div>';
 
       const mainBox = document.getElementById('chatMessagesBox');
-      if (mainBox) { mainBox.innerHTML = html; mainBox.scrollTop = mainBox.scrollHeight; }
+      if (mainBox) {
+        const atBottom = mainBox.scrollHeight - mainBox.scrollTop - mainBox.clientHeight < 80;
+        mainBox.innerHTML = html;
+        if (atBottom || commonMessages.length <= 15) mainBox.scrollTop = mainBox.scrollHeight;
+      }
 
-      const floatBox = document.getElementById('floatChatMessages');
-      if (floatBox) { floatBox.innerHTML = html; floatBox.scrollTop = floatBox.scrollHeight; }
+      const floatBoxEl = document.getElementById('floatChatMessages');
+      if (floatBoxEl) {
+        floatBoxEl.innerHTML = html;
+        floatBoxEl.scrollTop = floatBoxEl.scrollHeight;
+      }
+    }
+
+    async function loadCommonChatFromServer(forceFullReload = false) {
+      try {
+        const query = (!forceFullReload && lastChatMessageId > 0)
+          ? `?afterId=${lastChatMessageId}&clearSeq=${chatClearedSeq}`
+          : `?clearSeq=${chatClearedSeq}`;
+
+        const data = await api(`/api/chat/messages${query}`);
+
+        if (data.history_was_cleared || (data.chat_cleared_seq && Number(data.chat_cleared_seq) > chatClearedSeq && chatClearedSeq > 0)) {
+          chatClearedSeq = Number(data.chat_cleared_seq) || chatClearedSeq;
+          commonMessages = [];
+          lastChatMessageId = 0;
+          if (!forceFullReload) return loadCommonChatFromServer(true);
+        }
+        if (data.chat_cleared_seq !== undefined) {
+          chatClearedSeq = Number(data.chat_cleared_seq) || 0;
+        }
+
+        const incoming = Array.isArray(data.messages) ? data.messages : (Array.isArray(data) ? data : []);
+        if (forceFullReload || lastChatMessageId === 0) {
+          commonMessages = incoming;
+        } else if (incoming.length > 0) {
+          const existingIds = new Set(commonMessages.map(m => Number(m.id)));
+          const newOnes = incoming.filter(m => !existingIds.has(Number(m.id)));
+          if (newOnes.length > 0) {
+            commonMessages = [...commonMessages, ...newOnes];
+          }
+        }
+
+        if (commonMessages.length > 0) {
+          lastChatMessageId = Math.max(...commonMessages.map(m => Number(m.id) || 0));
+        }
+
+        renderCommonChat();
+      } catch (err) {
+        console.warn('Chat yuklashda xato:', err.message);
+      }
+    }
+
+    function connectChatStream() {
+      if (typeof EventSource === 'undefined' || !token) return;
+      try {
+        if (chatEventSource) chatEventSource.close();
+        chatEventSource = new EventSource(`/api/chat/stream?token=${encodeURIComponent(token)}`);
+        chatEventSource.onmessage = (event) => {
+          try {
+            const payload = JSON.parse(event.data || '{}');
+            if (payload.type === 'new_chat_message' && payload.message) {
+              const m = payload.message;
+              if (!commonMessages.some(x => Number(x.id) === Number(m.id))) {
+                commonMessages.push(m);
+                lastChatMessageId = Math.max(lastChatMessageId, Number(m.id) || 0);
+                renderCommonChat();
+              }
+            } else if (payload.type === 'chat_cleared') {
+              commonMessages = [];
+              lastChatMessageId = 0;
+              chatClearedSeq = Number(payload.clear_seq) || (chatClearedSeq + 1);
+              renderCommonChat();
+            }
+          } catch (_) {}
+        };
+        chatEventSource.onerror = () => {
+          chatEventSource?.close();
+          chatEventSource = null;
+          setTimeout(connectChatStream, 6000);
+        };
+      } catch (_) {}
     }
 
     async function sendCommonMessage(rawText) {
       const text = String(rawText || '').trim();
       if (!text) return;
 
-      const senderName = document.getElementById('teacherHeaderName')?.textContent || localStorage.getItem('full_name') || 'Foydalanuvchi';
-      const senderLogin = localStorage.getItem('username') || '';
-      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-      commonMessages.push({ sender_name: senderName, sender_login: senderLogin, text, time });
-      saveCommonMessages();
-      renderCommonChat();
+      const senderName = document.getElementById('teacherHeaderName')?.textContent || localStorage.getItem('full_name') || 'Ustoz';
 
       try {
-        await api('/api/chat/common', 'POST', { sender_name: senderName, message: text });
-      } catch (_) {}
+        const res = await api('/api/chat/messages', 'POST', { sender_name: senderName, message: text });
+        if (res && res.message) {
+          const m = res.message;
+          if (!commonMessages.some(x => Number(x.id) === Number(m.id))) {
+            commonMessages.push(m);
+            lastChatMessageId = Math.max(lastChatMessageId, Number(m.id) || 0);
+          }
+          renderCommonChat();
+        } else {
+          await loadCommonChatFromServer(true);
+        }
+      } catch (err) {
+        showToast(err.message || 'Xabar yuborishda xatolik!');
+      }
     }
 
     document.getElementById('chatComposerForm')?.addEventListener('submit', async (e) => {
@@ -2825,17 +2927,23 @@
       await sendCommonMessage(val);
     });
 
+    document.getElementById('refreshCommonChatBtn')?.addEventListener('click', () => {
+      loadCommonChatFromServer(true);
+      showToast('Chat yangilandi');
+    });
+
     document.getElementById('clearCommonChatBtn')?.addEventListener('click', () => {
       commonMessages = [];
-      saveCommonMessages();
       renderCommonChat();
-      showToast('Umumiy chat tozalandi');
+      showToast('Ekran tozalandi (to‘liq bazadan o‘chirish faqat Admin panelida)');
     });
 
     const floatBox = document.getElementById('floatingChatBox');
     document.getElementById('floatingChatFab')?.addEventListener('click', () => {
       floatBox?.classList.toggle('open');
-      renderCommonChat();
+      if (floatBox?.classList.contains('open')) {
+        loadCommonChatFromServer(true);
+      }
     });
     document.getElementById('floatChatCloseBtn')?.addEventListener('click', () => {
       floatBox?.classList.remove('open');
@@ -2848,12 +2956,20 @@
       await sendCommonMessage(val);
     });
 
+    // Har 4 soniyada yangi SMS kelganini bazadan tekshirib turish
+    setInterval(() => {
+      if (!document.hidden) {
+        loadCommonChatFromServer(false);
+      }
+    }, 4000);
+
     async function loadTeacherDashboard() {
       try {
         const prevSkId = document.getElementById('skStudentSelect')?.value;
         const data = await api('/api/teacher/dashboard');
 
         const tch = data.teacher || {};
+        currentTeacherId = tch.id || null;
         const displayName = tch.full_name || localStorage.getItem('full_name') || 'Ustoz';
         if (tch.username) localStorage.setItem('username', tch.username);
         document.getElementById('teacherHeaderName').textContent = displayName;
@@ -2927,7 +3043,8 @@
       }
     }
 
-    renderCommonChat();
+    loadCommonChatFromServer(true);
+    connectChatStream();
     loadTeacherDashboard();
   </script>
 </body>
